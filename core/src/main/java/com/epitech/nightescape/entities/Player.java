@@ -25,6 +25,16 @@ public class Player extends Character {
         return inventory;
     }
 
+        /** Renvoie la room actuelle du player */
+    public Room getCurrentRoom() {
+        return currentRoom;
+    }
+
+    /** Déplace le player dans une autre salle */
+    public void setCurrentRoom(Room room) {
+        this.currentRoom = room;
+    }
+
     @Override
     public void update(float delta) {
         // TODO jour 2
