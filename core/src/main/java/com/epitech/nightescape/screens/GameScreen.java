@@ -12,7 +12,7 @@ public class GameScreen implements Screen {
     @Override 
     public void show() {
         batch = new SpriteBatch();
-        mapRenderer = new MapRenderer("libgdx.png");
+        mapRenderer = new MapRenderer("rooms/hub.png");
     }
 
     @Override 
