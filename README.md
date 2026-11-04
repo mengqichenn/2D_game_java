@@ -1,5 +1,7 @@
 # NightEscape
 
+[![CI](https://github.com/EpitechMscProPromo2029/T-JAV-501-MPL-5-1-2d_game-2/actions/workflows/ci.yml/badge.svg)](https://github.com/EpitechMscProPromo2029/T-JAV-501-MPL-5-1-2d_game-2/actions/workflows/ci.yml)
+
 A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
 
 This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
