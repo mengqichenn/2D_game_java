@@ -12,5 +12,9 @@ public class Hint {
     public HintLevel getLevel() {
         return level;
     }
+
+    public String getText() {
+        return text;
+    }
     
 }
