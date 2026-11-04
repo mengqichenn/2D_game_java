@@ -17,9 +17,11 @@ public abstract class Quest {
 
 
     /**
-     * démarrage d'une quête si les prérequis sont remplis
+     * démarrage d'une quête (les prérequis sont vérifiés dans la classe NotStarted)
      */
-    public abstract void start();
+    public void start(){
+        setState(new InProgress());
+    };
 
 
 
@@ -27,7 +29,17 @@ public abstract class Quest {
      * complétion d'une quête et attribution de la récompense 
      * @param player le joueur qui complete la quête
      */
-    public abstract void complete(Player player);
+    public void complete(Player player) {
+        if (isDone()) {
+            return;
+        }
+
+        if (reward != null) {
+            player.getIventory().addItem(reward);
+        }
+
+        setState(new Completed());
+    };
 
 
 
@@ -41,14 +53,14 @@ public abstract class Quest {
 
 
 
-
     /**
      * vérification si la quête est terminée 
      * @return true si la quête est terminée, false sinon
      */
-    public abstract boolean isDone();
+    public boolean isDone() {
+        return state instanceof Completed;
+    };
     
-
 
     
     /**
@@ -56,13 +68,37 @@ public abstract class Quest {
      * @param level le niveau de l'indice
      * @return l'indice correspondant
      */
-    public abstract Hint getHint(HintLevel level);
+    public Hint getHint(HintLevel level) {
+        for(Hint hint : hints) {
+            switch(level) {
+                case VAGUE:
+                    if(hint.getLevel() == HintLevel.VAGUE){
+                        return hint;
+                    }
+                    break;
+                
+                case PRECISE:
+                    if(hint.getLevel() == HintLevel.PRECISE){
+                        return hint;
+                    }
+                    break;
 
+                case ACTION:
+                    if(hint.getLevel() == HintLevel.ACTION){
+                        return hint;
+                    }
+                    break;
+            }
+        }
+        return null;
+    }
 
 
     /**
      * change l'état de la quête
      * @param state l'état à attribuer
      */
-    public abstract void setState(QuestState state);
+    public void setState(QuestState state) {
+        this.state = state;
+    }
 }
