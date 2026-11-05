@@ -47,12 +47,12 @@ public class MenuScreen implements Screen {
         for (int i = 0; i < labels.length; i++) {
             font.draw(batch, labels[i], 800, 600 - i * 120);
         }
+        batch.end();
         if (Gdx.input.justTouched()) {
             mouse.set(Gdx.input.getX(), Gdx.input.getY());
             viewport.unproject(mouse);
             handleClick(mouse.x, mouse.y);
         }
-        batch.end();
 
     }
 
@@ -60,7 +60,6 @@ public class MenuScreen implements Screen {
         for (int i = 0; i < labels.length; i++) {
             float top = 600 - i * 120;
             if (x > 800 && x < 1100 && y < top + 10 && y > top - 70) {
-                System.out.println("bouton : " + labels[i]);
                 if (labels[i].equals("Quitter")) {
                     Gdx.app.exit();
                 }
@@ -89,11 +88,13 @@ public class MenuScreen implements Screen {
 
     @Override
     public void hide() {
+        dispose();
 
     }
 
     @Override
     public void dispose() {
-
+        batch.dispose();
+        font.dispose(); 
     }
 }
