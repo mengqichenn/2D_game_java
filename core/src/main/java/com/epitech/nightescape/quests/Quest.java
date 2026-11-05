@@ -6,14 +6,15 @@ import com.epitech.nightescape.game.GameClock;
 
 
 import java.util.List;
+import java.util.ArrayList;
 
 public abstract class Quest {
     protected String id;
     protected String title;
-    protected QuestState state;
-    protected List<Quest> prerequisites;
-    protected List<Hint> hints;
-    protected Item reward;
+    protected QuestState state = new NotStarted();
+    protected List<Quest> prerequisites = new ArrayList<>();
+    protected List<Hint> hints = new ArrayList<>();
+    protected List<Item> rewards = new ArrayList<>();
 
 
     /**
@@ -34,10 +35,9 @@ public abstract class Quest {
             return;
         }
 
-        if (reward != null) {
-            player.getIventory().addItem(reward);
+        for (Item reward : rewards) {
+            player.getInventory().add(reward);
         }
-
         setState(new Completed());
     };
 
@@ -49,8 +49,19 @@ public abstract class Quest {
      * @param clock l'horloge du jeu
      * @return true si la quête est disponible, false sinon
     */
-    public abstract boolean isAvailable(Player player, GameClock clock);
+    public boolean isAvailable(Player player, GameClock clock) {
+        if (!(state instanceof NotStarted)) {
+            return false;
+        }
 
+        for (Quest prerequisite : prerequisites) {
+            if (!prerequisite.isDone()){
+                return false;
+            }
+        }
+
+        return true;
+    }
 
 
     /**

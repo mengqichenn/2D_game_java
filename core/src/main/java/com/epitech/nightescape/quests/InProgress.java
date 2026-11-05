@@ -6,7 +6,7 @@ public class InProgress implements QuestState {
 
     @Override 
     public void handle(Quest quest, Player player) {
-        quest.setState(new Completed());
+        // la quête est en cours, jusqu'à ce que son objectif soit atteint, on ne fait rien
     }
     
 }
