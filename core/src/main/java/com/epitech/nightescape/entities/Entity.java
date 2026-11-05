@@ -12,6 +12,16 @@ public abstract class Entity {
         return name;
     }
 
+        /** Position horizontale entities */
+    public float getX() {
+        return x;
+    }
+
+    /** Position verticale entities */
+    public float getY() {
+        return y;
+    }
+
     /** MAJ de l'entité. */
     public abstract void update(float delta);
 }
