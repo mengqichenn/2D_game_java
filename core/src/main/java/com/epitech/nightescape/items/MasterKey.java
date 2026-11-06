@@ -8,6 +8,10 @@ import com.epitech.nightescape.world.Door;
  */
 public class MasterKey extends Key {
 
+    public MasterKey() {
+        super("master_key", "Clé principale", "Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur.");
+    }
+
 
     /**
      * vérifier si la clé peut ouvrir une porte
