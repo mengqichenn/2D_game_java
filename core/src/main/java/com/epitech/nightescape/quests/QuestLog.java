@@ -1,0 +1,81 @@
+package com.epitech.nightescape.quests;
+
+import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.game.GameClock;
+
+import java.util.List;
+import java.util.ArrayList;
+
+public class QuestLog {
+    private List<Quest> quests = new ArrayList<>();
+    private Player player;
+    private GameClock clock;
+
+
+    /**
+     * créer un journal de quêtes pour le joueur, en initialisant les quêtes disponibles
+     * @param player le joueur pour lequel le journal de quêtes est créé
+     * @param clock l'horloge du jeu
+     */
+    public QuestLog(Player player, GameClock clock) {
+        this.player = player;
+        this.clock = clock;
+
+        VolunteerBadgeQuest badgeQuest = new VolunteerBadgeQuest();
+        TerminalQuest terminalQuest = new TerminalQuest(badgeQuest);
+        // à créer les autres quêtes ici
+
+        quests.add(badgeQuest);
+        quests.add(terminalQuest);
+        // à rajouter les autres quêtes dans la liste
+
+    }
+
+    /**
+     * récupérer la quête en cours
+     * @return la quête en cours, ou null si aucune quête en cours
+     */
+    public Quest getCurrent() {
+        for (Quest quest : quests) {
+            if (quest.state instanceof InProgress) {
+                return quest;
+            }
+        }
+        return null;
+    }
+
+
+    /**
+     * récupérer la liste des quêtes disponibles pour le joueur
+     * @return la liste des quêtes disponibles
+     */
+    public List<Quest> getAvailable() {
+        List<Quest> availableQuests = new ArrayList<>();
+
+        if (getCurrent() != null) {
+            return availableQuests;             // si une quête est en cours, aucune autre quête n'est disponible
+        }
+        for (Quest quest : quests) {
+            if (quest.isAvailable(player, clock)) {
+                availableQuests.add(quest);
+            }
+        }
+        return availableQuests;
+    }
+
+
+    /**
+     * compléter la quête en cours en appelant la méthode complete(Quest quest) de la classe Quest
+     * @param quest la quête à compléter
+     */
+    public void complete(Quest quest) {
+        Quest currentQuest = getCurrent();
+
+        if (quest != null && quest != currentQuest) {
+            return; // ne peut compléter que la quête en cours
+        }
+
+        quest.complete(player);
+    }
+    
+}
