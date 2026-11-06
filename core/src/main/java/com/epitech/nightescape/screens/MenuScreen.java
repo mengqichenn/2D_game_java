@@ -9,12 +9,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.graphics.Texture;
 
 public class MenuScreen implements Screen {
     private static final float WORLD_WIDTH = 1920;
     private static final float WORLD_HEIGHT = 1080;
     private SpriteBatch batch;
     private BitmapFont font;
+    private Texture background;
     private OrthographicCamera camera;
     private FitViewport viewport;
     private final String[] labels = { "Jouer", "Réglages", "Quitter" };
@@ -34,6 +36,8 @@ public class MenuScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         font.getData().setScale(4);
+        background = new Texture("menu_background.png");
+        background.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
     }
 
@@ -43,6 +47,7 @@ public class MenuScreen implements Screen {
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
+        batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
         font.draw(batch, "EPITECH Night Escape", 760, 800);
         for (int i = 0; i < labels.length; i++) {
             font.draw(batch, labels[i], 800, 600 - i * 120);
@@ -96,5 +101,6 @@ public class MenuScreen implements Screen {
     public void dispose() {
         batch.dispose();
         font.dispose(); 
+        background.dispose();
     }
 }
