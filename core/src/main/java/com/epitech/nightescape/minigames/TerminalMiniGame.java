@@ -109,6 +109,9 @@ public class TerminalMiniGame implements MiniGame {
         } else if (command.equals("cat")) {
             if (files.containsKey(argument)) {
                 output = files.get(argument);
+                if (step == 1 ) {   //&& argument.equals("suivis.csv") (à voir pour ajouter)
+                    step = step + 1;
+                }
             } else {
                 output = "cat: " + argument + ": No such file or directory";
             }
