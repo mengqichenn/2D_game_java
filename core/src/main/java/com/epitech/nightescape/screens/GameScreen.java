@@ -16,6 +16,7 @@ public class GameScreen implements Screen {
     private static final float WORLD_HEIGHT = 1080;
     private OrthographicCamera camera;
     private FitViewport viewport;
+    private PlayerView player;
 
     @Override 
     public void show() {
@@ -23,6 +24,7 @@ public class GameScreen implements Screen {
         mapRenderer = new MapRenderer("rooms/hub.png");
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+        player = new PlayerView();
     }
 
     @Override 
@@ -30,11 +32,13 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
         }
+        player.update(delta);
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         mapRenderer.render(batch);
+        player.render(batch); 
         batch.end();
     }
 
@@ -63,6 +67,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         batch.dispose();
         mapRenderer.dispose();
+        player.dispose();
 
     }
 
