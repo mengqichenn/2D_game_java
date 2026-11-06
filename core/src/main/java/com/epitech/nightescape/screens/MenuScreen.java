@@ -14,6 +14,8 @@ import com.badlogic.gdx.graphics.Texture;
 public class MenuScreen implements Screen {
     private static final float WORLD_WIDTH = 1920;
     private static final float WORLD_HEIGHT = 1080;
+    private static final float FIRST_BUTTON_Y = 330;
+    private static final float BUTTON_SPACING = 110;
     private SpriteBatch batch;
     private BitmapFont font;
     private Texture background;
@@ -48,9 +50,9 @@ public class MenuScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-        font.draw(batch, "EPITECH Night Escape", 760, 800);
+        font.draw(batch, "EPITECH Night Escape", 760, 1000);
         for (int i = 0; i < labels.length; i++) {
-            font.draw(batch, labels[i], 800, 600 - i * 120);
+            font.draw(batch, labels[i], 800, FIRST_BUTTON_Y - i * BUTTON_SPACING);
         }
         batch.end();
         if (Gdx.input.justTouched()) {
@@ -63,7 +65,7 @@ public class MenuScreen implements Screen {
 
     private void handleClick(float x, float y) {
         for (int i = 0; i < labels.length; i++) {
-            float top = 600 - i * 120;
+            float top = FIRST_BUTTON_Y - i * BUTTON_SPACING;
             if (x > 800 && x < 1100 && y < top + 10 && y > top - 70) {
                 if (labels[i].equals("Quitter")) {
                     Gdx.app.exit();
