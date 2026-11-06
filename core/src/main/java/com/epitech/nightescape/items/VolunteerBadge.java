@@ -1,5 +1,7 @@
 package com.epitech.nightescape.items;
 
+import com.epitech.nightescape.world.Door;
+
 public class VolunteerBadge extends Key{
 
     public VolunteerBadge() {

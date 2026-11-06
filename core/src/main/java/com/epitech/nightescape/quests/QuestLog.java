@@ -71,7 +71,7 @@ public class QuestLog {
     public void complete(Quest quest) {
         Quest currentQuest = getCurrent();
 
-        if (quest != null && quest != currentQuest) {
+        if (quest == null || quest != currentQuest) {
             return; // ne peut compléter que la quête en cours
         }
 

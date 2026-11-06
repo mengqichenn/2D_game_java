@@ -1,5 +1,7 @@
 package com.epitech.nightescape.items;
 
+import com.epitech.nightescape.entities.Player;
+
 public class TerminalHistory extends Document{
 
     public TerminalHistory() {

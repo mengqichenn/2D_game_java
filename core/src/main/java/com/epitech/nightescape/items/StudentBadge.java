@@ -1,5 +1,6 @@
 package com.epitech.nightescape.items;
 
+import com.epitech.nightescape.entities.Player;
 
 /**
  * Un objet narratif qui donne des infos sur Pon, ne sert pas à ouvrir des portes.
