@@ -106,6 +106,12 @@ public class TerminalMiniGame implements MiniGame {
             if (step == 0) {
                 step = step + 1;
             } 
+        } else if (command.equals("cat")) {
+            if (files.containsKey(argument)) {
+                output = files.get(argument);
+            } else {
+                output = "cat: " + argument + ": No such file or directory";
+            }
         } else {
                 output = "[" + command + "][" + argument + "] step=" + step;
             }
