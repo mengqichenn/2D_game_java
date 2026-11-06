@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.MathUtils;
+
 
 public class PlayerView {
     private float x = 960;
@@ -38,6 +40,8 @@ public class PlayerView {
         if (Gdx.input.isKeyPressed(Input.Keys.D)) {
             x += SPEED * delta;
         }
+        x = MathUtils.clamp(x, 0, 1920 - SIZE);
+        y = MathUtils.clamp(y, 0, 1080 - SIZE);
     }
 
     public void render(SpriteBatch batch) {
