@@ -21,12 +21,16 @@ public class QuestLog {
         this.player = player;
         this.clock = clock;
 
+
         VolunteerBadgeQuest badgeQuest = new VolunteerBadgeQuest();
         TerminalQuest terminalQuest = new TerminalQuest(badgeQuest);
+        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
         // à créer les autres quêtes ici
 
+        
         quests.add(badgeQuest);
         quests.add(terminalQuest);
+        quests.add(masterKeyQuest);
         // à rajouter les autres quêtes dans la liste
 
     }
