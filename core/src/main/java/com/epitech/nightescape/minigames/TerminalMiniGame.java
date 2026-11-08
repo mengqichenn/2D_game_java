@@ -106,8 +106,13 @@ public class TerminalMiniGame implements MiniGame {
             if (step == 0) {
                 step = step + 1;
             } 
-        } else if (command.equals("cat")) {
-            if (files.containsKey(argument)) {
+
+        } 
+        
+        else if (command.equals("cat")) {
+            if (argument.isEmpty()) {
+                output = "cat: missing file operand";
+            } else if (files.containsKey(argument)) {
                 output = files.get(argument);
                 if (step == 1 ) {   //&& argument.equals("suivis.csv") (à voir pour ajouter)
                     step = step + 1;
@@ -115,15 +120,39 @@ public class TerminalMiniGame implements MiniGame {
             } else {
                 output = "cat: " + argument + ": No such file or directory";
             }
-        } else {
-                output = "[" + command + "][" + argument + "] step=" + step;
-            }
+        } 
+        
+        else if (command.equals("grep")) {
+            if (argument.isEmpty()) {
+                output = "Usage: grep PATTERN";
+            } else {
+                String result = "";
+                for (var e : files.entrySet()) {
+                    String[] lines = e.getValue().split("\n");
+                    for (String fileLine : lines) {
+                        if (fileLine.contains(argument)) {
+                            result = result + e.getKey() + ":" + fileLine + "\n";
+                        }
+                    }
+                }
+                output = result.trim();
+                if (step == 2 && output.contains("LIV-4521;ARRIVEE;19:10")) {
+                    step = step + 1;
+                    won = true;
+                }
+            } 
+
+        }
+        
+        else {
+            output = "bash: " + command + ": command not found";
+        }
         
     }
 
     @Override 
     public boolean isFinished() {
-        return false;
+        return won;
     }
 
     @Override 
