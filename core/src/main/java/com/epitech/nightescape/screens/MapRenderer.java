@@ -7,6 +7,7 @@ public class MapRenderer {
 
     public MapRenderer(String backgroundPath) {
         background = new Texture(backgroundPath);
+        background.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
     public void render(SpriteBatch batch) {
