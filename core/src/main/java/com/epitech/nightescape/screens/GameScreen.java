@@ -17,6 +17,8 @@ public class GameScreen implements Screen {
     private OrthographicCamera camera;
     private FitViewport viewport;
     private PlayerView player;
+    private DialogueBox dialogue;
+    private HudClock hud;
 
     @Override 
     public void show() {
@@ -25,12 +27,18 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         player = new PlayerView();
+        dialogue = new DialogueBox(); 
+        dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
+        hud = new HudClock(); 
     }
 
     @Override 
     public void render(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            dialogue.hide();
         }
         player.update(delta);
         ScreenUtils.clear(0, 0, 0, 1);
@@ -39,6 +47,8 @@ public class GameScreen implements Screen {
         batch.begin();
         mapRenderer.render(batch);
         player.render(batch); 
+        dialogue.render(batch);
+        hud.render(batch); 
         batch.end();
     }
 
@@ -68,6 +78,8 @@ public class GameScreen implements Screen {
         batch.dispose();
         mapRenderer.dispose();
         player.dispose();
+        dialogue.dispose(); 
+        hud.dispose();
 
     }
 
