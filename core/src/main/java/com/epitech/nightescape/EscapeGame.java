@@ -1,7 +1,7 @@
 package com.epitech.nightescape;
 
 import com.badlogic.gdx.Game;
-import com.epitech.nightescape.screens.GameScreen;
+import com.epitech.nightescape.screens.MenuScreen;
 
 
 
@@ -10,6 +10,6 @@ public class EscapeGame extends Game {
 
     @Override
     public void create() {
-        setScreen(new GameScreen()); 
+        setScreen(new MenuScreen(this));
     }
 }
