@@ -35,6 +35,9 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
         }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            dialogue.hide();
+        }
         player.update(delta);
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
