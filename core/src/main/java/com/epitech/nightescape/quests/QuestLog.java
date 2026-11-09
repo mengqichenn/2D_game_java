@@ -26,6 +26,7 @@ public class QuestLog {
         TerminalQuest terminalQuest = new TerminalQuest(volunteerBadgeQuest);
         MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
         ActivityLogsQuest activityLogsQuest = new ActivityLogsQuest(masterKeyQuest);
+        
         // à créer les autres quêtes ici
 
         
