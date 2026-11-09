@@ -18,6 +18,7 @@ public class GameScreen implements Screen {
     private FitViewport viewport;
     private PlayerView player;
     private DialogueBox dialogue;
+    private HudClock hud;
 
     @Override 
     public void show() {
@@ -28,6 +29,7 @@ public class GameScreen implements Screen {
         player = new PlayerView();
         dialogue = new DialogueBox(); 
         dialogue.show("Bonjour ! Ceci est un test.");
+        hud = new HudClock(); 
     }
 
     @Override 
@@ -46,6 +48,7 @@ public class GameScreen implements Screen {
         mapRenderer.render(batch);
         player.render(batch); 
         dialogue.render(batch);
+        hud.render(batch); 
         batch.end();
     }
 
@@ -76,6 +79,7 @@ public class GameScreen implements Screen {
         mapRenderer.dispose();
         player.dispose();
         dialogue.dispose(); 
+        hud.dispose();
 
     }
 
