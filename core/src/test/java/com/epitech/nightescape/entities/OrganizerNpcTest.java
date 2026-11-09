@@ -15,5 +15,15 @@ class OrganizerNpcTest {
 
         assertNull(badge);
     }
+
+    @Test
+    void giveBadgeWithCandies() {
+        OrganizerNpc bart = new OrganizerNpc();
+        Player player = new Player();
+
+        Item badge = bart.trade(new FakeItem(), player);
+
+        assertNotNull(badge);
+    }
     
 }
