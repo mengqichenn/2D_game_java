@@ -1,0 +1,62 @@
+package com.epitech.nightescape.entities;
+
+import java.util.List;
+import com.epitech.nightescape.items.Item;
+import com.epitech.nightescape.items.VolunteerBadge;
+import com.epitech.nightescape.quests.Hint;
+import com.epitech.nightescape.quests.HintLevel;
+import com.epitech.nightescape.quests.QuestLog;
+import com.epitech.nightescape.quests.Quest;
+
+/** Bart, foyer, badge hub*/
+public class OrganizerNpc extends Npc {
+
+    private List<String> lastLines = List.of();
+
+    public OrganizerNpc() {
+        name = "Bart";
+        present = true;
+        dialogue = List.of(
+            "J'ai tellement faim...",
+            "Oh ! Tu es là. Dis, tu n'aurais pas quelque chose à grignoter ? Je te donnerai ton badge en échange ! Vois ça comme ta première grande mission au sein de l'équipe !",
+            "D'ailleurs on attend encore Pon, on a retrouvé son badge dans les couloirs mais on ne l'a pas vu depuis quelques jours. Si tu le vois tu pourras me faire signe ?"
+        );
+    }
+
+    public VolunteerBadge trade(Item item, Player player){
+        if (item == null) {
+            lastLines = List.of("Il me faut un petit quelque chose pour te donner le badge !");
+            return null;
+        }
+        VolunteerBadge badge = new VolunteerBadge();
+        player.getInventory().add(badge);
+        lastLines = List.of ( 
+            "Tiens ton badge ! Il devrait te donner accès à certaines salles verrouillées",
+            "Surtout prends en soin !"
+        );
+        return badge;
+    }
+
+    public Hint giveHint(QuestLog questLog, HintLevel level) {
+        Quest quest = questLog.getCurrent();
+        if (quest == null ) {
+            lastLines = List.of ("Il ne s'est encore rien passé, pourquoi viens-tu me voir ?");
+            return null;
+        }
+        return quest.getHint(level);
+    }
+
+    public List<String> getLastLines() {
+        return lastLines;
+    }
+
+    @Override
+    public void interact(Player player) {
+        lastLines = dialogue;
+    }
+
+    @Override
+    public void update(float delta) {
+        // Bart ne bouge pas
+    }
+}
