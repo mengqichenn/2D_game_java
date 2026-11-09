@@ -16,7 +16,6 @@ public class PasswordNote extends Document {
     @Override
     public void use(Player player) {
         // À compléter selon l’action voulue pour cette note
-
     }
     
 }
