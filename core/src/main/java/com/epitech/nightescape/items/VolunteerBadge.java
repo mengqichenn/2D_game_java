@@ -7,7 +7,7 @@ public class VolunteerBadge extends Key{
     public VolunteerBadge() {
         super("volunteer_badge", "Badge bénévole", "Badge de bénévole pour le joueur, il vous donne accès à certaines salles.");
 
-        doorIds.add("");  // ======= !! à compléter avec les codes des portes que le badge peut ouvrir !!! ===========
+        doorIds.add("");  // ======= !! à compléter avec les codes des portes que le badge peut ouvrir !!! Hub + Salle Tolkien + ..... ===========
     }
     
 
