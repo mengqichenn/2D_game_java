@@ -28,7 +28,7 @@ public class GameScreen implements Screen {
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         player = new PlayerView();
         dialogue = new DialogueBox(); 
-        dialogue.show("Bonjour ! Ceci est un test.");
+        dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
         hud = new HudClock(); 
     }
 
