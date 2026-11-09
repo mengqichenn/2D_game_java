@@ -17,6 +17,7 @@ public class GameScreen implements Screen {
     private OrthographicCamera camera;
     private FitViewport viewport;
     private PlayerView player;
+    private DialogueBox dialogue;
 
     @Override 
     public void show() {
@@ -25,6 +26,8 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         player = new PlayerView();
+        dialogue = new DialogueBox(); 
+        dialogue.show("Bonjour ! Ceci est un test.");
     }
 
     @Override 
@@ -39,6 +42,7 @@ public class GameScreen implements Screen {
         batch.begin();
         mapRenderer.render(batch);
         player.render(batch); 
+        dialogue.render(batch);
         batch.end();
     }
 
@@ -68,6 +72,7 @@ public class GameScreen implements Screen {
         batch.dispose();
         mapRenderer.dispose();
         player.dispose();
+        dialogue.dispose(); 
 
     }
 
