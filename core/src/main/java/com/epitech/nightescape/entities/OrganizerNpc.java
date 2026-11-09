@@ -3,6 +3,10 @@ package com.epitech.nightescape.entities;
 import java.util.List;
 import com.epitech.nightescape.items.Item;
 import com.epitech.nightescape.items.VolunteerBadge;
+import com.epitech.nightescape.quests.Hint;
+import com.epitech.nightescape.quests.HintLevel;
+import com.epitech.nightescape.quests.QuestLog;
+import com.epitech.nightescape.quests.Quest;
 
 /** Bart, foyer, badge hub*/
 public class OrganizerNpc extends Npc {
@@ -27,10 +31,19 @@ public class OrganizerNpc extends Npc {
         VolunteerBadge badge = new VolunteerBadge();
         player.getInventory().add(badge);
         lastLines = List.of ( 
-            "Tiens ton badge ! Il devrait te donner accès à certaines salles vérrouillées",
+            "Tiens ton badge ! Il devrait te donner accès à certaines salles verrouillées",
             "Surtout prends en soin !"
         );
         return badge;
+    }
+
+    public Hint giveHint(QuestLog questLog, HintLevel level) {
+        Quest quest = questLog.getCurrent();
+        if (quest == null ) {
+            lastLines = List.of ("Il ne s'est encore rien passé, pourquoi viens-tu me voir ?");
+            return null;
+        }
+        return quest.getHint(level);
     }
 
     public List<String> getLastLines() {
@@ -39,7 +52,7 @@ public class OrganizerNpc extends Npc {
 
     @Override
     public void interact(Player player) {
-        // TODO étape 2
+        lastLines = dialogue;
     }
 
     @Override
