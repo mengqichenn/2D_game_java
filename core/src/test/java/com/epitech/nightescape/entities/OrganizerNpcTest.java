@@ -49,7 +49,7 @@ class OrganizerNpcTest {
         GameClock clock = new GameClock();
         QuestLog questLog = new QuestLog(player, clock);
 
-        questLog.getAvailable().get(0).start();
+        assertTrue(questLog.getAvailable().get(0).start(player, clock));
 
         Hint hint = bart.giveHint(questLog, HintLevel.VAGUE);
 
