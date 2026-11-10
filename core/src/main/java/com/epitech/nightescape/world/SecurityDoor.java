@@ -30,11 +30,7 @@ public class SecurityDoor extends Door {
      */
     public SecurityDoor(String id, Room leadsTo) {
         // TODO : adapter l'appel au constructeur réel de Door
-<<<<<<< HEAD
-        super(id, leadsTo, true, true,null);
-=======
         super(id, leadsTo, true, false, null);
->>>>>>> 933c1bffbcb78690eb30b900dc00d0361363b43b
     }
 
     /**
