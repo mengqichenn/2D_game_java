@@ -64,6 +64,10 @@ public class PlayerView {
         batch.draw(pixel, x, y, SIZE, SIZE);
     }
 
+    public Rectangle getBounds() {
+        return new Rectangle(x, y, SIZE, SIZE);
+    }
+
     public void dispose() {
         pixel.dispose();
     }
