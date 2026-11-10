@@ -1,10 +1,15 @@
 package com.epitech.nightescape.items;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
 public class Inventory {
     private List<Item> items;
+
+    public Inventory(){
+        items = new ArrayList<>();
+    }
 
 
     /**
@@ -12,7 +17,9 @@ public class Inventory {
      * @param item l'objet à ajouter
      */
     public void add(Item item) {
-        // A implementer
+        if (item != null) {
+            items.add(item);
+        }
     };
 
 
@@ -21,7 +28,9 @@ public class Inventory {
      * @param item l'objet à supprimer
      */
     public void remove(Item item) {
-        // A implementer
+        if (item != null) {
+            items.remove(item);
+        }
     };
 
 
@@ -32,8 +41,14 @@ public class Inventory {
      * @return true si l'objet est présent, false sinon
      */
     public boolean has(String itemId){
+        if (itemId != null) {
+            for (Item item : items) {
+                if (item.getId().equals(itemId)) {
+                    return true;
+                }
+            }
+        }
         return false;
-        // A implementer
     };
     
 }
