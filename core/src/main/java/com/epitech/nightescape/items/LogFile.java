@@ -9,12 +9,15 @@ public class LogFile extends Document {
             "activity_logs",
             "Journaux d'activité",
             "Des journaux d'activité d'un PC laissé dans la salle Kernighan & Ritchie, qui pourraient contenir des informations utiles sur ce qui s'est passé.",
-            "Journaux d'activité — compte pon\n"
-                + "Hier, 23:18 — accès à la zone -1 refusé.\n"
-                + "Aujourd'hui, 00:42 — nouvel essai d'accès à la zone -1 ; refusé.\n"
-                + "Aujourd'hui, 08:06 — recherche des accès de maintenance.\n"
-                + "Aujourd'hui, 18:51 — tentative d'envoi d'un message ; échec.\n"
-                + "Dernière note : « Si quelqu'un trouve ça, cherchez au niveau -1. »"
+            "Journal d'activité — poste audiovisuel \n"
+                + "Hier, 22:57 — Session ouverte : compte pon.\n"
+                + "Hier, 23:00 — Dernier commit de Pon : « screen debug ».\n"
+                + "Hier, 23:02 — Erreur critique : contrôleur des accès redémarré.\n"
+                + "Hier, 23:04 — Connexion au système depuis la zone -1.\n"
+                + "Hier, 23:05 — Message reçu du compte pon : « AIDEZ-MOI, JE SUIS BLOQUÉ. »\n"
+                + "[COMMENTAIRE] \n"
+                + "// IF SOMETHING GOES WRONG, CHECK THE BASEMENT.\n"
+                + "// HUGO KNOWS WHAT HAPPENED."
         );
 
     }
