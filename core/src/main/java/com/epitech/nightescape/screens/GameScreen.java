@@ -57,7 +57,6 @@ public class GameScreen implements Screen {
         bartZone = new Rectangle(750, 450, 40, 40);
         player = new PlayerView(collisions);
         dialogue = new DialogueBox();
-        dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
         clock = new GameClock();
         hud = new HudClock();
     }
