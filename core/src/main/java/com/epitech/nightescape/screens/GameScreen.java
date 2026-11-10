@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input; 
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer; 
 
 
 public class GameScreen implements Screen {
@@ -19,14 +20,26 @@ public class GameScreen implements Screen {
     private PlayerView player;
     private DialogueBox dialogue;
     private HudClock hud;
+    private CollisionLayer collisions;
+    private ShapeRenderer shapes;
 
     @Override 
     public void show() {
         batch = new SpriteBatch();
+        shapes = new ShapeRenderer();
         mapRenderer = new MapRenderer("rooms/hub.png");
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
-        player = new PlayerView();
+        collisions = new CollisionLayer();
+        collisions.add(245, 605, 680, 185);   // établi des imprimantes 3D
+        collisions.add(1080, 415, 505, 225);  // table du haut + chaises
+        collisions.add(1078, 165, 540, 247);  // table du bas + chaises
+        collisions.add(145, 0, 930, 320);     // grand bureau à gauche
+        collisions.add(0, 650, 1920, 430);    // mur du fond (casiers, TV, plante)
+        collisions.add(0, 0, 60, 650);        // mur de gauche
+        collisions.add(1745, 0, 175, 650);    // mur de droite
+        collisions.add(1585, 560, 160, 100);  // coin en biais en haut à droite
+        player = new PlayerView(collisions);
         dialogue = new DialogueBox(); 
         dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
         hud = new HudClock(); 
@@ -50,6 +63,10 @@ public class GameScreen implements Screen {
         dialogue.render(batch);
         hud.render(batch); 
         batch.end();
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        collisions.drawDebug(shapes);
+        shapes.end();
     }
 
     @Override 
