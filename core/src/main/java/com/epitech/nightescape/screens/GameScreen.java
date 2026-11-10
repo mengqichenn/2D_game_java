@@ -14,6 +14,8 @@ import com.epitech.nightescape.game.ActionCost;
 import com.epitech.nightescape.game.GameClock;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import java.util.List;
+import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.items.Candy; 
 
 public class GameScreen implements Screen {
     private SpriteBatch batch;
@@ -34,6 +36,8 @@ public class GameScreen implements Screen {
     private OrganizerNpc bart;
     private Rectangle bartZone;
     private int bartLine = 0;
+    private Player hero;
+    private Candy candy; 
 
     @Override
     public void show() {
@@ -56,6 +60,7 @@ public class GameScreen implements Screen {
         bart = new OrganizerNpc();
         bartZone = new Rectangle(750, 450, 40, 40);
         player = new PlayerView(collisions);
+        hero = new Player();
         dialogue = new DialogueBox();
         clock = new GameClock();
         hud = new HudClock();
@@ -75,6 +80,8 @@ public class GameScreen implements Screen {
         }
         if (!itemPickedUp && player.getBounds().overlaps(itemZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             itemPickedUp = true;
+            candy = new Candy();
+            hero.getInventory().add(candy); 
             clock.spend(ActionCost.USE_ITEM);
             hud.setTime(clock.getTimeLabel());
             dialogue.show("Objet", "Tu as ramassé un bonbon.");
@@ -102,7 +109,12 @@ public class GameScreen implements Screen {
 
         if (player.getBounds().overlaps(bartZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             if (bartLine == 0) {
-                bart.interact(null);
+                if (hero.getInventory().has("candy")) {
+                    bart.trade(candy, hero);
+                    hero.getInventory().remove(candy);
+                } else {
+                    bart.interact(null);
+                }
                 clock.spend(ActionCost.TALK);
                 hud.setTime(clock.getTimeLabel());
             }
