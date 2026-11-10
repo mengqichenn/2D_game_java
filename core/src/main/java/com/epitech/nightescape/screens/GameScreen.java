@@ -4,6 +4,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input; 
@@ -24,6 +25,8 @@ public class GameScreen implements Screen {
     private CollisionLayer collisions;
     private ShapeRenderer shapes;
     private Rectangle doorZone;
+    private Rectangle itemZone;
+    private boolean itemPickedUp;
 
     @Override 
     public void show() {
@@ -42,6 +45,7 @@ public class GameScreen implements Screen {
         collisions.add(1745, 0, 175, 650);    // mur de droite
         collisions.add(1585, 560, 160, 100);  // coin en biais en haut à droite
         doorZone = new Rectangle(40, 300, 140, 300); // zone devant la porte de gauche 
+        itemZone = new Rectangle(1060, 530, 80, 40);
         player = new PlayerView(collisions);
         dialogue = new DialogueBox(); 
         dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
@@ -60,6 +64,10 @@ public class GameScreen implements Screen {
         if (player.getBounds().overlaps(doorZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             dialogue.show("Porte", "Elle est vérrouillée.");
         }
+        if (!itemPickedUp && player.getBounds().overlaps(itemZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        itemPickedUp = true;
+        dialogue.show("Objet", "Tu as ramassé un bonbon.");
+}
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
@@ -73,6 +81,13 @@ public class GameScreen implements Screen {
         shapes.begin(ShapeRenderer.ShapeType.Line);
         collisions.drawDebug(shapes);
         shapes.end();
+        if (!itemPickedUp) {
+        shapes.setColor(Color.YELLOW);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.rect(itemZone.x + 30, itemZone.y, 40, 40);
+        shapes.end();
+        shapes.setColor(Color.WHITE);
+}
     }
 
     @Override 
