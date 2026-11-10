@@ -1,4 +1,6 @@
-package com.epitech.nightescape.world;
+package com.epitech.nightescape.factories;
+
+import com.epitech.nightescape.world.Room;
 
 /**
  * Fabrique permettant de créer les salles du bâtiment.
