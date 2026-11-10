@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input; 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer; 
+import com.badlogic.gdx.math.Rectangle;
 
 
 public class GameScreen implements Screen {
@@ -22,6 +23,7 @@ public class GameScreen implements Screen {
     private HudClock hud;
     private CollisionLayer collisions;
     private ShapeRenderer shapes;
+    private Rectangle doorZone;
 
     @Override 
     public void show() {
@@ -39,6 +41,7 @@ public class GameScreen implements Screen {
         collisions.add(0, 0, 60, 650);        // mur de gauche
         collisions.add(1745, 0, 175, 650);    // mur de droite
         collisions.add(1585, 560, 160, 100);  // coin en biais en haut à droite
+        doorZone = new Rectangle(40, 300, 140, 300); // zone devant la porte de gauche 
         player = new PlayerView(collisions);
         dialogue = new DialogueBox(); 
         dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
@@ -54,6 +57,9 @@ public class GameScreen implements Screen {
             dialogue.hide();
         }
         player.update(delta);
+        if (player.getBounds().overlaps(doorZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            dialogue.show("Porte", "Elle est vérrouillée.");
+        }
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
