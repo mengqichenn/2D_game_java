@@ -10,6 +10,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input; 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer; 
 import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.ActionCost;
+import com.epitech.nightescape.game.GameClock;
 
 
 public class GameScreen implements Screen {
@@ -27,6 +29,7 @@ public class GameScreen implements Screen {
     private Rectangle doorZone;
     private Rectangle itemZone;
     private boolean itemPickedUp;
+    private GameClock clock; 
 
     @Override 
     public void show() {
@@ -49,6 +52,7 @@ public class GameScreen implements Screen {
         player = new PlayerView(collisions);
         dialogue = new DialogueBox(); 
         dialogue.show("Prof. Marc", "Bonjour ! Ceci est un test.");
+        clock = new GameClock();
         hud = new HudClock(); 
     }
 
@@ -66,6 +70,8 @@ public class GameScreen implements Screen {
         }
         if (!itemPickedUp && player.getBounds().overlaps(itemZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
         itemPickedUp = true;
+        clock.spend(ActionCost.USE_ITEM);
+        hud.setTime(clock.getTimeLabel());
         dialogue.show("Objet", "Tu as ramassé un bonbon.");
 }
         ScreenUtils.clear(0, 0, 0, 1);
