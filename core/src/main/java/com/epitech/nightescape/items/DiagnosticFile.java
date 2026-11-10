@@ -7,7 +7,7 @@ public class DiagnosticFile extends Document{
     public DiagnosticFile() {
 
         super(
-            "dianostic_file",
+            "diagnostic_file",
             "Rapport de diagnostic",
             "Rapport système récupéré sur la console technique. Il mentionne des tentatives d’accès à la zone -1 et une commande de verrouillage liée au compte de Hugo.",
             "RAPPORT DE DIAGNOSTIC — NUIT PRÉCÉDENTE\n" 
