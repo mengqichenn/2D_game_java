@@ -1,11 +1,9 @@
 package com.epitech.nightescape.quests;
 
-import com.epitech.nightescape.game.GameClock;
 import com.epitech.nightescape.items.ErrorFile;
 import com.epitech.nightescape.items.PonNotes;
 import com.epitech.nightescape.items.ProjectCopy;
-import com.epitech.nightescape.entities.Player;
-
+import com.epitech.nightescape.items.VoiceMessage;
 
 public class FindPonQuest extends Quest {
 
