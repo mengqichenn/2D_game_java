@@ -23,6 +23,8 @@ public class GameScreen implements Screen {
     private MapRenderer mapRenderer;
     private static final float WORLD_WIDTH = 1920;
     private static final float WORLD_HEIGHT = 1080;
+    private static final float PC_DESK_BACK_Y = 230;
+    private static final float BART_DEPTH_OFFSET = 30;
     private OrthographicCamera camera;
     private FitViewport viewport;
     private PlayerView player;
@@ -54,7 +56,7 @@ public class GameScreen implements Screen {
         collisions.add(245, 605, 680, 185); // établi des imprimantes 3D
         collisions.add(1080, 415, 505, 225); // table du haut + chaises
         collisions.add(1078, 165, 540, 247); // table du bas + chaises
-        collisions.add(145, 0, 930, 230); // grand bureau à gauche
+        collisions.add(145, 0, 930, PC_DESK_BACK_Y); // grand bureau à gauche
         collisions.add(0, 650, 1920, 430); // mur du fond (casiers, TV, plante)
         collisions.add(1745, 0, 175, 650); // mur de droite
         collisions.add(1585, 560, 160, 100); // coin en biais en haut à droite
@@ -102,7 +104,7 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         mapRenderer.render(batch);
-        boolean heroBehind = player.getBounds().y > bartZone.y + 30;
+        boolean heroBehind = player.getBounds().y > bartZone.y + BART_DEPTH_OFFSET;
         if (heroBehind) {
             player.render(batch);
         }
@@ -110,7 +112,7 @@ public class GameScreen implements Screen {
         if (!heroBehind) {
             player.render(batch);
         }
-        if (player.getBounds().y > 230) {
+        if (player.getBounds().y > PC_DESK_BACK_Y) { 
             batch.draw(pcOverlay, 0, 0, 1920, 1080);
         }
         dialogue.render(batch);
@@ -183,6 +185,7 @@ public class GameScreen implements Screen {
         hud.dispose();
         pcOverlay.dispose();
         bartSprite.dispose();
+        shapes.dispose();
 
     }
 
