@@ -1,0 +1,98 @@
+package com.epitech.nightescape.game;
+
+import java.util.List;
+import com.epitech.nightescape.entities.OrganizerNpc;
+import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.items.Candy;
+
+/**
+ * Le MODÈLE de la partie en cours : les règles du jeu, sans rien d'affichage.
+ *
+ * <p>Cette classe ne contient aucun import libGDX : elle ne sait ni dessiner,
+ * ni lire le clavier. Elle peut donc être testée avec JUnit.
+ * Le contrôleur ({@code GameController}) l'appelle, la vue lit son état.</p>
+ */
+public class GameSession {
+
+    /** Le joueur et son inventaire. */
+    private final Player hero = new Player();
+
+    /** L'horloge du jeu (19h00 → minuit). */
+    private final GameClock clock = new GameClock();
+
+    /** Bart, l'organisateur du foyer. */
+    private final OrganizerNpc bart = new OrganizerNpc();
+
+    /** Le bonbon, une fois ramassé. */
+    private Candy candy;
+
+    /** Vrai quand le bonbon a été ramassé. */
+    private boolean candyPickedUp = false;
+
+    /** Numéro de la réplique de Bart en cours (0 = pas de dialogue). */
+    private int bartLine = 0;
+
+    /** @return le joueur */
+    public Player getHero() {
+        return hero;
+    }
+
+    /** @return l'horloge du jeu */
+    public GameClock getClock() {
+        return clock;
+    }
+
+    /** @return vrai si le bonbon a déjà été ramassé */
+    public boolean isCandyPickedUp() {
+        return candyPickedUp;
+    }
+
+    /**
+     * Le joueur ramasse le bonbon : il l'ajoute à son inventaire
+     * et l'action coûte une minute.
+     *
+     * @return vrai si le bonbon vient d'être ramassé, faux s'il l'était déjà
+     */
+    public boolean pickUpCandy() {
+        if (candyPickedUp) {
+            return false;
+        }
+        candyPickedUp = true;
+        candy = new Candy();
+        hero.getInventory().add(candy);
+        clock.spend(ActionCost.USE_ITEM);
+        return true;
+    }
+
+    /**
+     * Le joueur parle à Bart. Chaque appel renvoie la réplique suivante.
+     * Au premier appel, Bart échange le bonbon contre le badge si le joueur
+     * l'a, et la discussion coûte 2 minutes.
+     *
+     * @return la réplique de Bart, ou {@code null} quand le dialogue est fini
+     */
+    public String talkToBart() {
+        if (bartLine == 0) {
+            startBartConversation();
+        }
+        List<String> lines = bart.getLastLines();
+        if (bartLine < lines.size()) {
+            String line = lines.get(bartLine);
+            bartLine++;
+            return line;
+        }
+        bartLine = 0;
+        return null;
+    }
+
+    /** Début d'un dialogue avec Bart : échange éventuel + temps qui passe. */
+    private void startBartConversation() {
+        if (hero.getInventory().has("candy")) {
+            bart.trade(candy, hero);
+            hero.getInventory().remove(candy);
+        } else {
+            bart.interact(null);
+        }
+        clock.spend(ActionCost.TALK);
+    }
+}
