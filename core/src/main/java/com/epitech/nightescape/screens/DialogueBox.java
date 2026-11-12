@@ -57,7 +57,8 @@ public void render(SpriteBatch batch) {
     batch.draw(nameTag, 330, 288, 300, 77);
     batch.draw(arrow, 1510, 70, 38, 33);
     nameFont.draw(batch, speaker, 330, 336, 300, Align.center, false);
-    font.draw(batch, text, 360, 269); 
+    font.draw(batch, text, 360, 269, 1200, Align.left, true);
+    
 
 }
 

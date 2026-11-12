@@ -20,5 +20,7 @@ public abstract class Item {
      */
     public abstract void use(Player player);
 
-    
+    public String getId() {
+        return this.id;
+    }
 }

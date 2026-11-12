@@ -9,12 +9,11 @@ public class TerminalHistory extends Document {
             "terminal_history", 
             "Historique du terminal", 
             "Tentatives d'accès enregistrées sous le compte de Pon, consultables dans le terminal de l'ordinateur connecté au serveur de l'école.",
-            "Historique — compte pon\n"
-                + "Hier, 23:18 — accès à la zone -1 refusé.\n"
-                + "Aujourd'hui, 00:42 — nouvel essai d'accès à la zone -1 ; refusé.\n"
-                + "Aujourd'hui, 08:06 — recherche des accès de maintenance.\n"
-                + "Aujourd'hui, 18:51 — tentative d'envoi d'un message ; échec.\n"
-                + "Dernière note : « Si quelqu'un trouve ça, cherchez au niveau -1. »"
+            "HISTORIQUE DES COMMANDES — compte pon\n"
+                + "Hier, 21:36 — Consultation des fichiers de maintenance.\n"
+                + "Hier, 21:41 — Recherche des règles d'accès.\n"
+                + "Hier, 21:44 — Tentative : ./maintenance --zone -1\n"
+                + "Hier, 21:44 — ERREUR : accès refusé.\n"
         );
 
 
