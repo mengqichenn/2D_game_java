@@ -18,11 +18,18 @@ public abstract class Quest {
 
 
     /**
-     * démarrage d'une quête (les prérequis sont vérifiés dans la classe NotStarted)
+     * démarrage d'une quête (les prérequis et l'heure sont vérifiés dans la classe isAvailable)
      */
-    public void start(){
-        setState(new InProgress());
-    };
+    public boolean start(Player player, GameClock clock){
+        if (!isAvailable(player, clock)){
+            return false;
+        }
+
+        state.handle(this, player);
+        // l'état de la quête devient InProgress
+        return state instanceof InProgress;
+        
+    }
 
 
 

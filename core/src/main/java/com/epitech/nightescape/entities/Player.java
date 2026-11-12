@@ -7,7 +7,7 @@ import com.epitech.nightescape.world.Room;
 public class Player extends Character {
 
     private Gender gender;
-    private Inventory inventory;
+    private Inventory inventory = new Inventory();
     private Room currentRoom;
 
     /** Deplace player dans la direction donnée. */
@@ -25,7 +25,7 @@ public class Player extends Character {
         return inventory;
     }
 
-        /** Renvoie la room actuelle du player */
+    /** Renvoie la room actuelle du player */
     public Room getCurrentRoom() {
         return currentRoom;
     }

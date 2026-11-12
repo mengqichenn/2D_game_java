@@ -10,11 +10,6 @@ public class NotStarted implements QuestState {
      */
     @Override 
     public void handle(Quest quest, Player player) {
-        for (Quest prerequisite : quest.prerequisites) {
-            if (!prerequisite.isDone()) {
-                return;         // Si un prérequis n'est pas terminé, on ne peut pas démarrer la quête
-            }
-        }
         quest.setState(new InProgress());
     }
     

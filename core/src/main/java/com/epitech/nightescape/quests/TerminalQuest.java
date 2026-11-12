@@ -2,7 +2,9 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.items.TerminalHistory;
 
-
+/**
+ * Le déroulement de la quête 2 : réparer le terminal
+ */
 public class TerminalQuest extends Quest {
 
     // prérequis de la quête : le joueur doit avoir obtenu le badge de bénévole
@@ -11,9 +13,10 @@ public class TerminalQuest extends Quest {
         title = "Réparer le terminal";
         state = new NotStarted();
 
+        // prérequis de la quête 2 : obtenir le badge de bénévole
         prerequisites.add(volunteerBadgeQuest);
 
-        // récompenses de la quête
+        // récompenses de la quête : l'historique du terminal
         rewards.add(new TerminalHistory());
 
         // indices de la quête

@@ -21,12 +21,25 @@ public class QuestLog {
         this.player = player;
         this.clock = clock;
 
-        VolunteerBadgeQuest badgeQuest = new VolunteerBadgeQuest();
-        TerminalQuest terminalQuest = new TerminalQuest(badgeQuest);
+
+        VolunteerBadgeQuest volunteerBadgeQuest = new VolunteerBadgeQuest();
+        TerminalQuest terminalQuest = new TerminalQuest(volunteerBadgeQuest);
+        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
+        ActivityLogsQuest activityLogsQuest = new ActivityLogsQuest(masterKeyQuest);
+        DiversionQuest diversionQuest = new DiversionQuest(activityLogsQuest);
+        PascalAccountQuest pascalAccountQuest = new PascalAccountQuest(diversionQuest);
+        BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
+        
         // à créer les autres quêtes ici
 
-        quests.add(badgeQuest);
+        
+        quests.add(volunteerBadgeQuest);
         quests.add(terminalQuest);
+        quests.add(masterKeyQuest);
+        quests.add(activityLogsQuest);
+        quests.add(diversionQuest);
+        quests.add(pascalAccountQuest);
+        quests.add(basementAccessQuest);
         // à rajouter les autres quêtes dans la liste
 
     }
