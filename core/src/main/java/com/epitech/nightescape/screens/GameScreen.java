@@ -40,7 +40,8 @@ public class GameScreen implements Screen {
     private Player hero;
     private Candy candy; 
     private Texture bartSprite; 
-    private Texture pcOverlay; 
+    private Texture pcOverlay;
+    private boolean showDebug = false; 
 
     @Override
     public void show() {
@@ -55,7 +56,6 @@ public class GameScreen implements Screen {
         collisions.add(1078, 165, 540, 247); // table du bas + chaises
         collisions.add(145, 0, 930, 230); // grand bureau à gauche
         collisions.add(0, 650, 1920, 430); // mur du fond (casiers, TV, plante)
-        collisions.add(0, 0, 60, 650); // mur de gauche
         collisions.add(1745, 0, 175, 650); // mur de droite
         collisions.add(1585, 560, 160, 100); // coin en biais en haut à droite
         doorZone = new Rectangle(40, 300, 140, 300); // zone devant la porte de gauche
@@ -81,6 +81,9 @@ public class GameScreen implements Screen {
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             dialogue.hide();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
+            showDebug = !showDebug;
         }
         player.update(delta);
         if (player.getBounds().overlaps(doorZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
@@ -113,10 +116,12 @@ public class GameScreen implements Screen {
         dialogue.render(batch);
         hud.render(batch);
         batch.end();
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Line);
-        collisions.drawDebug(shapes);
-        shapes.end();
+        if (showDebug) {
+            shapes.setProjectionMatrix(camera.combined);
+            shapes.begin(ShapeRenderer.ShapeType.Line);
+            collisions.drawDebug(shapes);
+            shapes.end();
+        }
         if (!itemPickedUp) {
             shapes.setColor(Color.YELLOW);
             shapes.begin(ShapeRenderer.ShapeType.Filled);
