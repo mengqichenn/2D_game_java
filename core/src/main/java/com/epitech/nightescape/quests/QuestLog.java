@@ -21,7 +21,7 @@ public class QuestLog {
         this.player = player;
         this.clock = clock;
 
-
+        // création des quêtes et de leurs prérequis
         VolunteerBadgeQuest volunteerBadgeQuest = new VolunteerBadgeQuest();
         TerminalQuest terminalQuest = new TerminalQuest(volunteerBadgeQuest);
         MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
@@ -29,10 +29,11 @@ public class QuestLog {
         DiversionQuest diversionQuest = new DiversionQuest(activityLogsQuest);
         PascalAccountQuest pascalAccountQuest = new PascalAccountQuest(diversionQuest);
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
+        FindPonQuest findPonQuest = new FindPonQuest(basementAccessQuest);
+        FinalDefenseQuest finalDefenseQuest = new FinalDefenseQuest();
         
-        // à créer les autres quêtes ici
 
-        
+        // ajout des quêtes à la liste des quêtes du journal        
         quests.add(volunteerBadgeQuest);
         quests.add(terminalQuest);
         quests.add(masterKeyQuest);
@@ -40,7 +41,8 @@ public class QuestLog {
         quests.add(diversionQuest);
         quests.add(pascalAccountQuest);
         quests.add(basementAccessQuest);
-        // à rajouter les autres quêtes dans la liste
+        quests.add(findPonQuest);
+        quests.add(finalDefenseQuest);
 
     }
 
