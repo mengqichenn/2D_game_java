@@ -16,6 +16,7 @@ import com.epitech.nightescape.entities.OrganizerNpc;
 import java.util.List;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.items.Candy; 
+import com.badlogic.gdx.graphics.Texture; 
 
 public class GameScreen implements Screen {
     private SpriteBatch batch;
@@ -38,6 +39,8 @@ public class GameScreen implements Screen {
     private int bartLine = 0;
     private Player hero;
     private Candy candy; 
+    private Texture bartSprite; 
+    private Texture pcOverlay; 
 
     @Override
     public void show() {
@@ -50,15 +53,20 @@ public class GameScreen implements Screen {
         collisions.add(245, 605, 680, 185); // établi des imprimantes 3D
         collisions.add(1080, 415, 505, 225); // table du haut + chaises
         collisions.add(1078, 165, 540, 247); // table du bas + chaises
-        collisions.add(145, 0, 930, 320); // grand bureau à gauche
+        collisions.add(145, 0, 930, 230); // grand bureau à gauche
         collisions.add(0, 650, 1920, 430); // mur du fond (casiers, TV, plante)
         collisions.add(0, 0, 60, 650); // mur de gauche
         collisions.add(1745, 0, 175, 650); // mur de droite
         collisions.add(1585, 560, 160, 100); // coin en biais en haut à droite
         doorZone = new Rectangle(40, 300, 140, 300); // zone devant la porte de gauche
+        collisions.add(735, 450, 70, 40); // corps de Bart
+        collisions.add(0, 0, 60, 410); // mur de gauche, partie basse
+        collisions.add(0, 410, 170, 240); // mur de gauche, partie haute (porte)
         itemZone = new Rectangle(1060, 530, 80, 40);
         bart = new OrganizerNpc();
-        bartZone = new Rectangle(750, 450, 40, 40);
+        bartSprite = new Texture(Gdx.files.internal("characters/bart.png"));
+        pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
+        bartZone = new Rectangle(700, 420, 140, 130);
         player = new PlayerView(collisions);
         hero = new Player();
         dialogue = new DialogueBox();
@@ -91,7 +99,17 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         mapRenderer.render(batch);
-        player.render(batch);
+        boolean heroBehind = player.getBounds().y > bartZone.y + 30;
+        if (heroBehind) {
+            player.render(batch);
+        }
+        batch.draw(bartSprite, bartZone.x + 15, bartZone.y + 30, 110, 300);
+        if (!heroBehind) {
+            player.render(batch);
+        }
+        if (player.getBounds().y > 230) {
+            batch.draw(pcOverlay, 0, 0, 1920, 1080);
+        }
         dialogue.render(batch);
         hud.render(batch);
         batch.end();
@@ -127,12 +145,6 @@ public class GameScreen implements Screen {
                 bartLine = 0;
             }
         }
-        
-        shapes.setColor(Color.BLUE);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.rect(bartZone.x, bartZone.y, bartZone.width, bartZone.height);
-        shapes.end();
-        shapes.setColor(Color.WHITE);
 
     }
 
@@ -164,6 +176,8 @@ public class GameScreen implements Screen {
         player.dispose();
         dialogue.dispose();
         hud.dispose();
+        pcOverlay.dispose();
+        bartSprite.dispose();
 
     }
 
