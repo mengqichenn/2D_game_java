@@ -66,7 +66,7 @@ public class GameScreen implements Screen {
         collisions.add(0, 410, 170, 240); // mur de gauche, partie haute (porte)
         itemZone = new Rectangle(930, 480, 220, 140);
         bart = new OrganizerNpc();
-        bartSprite = new Texture(Gdx.files.internal("characters/bart.png"));
+        bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
         pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
         bartZone = new Rectangle(700, 420, 140, 130);
@@ -112,7 +112,7 @@ public class GameScreen implements Screen {
         if (heroBehind) {
             player.render(batch);
         }
-        batch.draw(bartSprite, bartZone.x + 15, bartZone.y + 30, 110, 300);
+        batch.draw(bartSprite, bartZone.x + 17, bartZone.y + 30, 106, 300);
         if (!heroBehind) {
             player.render(batch);
         }
