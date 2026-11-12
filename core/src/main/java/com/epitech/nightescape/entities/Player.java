@@ -25,7 +25,7 @@ public class Player extends Character {
         return inventory;
     }
 
-        /** Renvoie la room actuelle du player */
+    /** Renvoie la room actuelle du player */
     public Room getCurrentRoom() {
         return currentRoom;
     }
