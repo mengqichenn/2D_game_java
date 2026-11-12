@@ -4,7 +4,6 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -44,6 +43,7 @@ public class GameScreen implements Screen {
     private Texture bartSprite; 
     private Texture pcOverlay;
     private boolean showDebug = false; 
+    private Texture candySprite;
 
     @Override
     public void show() {
@@ -64,10 +64,11 @@ public class GameScreen implements Screen {
         collisions.add(735, 450, 70, 40); // corps de Bart
         collisions.add(0, 0, 60, 410); // mur de gauche, partie basse
         collisions.add(0, 410, 170, 240); // mur de gauche, partie haute (porte)
-        itemZone = new Rectangle(1060, 530, 80, 40);
+        itemZone = new Rectangle(930, 480, 220, 140);
         bart = new OrganizerNpc();
         bartSprite = new Texture(Gdx.files.internal("characters/bart.png"));
         pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
+        candySprite = new Texture(Gdx.files.internal("items/candy.png"));
         bartZone = new Rectangle(700, 420, 140, 130);
         player = new PlayerView(collisions);
         hero = new Player();
@@ -104,6 +105,9 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         mapRenderer.render(batch);
+        if (!itemPickedUp) {
+            batch.draw(candySprite, 1075, 538, 50, 23);
+        }
         boolean heroBehind = player.getBounds().y > bartZone.y + BART_DEPTH_OFFSET;
         if (heroBehind) {
             player.render(batch);
@@ -123,13 +127,6 @@ public class GameScreen implements Screen {
             shapes.begin(ShapeRenderer.ShapeType.Line);
             collisions.drawDebug(shapes);
             shapes.end();
-        }
-        if (!itemPickedUp) {
-            shapes.setColor(Color.YELLOW);
-            shapes.begin(ShapeRenderer.ShapeType.Filled);
-            shapes.rect(itemZone.x + 30, itemZone.y, 40, 40);
-            shapes.end();
-            shapes.setColor(Color.WHITE);
         }
 
         if (player.getBounds().overlaps(bartZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
@@ -186,6 +183,7 @@ public class GameScreen implements Screen {
         pcOverlay.dispose();
         bartSprite.dispose();
         shapes.dispose();
+        candySprite.dispose();
 
     }
 
