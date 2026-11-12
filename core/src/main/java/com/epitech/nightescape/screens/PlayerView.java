@@ -10,8 +10,8 @@ import com.badlogic.gdx.math.Rectangle;
 
 
 public class PlayerView {
-    private float x = 960;
-    private float y = 540;
+    private float x = 200;
+    private float y = 350;
     private static final float SPEED = 300; 
     private static final float SIZE = 32;
     private final CollisionLayer collisions;
