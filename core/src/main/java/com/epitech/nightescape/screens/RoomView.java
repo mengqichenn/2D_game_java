@@ -34,7 +34,11 @@ public class RoomView {
         background = new MapRenderer(room.getBackground());
         bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
-        pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
+        if (room.getForeground() != null) {
+            pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
+        } else {
+            pcOverlay = null;
+        }
     }
 
     /**
@@ -59,7 +63,7 @@ public class RoomView {
     }
 
     private void drawCandy(SpriteBatch batch) {
-        if (!session.isCandyPickedUp()) {
+        if (room.getItemZone() != null && !session.isCandyPickedUp()) {
             batch.draw(candySprite, 1075, 538, 50, 23);
         }
     }
@@ -67,6 +71,10 @@ public class RoomView {
     /** Le joueur passe derrière Bart s'il est plus haut que lui, devant sinon. */
     private void drawBartAndPlayer(SpriteBatch batch) {
         Rectangle bartZone = room.getBartZone();
+        if (bartZone == null) {
+            player.render(batch);
+            return;
+        }
         boolean playerBehind = player.getBounds().y > bartZone.y + RoomLayout.BART_DEPTH_OFFSET;
         if (playerBehind) {
             player.render(batch);
@@ -79,7 +87,7 @@ public class RoomView {
 
     /** Le dessus du bureau cache les pieds du joueur quand il passe derrière. */
     private void drawDeskOverlay(SpriteBatch batch) {
-        if (player.getBounds().y > RoomLayout.PC_DESK_BACK_Y) {
+        if (pcOverlay != null && player.getBounds().y > RoomLayout.PC_DESK_BACK_Y) {
             batch.draw(pcOverlay, 0, 0, 1920, 1080);
         }
     }
@@ -89,6 +97,8 @@ public class RoomView {
         background.dispose();
         bartSprite.dispose();
         candySprite.dispose();
-        pcOverlay.dispose();
+        if (pcOverlay != null) {
+            pcOverlay.dispose();
+        }
     }
 }

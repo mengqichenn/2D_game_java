@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.RoomId;
+
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur
@@ -26,6 +28,10 @@ public class GameScreen implements Screen {
     private static final float WORLD_WIDTH = 1920;
     private static final float WORLD_HEIGHT = 1080;
 
+    /** Arrivée du joueur au début de la partie : devant l'entrée de l'école (open space). */
+    private static final float START_X = 1700;
+    private static final float START_Y = 400;
+
     private SpriteBatch batch;
     private ShapeRenderer shapes;
     private OrthographicCamera camera;
@@ -38,6 +44,7 @@ public class GameScreen implements Screen {
     private DialogueBox dialogue;
     private HudClock hud;
 
+
     private boolean showDebug = false;
 
     @Override
@@ -48,8 +55,9 @@ public class GameScreen implements Screen {
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
         session = new GameSession();
-        RoomLayout room = RoomLayout.hub();
+        RoomLayout room = buildRoom(session.getCurrentRoom());
         player = new PlayerView(room.getCollisions());
+        player.placeIn(room.getCollisions(), START_X, START_Y);
         dialogue = new DialogueBox();
         hud = new HudClock();
         controller = new GameController(session, room, player, dialogue, hud);
@@ -60,6 +68,10 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         controller.update(delta);
+        RoomExit exit = controller.takePendingExit();
+        if (exit != null) {
+            changeRoom(exit);
+        }
         draw();
     }
 
@@ -68,8 +80,40 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
         }
+       
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             showDebug = !showDebug;
+        }
+    }
+
+    /**
+     * Fait passer le joueur dans une autre salle.
+     *
+     * @param exit la sortie choisie par le joueur
+     */
+    private void changeRoom(RoomExit exit) {
+        session.enterRoom(exit.getTargetRoom());
+        RoomLayout room = buildRoom(exit.getTargetRoom());
+        player.placeIn(room.getCollisions(), exit.getSpawnX(), exit.getSpawnY());
+        controller.setRoom(room);
+        roomView.dispose();
+        roomView = new RoomView(session, room, player);
+        hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /** 
+     * Construit la salle demandée
+     * 
+     * @param id le nom de la salle(donné par le modèle)
+     * @return la salle avec son image, ses obstacles et ses sorties.
+     */
+    private RoomLayout buildRoom(RoomId id) {
+        switch (id) {
+            case HUB: 
+                return HubRoom.create();
+            case OPEN_SPACE:
+            default: 
+                return OpenSpaceRoom.create();
         }
     }
 
