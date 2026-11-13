@@ -1,18 +1,20 @@
 package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Les DONNÉES d'une salle : image de fond, obstacles et zones d'interaction.
+ * Les DONNÉES d'une salle : image de fond, obstacles, zones d'interaction et sorties.
  * Aucune logique de jeu ici, seulement des coordonnées (monde 1920 x 1080,
  * origine en bas à gauche).
  *
- * <p>Une salle = une méthode statique d'usine ({@link #hub()}).
- * Pour ajouter une salle, on écrit une nouvelle méthode, rien d'autre ne change.</p>
+ * <p>Chaque salle est construite dans son propre fichier
+ * ({@link HubRoom}, {@link OpenSpaceRoom}).</p>
  */
 public class RoomLayout {
 
-    /** Le joueur passe derrière l'overlay du bureau au-dessus de cette hauteur. */
+    /** Le joueur passe derrière l'overlay du bureau du hub au-dessus de cette hauteur. */
     public static final float PC_DESK_BACK_Y = 230;
 
     /** Décalage de profondeur de Bart : au-dessus, le joueur passe derrière lui. */
@@ -20,36 +22,51 @@ public class RoomLayout {
 
     private final String background;
     private final CollisionLayer collisions = new CollisionLayer();
+    private final List<RoomExit> exits = new ArrayList<>();
     private Rectangle doorZone;
     private Rectangle itemZone;
     private Rectangle bartZone;
+    private String foreground; 
 
-    private RoomLayout(String background) {
+    /**
+     * @param background chemin de l'image de fond (dossier assets)
+     */
+    public RoomLayout(String background) {
         this.background = background;
     }
 
     /**
-     * Construit le hub (salle de départ).
+     * Ajoute une sortie à la salle.
      *
-     * @return la salle du hub avec ses obstacles et ses zones
+     * @param exit la sortie à ajouter
      */
-    public static RoomLayout hub() {
-        RoomLayout room = new RoomLayout("rooms/hub.png");
-        CollisionLayer walls = room.collisions;
-        walls.add(245, 605, 680, 185);                // établi des imprimantes 3D
-        walls.add(1080, 415, 505, 225);               // table du haut + chaises
-        walls.add(1078, 165, 540, 247);               // table du bas + chaises
-        walls.add(145, 0, 930, PC_DESK_BACK_Y);       // grand bureau à gauche
-        walls.add(0, 650, 1920, 430);                 // mur du fond (casiers, TV, plante)
-        walls.add(1745, 0, 175, 650);                 // mur de droite
-        walls.add(1585, 560, 160, 100);               // coin en biais en haut à droite
-        walls.add(735, 450, 70, 40);                  // corps de Bart
-        walls.add(0, 0, 60, 410);                     // mur de gauche, partie basse
-        walls.add(0, 410, 170, 240);                  // mur de gauche, partie haute (porte)
-        room.doorZone = new Rectangle(40, 300, 140, 300);   // devant la porte de gauche
-        room.itemZone = new Rectangle(930, 480, 220, 140);  // le bonbon sur la table
-        room.bartZone = new Rectangle(700, 420, 140, 130);  // Bart
-        return room;
+    public void addExit(RoomExit exit) {
+        exits.add(exit);
+    }
+
+    /** @param zone la zone devant la porte verrouillée */
+    public void setDoorZone(Rectangle zone) {
+        this.doorZone = zone;
+    }
+
+    /** @param zone la zone où se trouve le bonbon */
+    public void setItemZone(Rectangle zone) {
+        this.itemZone = zone;
+    }
+
+    /** @param zone la zone où se tient Bart */
+    public void setBartZone(Rectangle zone) {
+        this.bartZone = zone;
+    }
+
+    /** @param path image dessinée par-dessus le joueur (ex. le bureau PC du hub) */
+    public void setForeground(String path) {
+        this.foreground = path;
+    }
+
+    /** @return l'image de premier plan, ou null si la salle n'en a pas */
+    public String getForeground() {
+        return foreground;
     }
 
     /** @return le chemin de l'image de fond (dossier assets) */
@@ -62,17 +79,22 @@ public class RoomLayout {
         return collisions;
     }
 
-    /** @return la zone devant la porte */
+    /** @return les sorties de la salle */
+    public List<RoomExit> getExits() {
+        return exits;
+    }
+
+    /** @return la zone devant la porte verrouillée, ou null si la salle n'en a pas */
     public Rectangle getDoorZone() {
         return doorZone;
     }
 
-    /** @return la zone où se trouve le bonbon */
+    /** @return la zone où se trouve le bonbon, ou null si la salle n'en a pas */
     public Rectangle getItemZone() {
         return itemZone;
     }
 
-    /** @return la zone où se tient Bart */
+    /** @return la zone où se tient Bart, ou null si Bart n'est pas dans la salle */
     public Rectangle getBartZone() {
         return bartZone;
     }

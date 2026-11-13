@@ -14,7 +14,7 @@ public class PlayerView {
     private float y = 350;
     private static final float SPEED = 300; 
     private static final float SIZE = 32;
-    private final CollisionLayer collisions;
+    private CollisionLayer collisions;
     private Texture sheet;
     private TextureRegion[][] frames;
     private float stateTime = 0;
@@ -88,6 +88,19 @@ public class PlayerView {
         } else {
             batch.draw(frames[row][col], x - 157, y - 28, 346, 307); 
         }
+    }
+
+    /**
+     * Place le joueur dans une nouvelle salle.
+     *
+     * @param newCollisions les obstacles de la nouvelle salle
+     * @param newX          position x d'arrivée
+     * @param newY          position y d'arrivée
+     */
+    public void placeIn(CollisionLayer newCollisions, float newX, float newY) {
+        collisions = newCollisions;
+        x = newX;
+        y = newY;
     }
 
     public Rectangle getBounds() {

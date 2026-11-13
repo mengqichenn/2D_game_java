@@ -32,6 +32,10 @@ public class GameSession {
     /** Numéro de la réplique de Bart en cours (0 = pas de dialogue). */
     private int bartLine = 0;
 
+
+    /** La salle où se trouve le joueur. La partie commence dans l'open space (Foyer). */
+    private RoomId currentRoom = RoomId.OPEN_SPACE;
+
     /** @return le joueur */
     public Player getHero() {
         return hero;
@@ -40,6 +44,21 @@ public class GameSession {
     /** @return l'horloge du jeu */
     public GameClock getClock() {
         return clock;
+    }
+
+    /** @return la salle où se trouve le joueur */
+    public RoomId getCurrentRoom() {
+        return currentRoom;
+    }
+
+    /**
+     * le joueur entre dans une autre salle. ça côute une minute.
+     * 
+     * @param room la salle où entre le joueur
+     */
+    public void enterRoom(RoomId room) {
+        currentRoom = room;
+        clock.spend(ActionCost.ENTER_ROOM);
     }
 
     /** @return vrai si le bonbon a déjà été ramassé */

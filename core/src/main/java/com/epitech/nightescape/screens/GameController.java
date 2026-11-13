@@ -13,10 +13,11 @@ import com.epitech.nightescape.game.GameSession;
 public class GameController {
 
     private final GameSession session;
-    private final RoomLayout room;
+    private RoomLayout room;
     private final PlayerView player;
     private final DialogueBox dialogue;
     private final HudClock hud;
+    private RoomExit pendingExit;
 
     /**
      * @param session  le modèle de la partie
@@ -47,16 +48,32 @@ public class GameController {
         if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             return;
         }
-        Rectangle feet = player.getBounds();
-        if (feet.overlaps(room.getDoorZone())) {
+        RoomExit exit = findExit(); 
+        if (exit != null) {
+            pendingExit = exit; 
+            return;
+        }
+        if (isIn(room.getDoorZone())) {
             dialogue.show("Porte", "Elle est vérrouillée.");
         }
-        if (feet.overlaps(room.getItemZone())) {
+        if (isIn(room.getItemZone())) {
             pickUpCandy();
         }
-        if (feet.overlaps(room.getBartZone())) {
+        if (isIn(room.getBartZone())) {
             talkToBart();
         }
+
+    }
+
+     /**
+     * Donne la sortie choisie par le joueur, puis l'oublie.
+     *
+     * @return la sortie choisie, ou null si le joueur n'a pas choisi de sortie
+     */
+    public RoomExit takePendingExit() {
+        RoomExit exit = pendingExit;
+        pendingExit = null;
+        return exit;
     }
 
     /** Action « ramasser » : le modèle décide, le contrôleur affiche. */
@@ -81,5 +98,29 @@ public class GameController {
     /** Recopie l'heure du modèle vers l'affichage. */
     private void refreshClock() {
         hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /**
+     * @param zone une zone de la salle (peut être null si la salle ne l' pas )
+     * @return vrai si les pieds du joueur sont dans la zone
+     */
+    private boolean isIn(Rectangle zone) {
+        return zone != null && player.getBounds().overlaps(zone);
+    }
+
+    /**@return la sortie ou se trouve le joueur , ou null si il n'est devant aucune*/
+    private RoomExit findExit() {
+        for (RoomExit exit : room.getExits()) {
+            if (isIn(exit.getZone())) {
+                return exit;
+
+            }
+        }
+        return null;
+    }
+
+    /** @param newRoom la salle ou le joueur vient de rentrer */
+    public void setRoom(RoomLayout newRoom) {
+        room = newRoom;
     }
 }
