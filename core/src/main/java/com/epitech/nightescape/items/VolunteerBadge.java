@@ -9,7 +9,8 @@ public class VolunteerBadge extends Key{
     public VolunteerBadge() {
         super(VOLUNTEER_BADGE_ID, "Badge bénévole", "Badge de bénévole pour le joueur, il vous donne accès à certaines salles.");
 
-        doorIds.add("");  // ======= !! à compléter avec les codes des portes que le badge peut ouvrir !!! Hub + Salle Tolkien + ..... ===========
+        doorIds.add("hub");
+        doorIds.add("tolkien");
     }
     
 
@@ -20,10 +21,6 @@ public class VolunteerBadge extends Key{
      */
     @Override 
     public boolean opens(Door door) {
-        return doorIds.contains(door.getId());
-        
-        // vérifie si la porte à ouvrir est dans la liste des portes que le badge peut ouvrir
-        
-        // ====== !!! à confirmer avec les codes de Room / Door !!! ======
+        return doorIds !=null && doorIds.contains(door.getId());
     }
 }

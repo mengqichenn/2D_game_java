@@ -65,4 +65,16 @@ class GameSessionTest {
         session.talkToBart();
         assertEquals(2, session.getClock().getMinutesElapsed());
     }
+
+    @Test 
+    void gameStartsInTheOpenSpace() {
+        assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
+    }
+
+    @Test 
+    void enterRoomChangesRoomAndCostsOneMinute() {
+        session.enterRoom(RoomId.HUB);
+        assertEquals(RoomId.HUB, session.getCurrentRoom());
+        assertEquals(1, session.getClock().getMinutesElapsed());
+    }
 }
