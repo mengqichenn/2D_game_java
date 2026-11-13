@@ -4,8 +4,10 @@ import com.epitech.nightescape.world.Door;
 
 public class VolunteerBadge extends Key{
 
+    public static final String VOLUNTEER_BADGE_ID = "volunteer_badge";
+
     public VolunteerBadge() {
-        super("volunteer_badge", "Badge bénévole", "Badge de bénévole pour le joueur, il vous donne accès à certaines salles.");
+        super(VOLUNTEER_BADGE_ID, "Badge bénévole", "Badge de bénévole pour le joueur, il vous donne accès à certaines salles.");
 
         doorIds.add("");  // ======= !! à compléter avec les codes des portes que le badge peut ouvrir !!! Hub + Salle Tolkien + ..... ===========
     }
