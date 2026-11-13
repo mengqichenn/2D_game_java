@@ -3,9 +3,14 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 
-/** Les chiffres du hub (salle de départ) : obstacles, zones et sorties. */
+/**
+ * Les chiffres du hub : obstacles, zones (porte, bonbon, Bart), image de premier plan et sorties.
+ *
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code HubRoom}, on appelle {@link #create()}.</p>
+ */
 public final class HubRoom {
 
+    /** Constructeur privé : pas d'objet {@code HubRoom}. */
     private HubRoom() {
     }
 
@@ -31,7 +36,7 @@ public final class HubRoom {
         room.setDoorZone(new Rectangle(40, 300, 140, 300));     // devant la porte de gauche
         room.setItemZone(new Rectangle(930, 480, 220, 140));    // le bonbon sur la table
         room.setBartZone(new Rectangle(700, 420, 140, 130));    // Bart
-        room.setForeground("rooms/hub_pc_overlay.png");                      // Bureau PC dessiné par dessus le joueur
+        room.setForeground("rooms/hub_pc_overlay.png");         // bureau PC dessiné par-dessus le joueur
 
         // porte de gauche -> open space, devant la porte EPITECH
         room.addExit(new RoomExit(new Rectangle(40, 300, 140, 300), RoomId.OPEN_SPACE, 1530, 520));
