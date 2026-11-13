@@ -2,6 +2,7 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
+import com.epitech.nightescape.items.Item;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,6 +12,25 @@ class QuestTest {
 
     private static class TestQuest extends Quest {
 
+        TestQuest(){
+            // Constructeur par défaut, pour les quêtes sans récompense
+        }
+
+        TestQuest(Item reward) {
+            rewards.add(reward);
+            // Constructeur pour les quêtes avec récompense
+        }
+    }
+    
+    private static class TestItem extends Item {
+        TestItem() {
+            super("test_item", "Objet de test","Un objet créé pour les tests.");
+        }
+
+        @Override
+        public void use(Player player) {
+            // une méthode qui ne fait rien 
+        }
     }
 
     /**
@@ -113,5 +133,25 @@ class QuestTest {
         TestQuest quest = new TestQuest(); // Crée une quête sans indices
 
         assertNull(quest.getHint(HintLevel.ACTION)); // Retourne null car aucun indice n'est disponible
+    }
+
+
+    /**
+     * Test si la quête complétée 2 fois ne double pas les récompenses
+     */
+    @Test
+    void completingQuestTwiceDoesNotDoubleRewards() {
+        TestItem reward = new TestItem();
+        TestQuest quest = new TestQuest(reward);
+        Player player = new Player();
+
+        quest.complete(player);
+        assertTrue(player.getInventory().has(reward.getId()));
+
+        quest.complete(player); // Complète la quête une deuxième fois
+
+        player.getInventory().remove(reward);
+
+        assertFalse(player.getInventory().has(reward.getId()));
     }
 }
