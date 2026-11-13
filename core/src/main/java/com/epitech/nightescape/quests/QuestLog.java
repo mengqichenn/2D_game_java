@@ -30,7 +30,7 @@ public class QuestLog {
         PascalAccountQuest pascalAccountQuest = new PascalAccountQuest(diversionQuest);
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
         FindPonQuest findPonQuest = new FindPonQuest(basementAccessQuest);
-        FinalDefenseQuest finalDefenseQuest = new FinalDefenseQuest();
+        FinalDefenseQuest finalDefenseQuest = new FinalDefenseQuest(findPonQuest);
         
 
         // ajout des quêtes à la liste des quêtes du journal        
