@@ -1,9 +1,9 @@
 package com.epitech.nightescape.game;
 
-import java.util.List;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.items.Candy;
+import java.util.List;
 
 /**
  * Le MODÈLE de la partie en cours : les règles du jeu, sans rien d'affichage.
@@ -32,7 +32,6 @@ public class GameSession {
     /** Numéro de la réplique de Bart en cours (0 = pas de dialogue). */
     private int bartLine = 0;
 
-
     /** La salle où se trouve le joueur. La partie commence dans l'open space (Foyer). */
     private RoomId currentRoom = RoomId.OPEN_SPACE;
 
@@ -52,8 +51,8 @@ public class GameSession {
     }
 
     /**
-     * le joueur entre dans une autre salle. ça côute une minute.
-     * 
+     * Le joueur entre dans une autre salle. Ça coûte une minute.
+     *
      * @param room la salle où entre le joueur
      */
     public void enterRoom(RoomId room) {

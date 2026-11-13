@@ -20,13 +20,26 @@ public class RoomLayout {
     /** Décalage de profondeur de Bart : au-dessus, le joueur passe derrière lui. */
     public static final float BART_DEPTH_OFFSET = 30;
 
+    /** Chemin de l'image de fond (dossier assets). */
     private final String background;
+
+    /** Les obstacles de la salle. */
     private final CollisionLayer collisions = new CollisionLayer();
+
+    /** Les sorties de la salle. */
     private final List<RoomExit> exits = new ArrayList<>();
+
+    /** Zone devant une porte verrouillée, ou null. */
     private Rectangle doorZone;
+
+    /** Zone où se trouve le bonbon, ou null. */
     private Rectangle itemZone;
+
+    /** Zone où se tient Bart, ou null. */
     private Rectangle bartZone;
-    private String foreground; 
+
+    /** Image dessinée par-dessus le joueur, ou null. */
+    private String foreground;
 
     /**
      * @param background chemin de l'image de fond (dossier assets)

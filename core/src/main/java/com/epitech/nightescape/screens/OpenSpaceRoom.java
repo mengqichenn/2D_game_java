@@ -3,9 +3,14 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 
-/** Les chiffres de l'open space (la salle à côté du hub) : obstacles et sorties. */
+/**
+ * Les chiffres de l'open space (Foyer, salle de départ) : obstacles et sorties.
+ *
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code OpenSpaceRoom}, on appelle {@link #create()}.</p>
+ */
 public final class OpenSpaceRoom {
 
+    /** Constructeur privé : pas d'objet {@code OpenSpaceRoom}. */
     private OpenSpaceRoom() {
     }
 

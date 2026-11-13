@@ -9,14 +9,28 @@ import com.epitech.nightescape.game.GameSession;
  * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameSession})
  * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
  * Il ne dessine rien.
+ *
+ * <p>Touches : E ferme la boîte de dialogue ; ESPACE agit selon la zone
+ * où se trouve le joueur (sortie, porte, bonbon, Bart).</p>
  */
 public class GameController {
 
+    /** Le modèle de la partie (les règles). */
     private final GameSession session;
+
+    /** La salle actuelle (ses zones et ses sorties). */
     private RoomLayout room;
+
+    /** Le joueur à l'écran (sa position). */
     private final PlayerView player;
+
+    /** La boîte de dialogue à remplir. */
     private final DialogueBox dialogue;
+
+    /** L'horloge à mettre à jour. */
     private final HudClock hud;
+
+    /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
     /**
@@ -37,6 +51,8 @@ public class GameController {
 
     /**
      * Traite les touches de l'image courante.
+     * Une sortie passe avant tout le reste : le joueur ne ramasse rien
+     * et ne parle à personne en même temps.
      *
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
@@ -48,9 +64,9 @@ public class GameController {
         if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             return;
         }
-        RoomExit exit = findExit(); 
+        RoomExit exit = findExit();
         if (exit != null) {
-            pendingExit = exit; 
+            pendingExit = exit;
             return;
         }
         if (isIn(room.getDoorZone())) {
@@ -62,11 +78,11 @@ public class GameController {
         if (isIn(room.getBartZone())) {
             talkToBart();
         }
-
     }
 
-     /**
-     * Donne la sortie choisie par le joueur, puis l'oublie.
+    /**
+     * Donne la sortie choisie par le joueur, puis l'oublie
+     * (sinon le jeu changerait de salle à chaque image).
      *
      * @return la sortie choisie, ou null si le joueur n'a pas choisi de sortie
      */
@@ -74,6 +90,15 @@ public class GameController {
         RoomExit exit = pendingExit;
         pendingExit = null;
         return exit;
+    }
+
+    /**
+     * Change la salle regardée par le contrôleur.
+     *
+     * @param newRoom la salle où le joueur vient d'entrer
+     */
+    public void setRoom(RoomLayout newRoom) {
+        room = newRoom;
     }
 
     /** Action « ramasser » : le modèle décide, le contrôleur affiche. */
@@ -101,26 +126,24 @@ public class GameController {
     }
 
     /**
-     * @param zone une zone de la salle (peut être null si la salle ne l' pas )
+     * @param zone une zone de la salle (peut être null si la salle ne l'a pas)
      * @return vrai si les pieds du joueur sont dans la zone
      */
     private boolean isIn(Rectangle zone) {
         return zone != null && player.getBounds().overlaps(zone);
     }
 
-    /**@return la sortie ou se trouve le joueur , ou null si il n'est devant aucune*/
+    /**
+     * Cherche la sortie devant laquelle se trouve le joueur.
+     *
+     * @return la sortie où se trouve le joueur, ou null s'il n'est devant aucune
+     */
     private RoomExit findExit() {
         for (RoomExit exit : room.getExits()) {
             if (isIn(exit.getZone())) {
                 return exit;
-
             }
         }
         return null;
-    }
-
-    /** @param newRoom la salle ou le joueur vient de rentrer */
-    public void setRoom(RoomLayout newRoom) {
-        room = newRoom;
     }
 }
