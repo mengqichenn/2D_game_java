@@ -1,63 +1,66 @@
 package com.epitech.nightescape.world;
 
 import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.items.Inventory;
 
 /**
  * Porte du sous-sol (couloir de l'étage 3).
- *
- * <p>Le joueur ne passe que si les trois conditions sont réunies :</p>
- * <ol>
- *   <li>il a le {@code VolunteerBadge}, la {@code MasterKey}, le
- *       {@code PasswordNote} et le {@code DiagnosticFile} ;</li>
- *   <li>Pascal a levé le verrou administratif ({@code adminLock == false}) ;</li>
- *   <li>il est 23h ou plus : le couloir n'est plus surveillé
- *       ({@code corridorWatched == false}).</li>
- * </ol>
+ * Le joueur passe seulement si les trois conditions sont réunies :
+ * il a les 4 objets, Pascal a levé le verrou, et il est 23h passées.
  */
 public class SecurityDoor extends Door {
 
-    /** Vrai tant que Pascal n'a pas levé le verrou administratif. */
+    // Les 4 objets à avoir dans l'inventaire pour passer
+    private static final String[] REQUIRED_ITEMS = {
+        "volunteer_badge", "master_key", "password_note", "diagnostic_file"
+    };
+
+    // Vrai tant que Pascal n'a pas levé le verrou administratif
     private boolean adminLock = true;
 
-    /** Vrai tant que Hugo surveille le couloir (jusqu'à 23h). */
+    // Vrai tant que Hugo surveille le couloir (jusqu'à 23h)
     private boolean corridorWatched = true;
 
-    /**
-     * Crée la porte du sous-sol.
-     *
-     * @param id       identifiant de la porte
-     * @param leadsTo  salle de destination (le sous-sol)
-     */
+    /** Crée la porte du sous-sol (fermée, pas verrouillée par le système). */
     public SecurityDoor(String id, Room leadsTo) {
-        // TODO : adapter l'appel au constructeur réel de Door
         super(id, leadsTo, true, false, null);
     }
 
-    /**
-     * Lève le verrou administratif (appelée par Pascal).
-     */
+    /** Lève le verrou administratif (appelée par Pascal). */
     public void liftAdminLock() {
-        // TODO : adminLock = false
+        adminLock = false;
     }
 
-    /**
-     * Met à jour la surveillance du couloir (appelée par MeetupRoom à 23h).
-     *
-     * @param watched vrai si Hugo surveille encore le couloir
-     */
+    /** Change la surveillance du couloir (appelée par MeetupRoom à 23h). */
     public void setCorridorWatched(boolean watched) {
-        // TODO : corridorWatched = watched
+        corridorWatched = watched;
+    }
+
+    /** Dit si le verrou administratif est encore actif. */
+    public boolean isAdminLocked() {
+        return adminLock;
+    }
+
+    /** Dit si Hugo surveille encore le couloir. */
+    public boolean isCorridorWatched() {
+        return corridorWatched;
     }
 
     /**
-     * Indique si le joueur peut passer.
-     *
-     * @param player le joueur qui essaie de passer
-     * @return vrai si les 3 conditions de la classe sont réunies
+     * Dit si le joueur peut passer :
+     * verrou de Pascal levé, couloir plus surveillé, et les 4 objets en main.
      */
     @Override
     public boolean canPass(Player player) {
-        // TODO : 4 objets + adminLock == false + corridorWatched == false
-        return false;
+        if (player == null || adminLock || corridorWatched) {
+            return false;
+        }
+        Inventory inventory = player.getInventory();
+        for (String itemId : REQUIRED_ITEMS) {
+            if (!inventory.has(itemId)) {
+                return false;
+            }
+        }
+        return true;
     }
-}
+} 

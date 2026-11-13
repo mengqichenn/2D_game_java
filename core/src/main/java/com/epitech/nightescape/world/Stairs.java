@@ -14,8 +14,7 @@ public class Stairs {
 
     /* Crée un escalier entre deux couloirs.
      */
-    public Stairs(int fromFloor, int toFloor,
-                  Room fromCorridor, Room toCorridor) {
+    public Stairs(int fromFloor, int toFloor, Room fromCorridor, Room toCorridor) {
         this.fromFloor = fromFloor;
         this.toFloor = toFloor;
         this.fromCorridor = fromCorridor;
@@ -25,6 +24,14 @@ public class Stairs {
     /* Permet au joueur d'utiliser l'escalier.
      */
     public void use(Player player) {
-        // TODO : Implémenter le déplacement du joueur.
+        if (player == null){
+            return;
+        }
+        Room current = player.getCurrentRoom();
+        if (current == fromCorridor) {
+            player.setCurrentRoom(toCorridor);
+    }else if (current == toCorridor){
+            player.setCurrentRoom(fromCorridor);
+        }
     }
 }

@@ -1,0 +1,149 @@
+package com.epitech.nightescape.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.GameSession;
+
+/**
+ * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameSession})
+ * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
+ * Il ne dessine rien.
+ *
+ * <p>Touches : E ferme la boîte de dialogue ; ESPACE agit selon la zone
+ * où se trouve le joueur (sortie, porte, bonbon, Bart).</p>
+ */
+public class GameController {
+
+    /** Le modèle de la partie (les règles). */
+    private final GameSession session;
+
+    /** La salle actuelle (ses zones et ses sorties). */
+    private RoomLayout room;
+
+    /** Le joueur à l'écran (sa position). */
+    private final PlayerView player;
+
+    /** La boîte de dialogue à remplir. */
+    private final DialogueBox dialogue;
+
+    /** L'horloge à mettre à jour. */
+    private final HudClock hud;
+
+    /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
+    private RoomExit pendingExit;
+
+    /**
+     * @param session  le modèle de la partie
+     * @param room     la salle courante (zones d'interaction)
+     * @param player   le joueur à l'écran (sa position)
+     * @param dialogue la boîte de dialogue à mettre à jour
+     * @param hud      l'horloge à mettre à jour
+     */
+    public GameController(GameSession session, RoomLayout room, PlayerView player,
+                          DialogueBox dialogue, HudClock hud) {
+        this.session = session;
+        this.room = room;
+        this.player = player;
+        this.dialogue = dialogue;
+        this.hud = hud;
+    }
+
+    /**
+     * Traite les touches de l'image courante.
+     * Une sortie passe avant tout le reste : le joueur ne ramasse rien
+     * et ne parle à personne en même temps.
+     *
+     * @param delta temps écoulé depuis l'image précédente, en secondes
+     */
+    public void update(float delta) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            dialogue.hide();
+        }
+        player.update(delta);
+        if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            return;
+        }
+        RoomExit exit = findExit();
+        if (exit != null) {
+            pendingExit = exit;
+            return;
+        }
+        if (isIn(room.getDoorZone())) {
+            dialogue.show("Porte", "Elle est vérrouillée.");
+        }
+        if (isIn(room.getItemZone())) {
+            pickUpCandy();
+        }
+        if (isIn(room.getBartZone())) {
+            talkToBart();
+        }
+    }
+
+    /**
+     * Donne la sortie choisie par le joueur, puis l'oublie
+     * (sinon le jeu changerait de salle à chaque image).
+     *
+     * @return la sortie choisie, ou null si le joueur n'a pas choisi de sortie
+     */
+    public RoomExit takePendingExit() {
+        RoomExit exit = pendingExit;
+        pendingExit = null;
+        return exit;
+    }
+
+    /**
+     * Change la salle regardée par le contrôleur.
+     *
+     * @param newRoom la salle où le joueur vient d'entrer
+     */
+    public void setRoom(RoomLayout newRoom) {
+        room = newRoom;
+    }
+
+    /** Action « ramasser » : le modèle décide, le contrôleur affiche. */
+    private void pickUpCandy() {
+        if (session.pickUpCandy()) {
+            refreshClock();
+            dialogue.show("Objet", "Tu as ramassé un bonbon.");
+        }
+    }
+
+    /** Action « parler à Bart » : réplique suivante ou fin du dialogue. */
+    private void talkToBart() {
+        String line = session.talkToBart();
+        refreshClock();
+        if (line == null) {
+            dialogue.hide();
+        } else {
+            dialogue.show("Bart", line);
+        }
+    }
+
+    /** Recopie l'heure du modèle vers l'affichage. */
+    private void refreshClock() {
+        hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /**
+     * @param zone une zone de la salle (peut être null si la salle ne l'a pas)
+     * @return vrai si les pieds du joueur sont dans la zone
+     */
+    private boolean isIn(Rectangle zone) {
+        return zone != null && player.getBounds().overlaps(zone);
+    }
+
+    /**
+     * Cherche la sortie devant laquelle se trouve le joueur.
+     *
+     * @return la sortie où se trouve le joueur, ou null s'il n'est devant aucune
+     */
+    private RoomExit findExit() {
+        for (RoomExit exit : room.getExits()) {
+            if (isIn(exit.getZone())) {
+                return exit;
+            }
+        }
+        return null;
+    }
+}

@@ -1,190 +1,204 @@
 package com.epitech.nightescape.screens;
 
-import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Rectangle;
-import com.epitech.nightescape.game.ActionCost;
-import com.epitech.nightescape.game.GameClock;
-import com.epitech.nightescape.entities.OrganizerNpc;
-import java.util.List;
-import com.epitech.nightescape.entities.Player;
-import com.epitech.nightescape.items.Candy; 
-import com.badlogic.gdx.graphics.Texture; 
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.RoomId;
 
+/**
+ * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
+ * gère la caméra et le changement de salle.
+ *
+ * <pre>
+ * GameSession    (modèle)      les règles, sans libGDX
+ * RoomLayout     (données)     fond, obstacles, zones, sorties d'une salle
+ * HubRoom...     (données)     une classe par salle
+ * GameController (contrôleur)  clavier → modèle → dialogue / horloge
+ * RoomView       (vue)         dessin de la salle
+ * </pre>
+ *
+ * <p>Chaque image : touches globales, contrôleur, changement de salle éventuel, dessin.</p>
+ */
 public class GameScreen implements Screen {
-    private SpriteBatch batch;
-    private MapRenderer mapRenderer;
-    private static final float WORLD_WIDTH = 1920;
-    private static final float WORLD_HEIGHT = 1080;
-    private static final float PC_DESK_BACK_Y = 230;
-    private static final float BART_DEPTH_OFFSET = 30;
-    private OrthographicCamera camera;
-    private FitViewport viewport;
-    private PlayerView player;
-    private DialogueBox dialogue;
-    private HudClock hud;
-    private CollisionLayer collisions;
-    private ShapeRenderer shapes;
-    private Rectangle doorZone;
-    private Rectangle itemZone;
-    private boolean itemPickedUp;
-    private GameClock clock;
-    private OrganizerNpc bart;
-    private Rectangle bartZone;
-    private int bartLine = 0;
-    private Player hero;
-    private Candy candy; 
-    private Texture bartSprite; 
-    private Texture pcOverlay;
-    private boolean showDebug = false; 
-    private Texture candySprite;
 
+    /** Largeur du monde, en pixels. */
+    private static final float WORLD_WIDTH = 1920;
+
+    /** Hauteur du monde, en pixels. */
+    private static final float WORLD_HEIGHT = 1080;
+
+    /** Arrivée du joueur au début de la partie : devant l'entrée de l'école (open space). */
+    private static final float START_X = 1700;
+
+    /** Arrivée du joueur au début de la partie (y). */
+    private static final float START_Y = 400;
+
+    /** Le pinceau des images. */
+    private SpriteBatch batch;
+
+    /** Le pinceau des formes (contours de debug). */
+    private ShapeRenderer shapes;
+
+    /** La caméra 2D. */
+    private OrthographicCamera camera;
+
+    /** Garde le format 1920 x 1080 quelle que soit la taille de la fenêtre. */
+    private FitViewport viewport;
+
+    /** Le modèle de la partie. */
+    private GameSession session;
+
+    /** Le contrôleur (clavier). */
+    private GameController controller;
+
+    /** La vue de la salle actuelle. */
+    private RoomView roomView;
+
+    /** Le joueur à l'écran. */
+    private PlayerView player;
+
+    /** La boîte de dialogue. */
+    private DialogueBox dialogue;
+
+    /** L'horloge en haut à gauche. */
+    private HudClock hud;
+
+    /** Vrai quand les contours de collision sont affichés (touche F1). */
+    private boolean showDebug = false;
+
+    /** Prépare la partie : modèle, salle de départ, joueur, contrôleur et vue. */
     @Override
     public void show() {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
-        mapRenderer = new MapRenderer("rooms/hub.png");
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
-        collisions = new CollisionLayer();
-        collisions.add(245, 605, 680, 185); // établi des imprimantes 3D
-        collisions.add(1080, 415, 505, 225); // table du haut + chaises
-        collisions.add(1078, 165, 540, 247); // table du bas + chaises
-        collisions.add(145, 0, 930, PC_DESK_BACK_Y); // grand bureau à gauche
-        collisions.add(0, 650, 1920, 430); // mur du fond (casiers, TV, plante)
-        collisions.add(1745, 0, 175, 650); // mur de droite
-        collisions.add(1585, 560, 160, 100); // coin en biais en haut à droite
-        doorZone = new Rectangle(40, 300, 140, 300); // zone devant la porte de gauche
-        collisions.add(735, 450, 70, 40); // corps de Bart
-        collisions.add(0, 0, 60, 410); // mur de gauche, partie basse
-        collisions.add(0, 410, 170, 240); // mur de gauche, partie haute (porte)
-        itemZone = new Rectangle(930, 480, 220, 140);
-        bart = new OrganizerNpc();
-        bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
-        pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
-        candySprite = new Texture(Gdx.files.internal("items/candy.png"));
-        bartZone = new Rectangle(700, 420, 140, 130);
-        player = new PlayerView(collisions);
-        hero = new Player();
+
+        session = new GameSession();
+        RoomLayout room = buildRoom(session.getCurrentRoom());
+        player = new PlayerView(room.getCollisions());
+        player.placeIn(room.getCollisions(), START_X, START_Y);
         dialogue = new DialogueBox();
-        clock = new GameClock();
         hud = new HudClock();
+        controller = new GameController(session, room, player, dialogue, hud);
+        roomView = new RoomView(session, room, player);
     }
 
+    /**
+     * Appelée à chaque image par libGDX.
+     *
+     * @param delta temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void render(float delta) {
+        handleGlobalKeys();
+        controller.update(delta);
+        RoomExit exit = controller.takePendingExit();
+        if (exit != null) {
+            changeRoom(exit);
+        }
+        draw();
+    }
+
+    /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */
+    private void handleGlobalKeys() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            dialogue.hide();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             showDebug = !showDebug;
         }
-        player.update(delta);
-        if (player.getBounds().overlaps(doorZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            dialogue.show("Porte", "Elle est vérrouillée.");
+    }
+
+    /**
+     * Fait passer le joueur dans une autre salle.
+     *
+     * @param exit la sortie choisie par le joueur
+     */
+    private void changeRoom(RoomExit exit) {
+        session.enterRoom(exit.getTargetRoom());
+        RoomLayout room = buildRoom(exit.getTargetRoom());
+        player.placeIn(room.getCollisions(), exit.getSpawnX(), exit.getSpawnY());
+        controller.setRoom(room);
+        roomView.dispose();
+        roomView = new RoomView(session, room, player);
+        hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /**
+     * Construit la salle demandée.
+     *
+     * @param id le nom de la salle (donné par le modèle)
+     * @return la salle avec son image, ses obstacles et ses sorties
+     */
+    private RoomLayout buildRoom(RoomId id) {
+        switch (id) {
+            case HUB:
+                return HubRoom.create();
+            case OPEN_SPACE:
+            default:
+                return OpenSpaceRoom.create();
         }
-        if (!itemPickedUp && player.getBounds().overlaps(itemZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            itemPickedUp = true;
-            candy = new Candy();
-            hero.getInventory().add(candy); 
-            clock.spend(ActionCost.USE_ITEM);
-            hud.setTime(clock.getTimeLabel());
-            dialogue.show("Objet", "Tu as ramassé un bonbon.");
-        }
+    }
+
+    /** Dessine la salle, la boîte de dialogue, l'horloge, puis les contours si F1. */
+    private void draw() {
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        mapRenderer.render(batch);
-        if (!itemPickedUp) {
-            batch.draw(candySprite, 1075, 538, 50, 23);
-        }
-        boolean heroBehind = player.getBounds().y > bartZone.y + BART_DEPTH_OFFSET;
-        if (heroBehind) {
-            player.render(batch);
-        }
-        batch.draw(bartSprite, bartZone.x + 17, bartZone.y + 30, 106, 300);
-        if (!heroBehind) {
-            player.render(batch);
-        }
-        if (player.getBounds().y > PC_DESK_BACK_Y) { 
-            batch.draw(pcOverlay, 0, 0, 1920, 1080);
-        }
+        roomView.render(batch);
         dialogue.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
             shapes.setProjectionMatrix(camera.combined);
             shapes.begin(ShapeRenderer.ShapeType.Line);
-            collisions.drawDebug(shapes);
+            roomView.renderDebug(shapes);
             shapes.end();
         }
-
-        if (player.getBounds().overlaps(bartZone) && Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
-            if (bartLine == 0) {
-                if (hero.getInventory().has("candy")) {
-                    bart.trade(candy, hero);
-                    hero.getInventory().remove(candy);
-                } else {
-                    bart.interact(null);
-                }
-                clock.spend(ActionCost.TALK);
-                hud.setTime(clock.getTimeLabel());
-            }
-            List<String> lines = bart.getLastLines();
-            if (bartLine < lines.size()) {
-                dialogue.show("Bart", lines.get(bartLine));
-                bartLine++;
-            } else {
-                dialogue.hide();
-                bartLine = 0;
-            }
-        }
-
     }
 
+    /**
+     * Adapte l'affichage à la nouvelle taille de la fenêtre.
+     *
+     * @param width  nouvelle largeur de la fenêtre
+     * @param height nouvelle hauteur de la fenêtre
+     */
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
-
     }
 
+    /** Rien à faire quand le jeu est mis en pause. */
     @Override
     public void pause() {
-
     }
 
+    /** Rien à faire quand le jeu reprend. */
     @Override
     public void resume() {
-
     }
 
+    /** Rien à faire quand l'écran est caché. */
     @Override
     public void hide() {
-
     }
 
+    /** Libère toutes les ressources de l'écran. */
     @Override
     public void dispose() {
         batch.dispose();
-        mapRenderer.dispose();
+        shapes.dispose();
+        roomView.dispose();
         player.dispose();
         dialogue.dispose();
         hud.dispose();
-        pcOverlay.dispose();
-        bartSprite.dispose();
-        shapes.dispose();
-        candySprite.dispose();
-
     }
-
 }
