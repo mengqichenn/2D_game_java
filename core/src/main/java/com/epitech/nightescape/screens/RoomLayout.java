@@ -10,7 +10,7 @@ import java.util.List;
  * origine en bas à gauche).
  *
  * <p>Chaque salle est construite dans son propre fichier
- * ({@link HubRoom}, {@link OpenSpaceRoom}).</p>
+ * ({@link HubRoom}, {@link OpenSpaceRoom}, {@link FoyerRoom}).</p>
  */
 public class RoomLayout {
 
@@ -40,6 +40,9 @@ public class RoomLayout {
 
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
+
+    /** Les meubles devant lesquels le joueur peut passer derrière (tables du Foyer). */
+    private final List<FrontLayer> frontLayers = new ArrayList<>();
 
     /**
      * @param background chemin de l'image de fond (dossier assets)
@@ -77,9 +80,24 @@ public class RoomLayout {
         this.foreground = path;
     }
 
+    /**
+     * Ajoute un meuble que le joueur peut passer derrière.
+     *
+     * @param image  image transparente du meuble seul (dossier assets)
+     * @param depthY le joueur est derrière quand ses pieds sont au-dessus de cette hauteur
+     */
+    public void addFrontLayer(String image, float depthY) {
+        frontLayers.add(new FrontLayer(image, depthY));
+    }
+
     /** @return l'image de premier plan, ou null si la salle n'en a pas */
     public String getForeground() {
         return foreground;
+    }
+
+    /** @return les meubles devant lesquels le joueur peut passer derrière */
+    public List<FrontLayer> getFrontLayers() {
+        return frontLayers;
     }
 
     /** @return le chemin de l'image de fond (dossier assets) */

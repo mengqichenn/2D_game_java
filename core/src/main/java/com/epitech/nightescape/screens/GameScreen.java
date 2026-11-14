@@ -69,6 +69,10 @@ public class GameScreen implements Screen {
     /** L'horloge en haut à gauche. */
     private HudClock hud;
 
+
+    /** Le panneau de l'inventaire (touche I). */
+    private InventoryView inventoryView;
+
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
@@ -86,7 +90,8 @@ public class GameScreen implements Screen {
         player.placeIn(room.getCollisions(), START_X, START_Y);
         dialogue = new DialogueBox();
         hud = new HudClock();
-        controller = new GameController(session, room, player, dialogue, hud);
+        inventoryView = new InventoryView(session);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView);
         roomView = new RoomView(session, room, player);
     }
 
@@ -141,6 +146,8 @@ public class GameScreen implements Screen {
         switch (id) {
             case HUB:
                 return HubRoom.create();
+            case FOYER:
+                return FoyerRoom.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceRoom.create();
@@ -155,6 +162,7 @@ public class GameScreen implements Screen {
         batch.begin();
         roomView.render(batch);
         dialogue.render(batch);
+        inventoryView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -200,5 +208,6 @@ public class GameScreen implements Screen {
         player.dispose();
         dialogue.dispose();
         hud.dispose();
+        inventoryView.dispose();
     }
 }
