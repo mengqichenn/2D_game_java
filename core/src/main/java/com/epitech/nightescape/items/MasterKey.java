@@ -8,8 +8,13 @@ import com.epitech.nightescape.world.Door;
  */
 public class MasterKey extends Key {
 
+    public static final String MASTER_KEY_ID = "master_key";
+
     public MasterKey() {
-        super("master_key", "Clé principale", "Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur.");
+        super(MASTER_KEY_ID, "Clé principale", "Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur.");
+
+        doorIds.add("tv_room");
+        doorIds.add("msc");
     }
 
 
@@ -20,8 +25,7 @@ public class MasterKey extends Key {
      */
     @Override 
     public boolean opens(Door door) {
-        // à implémenter : à décider quelles portes cette clé peut ouvrir
-        return false;
+        return doorIds !=null && doorIds.contains(door.getId());
     }
     
 }
