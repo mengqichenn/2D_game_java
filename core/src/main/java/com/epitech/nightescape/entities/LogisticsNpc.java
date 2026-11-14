@@ -3,6 +3,7 @@ package com.epitech.nightescape.entities;
 import java.util.List;
 import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.minigames.TerminalMiniGame;
+import com.epitech.nightescape.game.GameClock;
 
 /** Tara : Accueil, TerminalMiniGame, indice clé directeur, call directeur */
 public class LogisticsNpc extends Npc {
@@ -10,8 +11,14 @@ public class LogisticsNpc extends Npc {
     private List<String> lastLines = List.of();
     private boolean keysRevealed = false;
     private MiniGame terminal = new TerminalMiniGame();
+    private boolean directorCalled = false;  // Indique si le directeur a déjà été appelé par Tara
+    private final DirectorNpc director;
+    private final GameClock clock;  // Les mêmes instances de DirectorNpc et GameClock seront envoyées à Tara et à MasterKeyQuest pour que les deux puissent vérifier l'état d'Adrien.
 
-    public LogisticsNpc() {
+    public LogisticsNpc(DirectorNpc director, GameClock clock) {
+        this.director = director;
+        this.clock = clock;
+
         name = "Tara";
         present = true;
         dialogue = List.of(
@@ -24,7 +31,21 @@ public class LogisticsNpc extends Npc {
         return terminal;
     }
 
+
+    public void submitTerminalAnswer(String answer) {
+        terminal.submit(answer);
+
+        if (terminal.isWon() && !keysRevealed) {
+            revealBackupKeys();
+        }
+    }
+    
+    
     public void revealBackupKeys() {
+        if (!terminal.isWon()){
+            return;
+        }
+
         keysRevealed = true;
         lastLines = List.of(
             "Merci pour le terminal ! Il me manque plus que les documents de livraison...",
@@ -34,27 +55,40 @@ public class LogisticsNpc extends Npc {
     }
 
     public boolean callDirector(DirectorNpc director, int now) {
-        if (!keysRevealed) {
+        if (!keysRevealed || directorCalled || director == null) {
             lastLines = List.of("Tu veux que j'appelle Adrien ? Pourquoi faire ?");
             return false;
         }
 
         director.leaveOffice(now);
+        directorCalled = true;
         lastLines = List.of(
-            "Attends j'envoie un message à Adrien pour qu'il aille chercher le colis.",
+            "Attends, j'envoie un message à Adrien pour qu'il aille chercher le colis.",
             "Il devrait en avoir pour un petit moment. Encore merci."
         );
         return true;
     }
 
+    @Override
+    public void interact(Player player) {
+        if (keysRevealed) {
+            askDirectorToLeave();
+            return;
+        }
+    
+        lastLines = dialogue;
+    }
+
+
+    private void askDirectorToLeave() {
+        callDirector(director, clock.getMinutesElapsed());
+    }
+
+
     public List<String> getLastLines() {
         return lastLines;
     }
 
-    @Override
-    public void interact(Player player) {
-        lastLines = dialogue;
-    }
 
     @Override
     public void update(float delta) {
