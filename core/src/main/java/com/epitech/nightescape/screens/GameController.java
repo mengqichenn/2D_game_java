@@ -10,7 +10,8 @@ import com.epitech.nightescape.game.GameSession;
  * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
  * Il ne dessine rien.
  *
- * <p>Touches : E ferme la boîte de dialogue ; ESPACE agit selon la zone
+* <p>Touches : E ferme la boîte de dialogue ; I ouvre ou ferme l'inventaire ;
+ * ESPACE agit selon la zone
  * où se trouve le joueur (sortie, porte, bonbon, Bart).</p>
  */
 public class GameController {
@@ -30,23 +31,29 @@ public class GameController {
     /** L'horloge à mettre à jour. */
     private final HudClock hud;
 
+
+    /** Le panneau de l'inventaire (touche I). */
+    private final InventoryView inventory;
+
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
     /**
-     * @param session  le modèle de la partie
-     * @param room     la salle courante (zones d'interaction)
-     * @param player   le joueur à l'écran (sa position)
-     * @param dialogue la boîte de dialogue à mettre à jour
-     * @param hud      l'horloge à mettre à jour
+     * @param session   le modèle de la partie
+     * @param room      la salle courante (zones d'interaction)
+     * @param player    le joueur à l'écran (sa position)
+     * @param dialogue  la boîte de dialogue à mettre à jour
+     * @param hud       l'horloge à mettre à jour
+     * @param inventory le panneau de l'inventaire (touche I)
      */
     public GameController(GameSession session, RoomLayout room, PlayerView player,
-                          DialogueBox dialogue, HudClock hud) {
+                          DialogueBox dialogue, HudClock hud, InventoryView inventory) {
         this.session = session;
         this.room = room;
         this.player = player;
         this.dialogue = dialogue;
         this.hud = hud;
+        this.inventory = inventory;
     }
 
     /**
@@ -60,6 +67,12 @@ public class GameController {
         if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             dialogue.hide();
         }
+
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
+            inventory.toggle();
+        }
+
         player.update(delta);
         if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
             return;
