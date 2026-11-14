@@ -23,4 +23,10 @@ public abstract class Item {
     public String getId() {
         return this.id;
     }
+
+
+    /** @return le nom affiché de l'objet (ex. « Bonbon ») */
+    public String getName() {
+        return this.name;
+    }
 }
