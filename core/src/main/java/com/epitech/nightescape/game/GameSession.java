@@ -51,6 +51,18 @@ public class GameSession {
     }
 
     /**
+     * Le joueur peut-il franchir une porte ?
+     * Une porte libre (aucun objet exigé) est toujours ouverte ;
+     * sinon le joueur doit avoir l'objet dans son inventaire.
+     *
+     * @param requiredItemId id de l'objet exigé, ou {@code null} si la porte est libre
+     * @return vrai si le joueur peut passer
+     */
+    public boolean canEnter(String requiredItemId) {
+        return requiredItemId == null || hero.getInventory().has(requiredItemId);
+    }
+
+    /**
      * Le joueur entre dans une autre salle. Ça coûte une minute.
      *
      * @param room la salle où entre le joueur

@@ -77,4 +77,22 @@ class GameSessionTest {
         assertEquals(RoomId.HUB, session.getCurrentRoom());
         assertEquals(1, session.getClock().getMinutesElapsed());
     }
+
+
+    @Test
+    void freeDoorIsAlwaysOpen() {
+        assertTrue(session.canEnter(null));
+    }
+
+    @Test
+    void lockedDoorStaysClosedWithoutTheBadge() {
+        assertFalse(session.canEnter("volunteer_badge"));
+    }
+
+    @Test
+    void lockedDoorOpensOnceBartHasGivenTheBadge() {
+        session.pickUpCandy();
+        session.talkToBart();
+        assertTrue(session.canEnter("volunteer_badge"));
+    }
 }
