@@ -6,6 +6,7 @@ import com.epitech.nightescape.items.Item;
 import com.epitech.nightescape.quests.Hint;
 import com.epitech.nightescape.quests.HintLevel;
 import com.epitech.nightescape.quests.QuestLog;
+import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.game.GameClock;
 
 class OrganizerNpcTest {
@@ -35,7 +36,7 @@ class OrganizerNpcTest {
         OrganizerNpc bart = new OrganizerNpc();
         Player player = new Player();
         GameClock clock = new GameClock();
-        QuestLog questLog = new QuestLog(player, clock);
+        QuestLog questLog = new QuestLog(player, clock, new DirectorNpc());
 
         Hint hint = bart.giveHint(questLog, HintLevel.VAGUE);
 
@@ -47,10 +48,11 @@ class OrganizerNpcTest {
         OrganizerNpc bart = new OrganizerNpc();
         Player player = new Player();
         GameClock clock = new GameClock();
-        QuestLog questLog = new QuestLog(player, clock);
+        QuestLog questLog = new QuestLog(player, clock, new DirectorNpc());
+        Quest quest = questLog.getAvailable().get(0);
 
-        assertTrue(questLog.getAvailable().get(0).start(player, clock));
-
+        assertTrue(questLog.start(quest));
+        
         Hint hint = bart.giveHint(questLog, HintLevel.VAGUE);
 
         assertNotNull(hint);
