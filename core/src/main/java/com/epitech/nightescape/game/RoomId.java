@@ -6,5 +6,6 @@ package com.epitech.nightescape.game;
  */
 public enum RoomId {
     HUB,
-    OPEN_SPACE
+    OPEN_SPACE,
+    FOYER
 }

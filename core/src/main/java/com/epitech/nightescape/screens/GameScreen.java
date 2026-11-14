@@ -141,6 +141,8 @@ public class GameScreen implements Screen {
         switch (id) {
             case HUB:
                 return HubRoom.create();
+            case FOYER:
+                return FoyerRoom.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceRoom.create();

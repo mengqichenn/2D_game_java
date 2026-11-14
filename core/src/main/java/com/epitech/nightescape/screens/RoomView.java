@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameSession;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * La VUE d'une salle : elle dessine le fond, les objets, Bart, le joueur
@@ -38,6 +40,9 @@ public class RoomView {
     /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
 
+    /** Les images des meubles à redessiner par-dessus le joueur (même ordre que les FrontLayer de la salle). */
+    private final List<Texture> frontTextures = new ArrayList<>();
+
     /**
      * @param session le modèle (pour savoir si le bonbon est ramassé)
      * @param room    la salle à dessiner
@@ -55,6 +60,9 @@ public class RoomView {
         } else {
             pcOverlay = null;
         }
+        for (FrontLayer layer : room.getFrontLayers()) {
+            frontTextures.add(new Texture(Gdx.files.internal(layer.getImage())));
+        }
     }
 
     /**
@@ -67,6 +75,7 @@ public class RoomView {
         drawCandy(batch);
         drawBartAndPlayer(batch);
         drawDeskOverlay(batch);
+        drawFrontLayers(batch);
     }
 
     /**
@@ -123,6 +132,21 @@ public class RoomView {
         }
     }
 
+    /**
+     * Redessine chaque meuble par-dessus le joueur quand il est derrière lui
+     * (ses pieds sont plus hauts que la hauteur du meuble).
+     *
+     * @param batch le pinceau libGDX
+     */
+    private void drawFrontLayers(SpriteBatch batch) {
+        List<FrontLayer> layers = room.getFrontLayers();
+        for (int i = 0; i < layers.size(); i++) {
+            if (player.getBounds().y > layers.get(i).getDepthY()) {
+                batch.draw(frontTextures.get(i), 0, 0, 1920, 1080);
+            }
+        }
+    }
+
     /** Libère les images. */
     public void dispose() {
         background.dispose();
@@ -130,6 +154,9 @@ public class RoomView {
         candySprite.dispose();
         if (pcOverlay != null) {
             pcOverlay.dispose();
+        }
+        for (Texture texture : frontTextures) {
+            texture.dispose();
         }
     }
 }
