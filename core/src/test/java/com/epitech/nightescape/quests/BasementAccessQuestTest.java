@@ -1,5 +1,6 @@
 package com.epitech.nightescape.quests;
 
+import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
 
@@ -16,7 +17,7 @@ public class BasementAccessQuestTest {
 
         VolunteerBadgeQuest volunteerBadgeQuest = new VolunteerBadgeQuest();
         TerminalQuest terminalQuest = new TerminalQuest(volunteerBadgeQuest);
-        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
+        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest, new DirectorNpc());
         ActivityLogsQuest activityLogsQuest = new ActivityLogsQuest(masterKeyQuest);
         DiversionQuest diversionQuest = new DiversionQuest(activityLogsQuest);
 

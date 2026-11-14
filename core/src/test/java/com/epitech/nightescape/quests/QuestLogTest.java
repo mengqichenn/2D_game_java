@@ -1,5 +1,6 @@
 package com.epitech.nightescape.quests;
 
+import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
 
@@ -16,11 +17,11 @@ class QuestLogTest {
     void getAvailableReturnsEmptyListWhenInProgress() {
         Player player = new Player();
         GameClock clock = new GameClock();
-        QuestLog questLog = new QuestLog(player, clock);
+        QuestLog questLog = new QuestLog(player, clock, new DirectorNpc());
 
         Quest quest = questLog.getAvailable().get(0); // Récupère la première quête disponible
 
-        assertTrue(quest.start(player, clock));
+        assertTrue(questLog.start(quest));
 
         assertTrue(questLog.getAvailable().isEmpty());
     }
@@ -34,10 +35,10 @@ class QuestLogTest {
     void completeCurrentQuest() {
         Player player = new Player();
         GameClock clock = new GameClock();
-        QuestLog questLog = new QuestLog(player, clock);
+        QuestLog questLog = new QuestLog(player, clock, new DirectorNpc());
 
         Quest quest = questLog.getAvailable().get(0); // Récupère la première quête disponible
-        assertTrue(quest.start(player, clock));
+        assertTrue(questLog.start(quest));
 
         questLog.complete(quest);
         assertTrue(quest.isDone());

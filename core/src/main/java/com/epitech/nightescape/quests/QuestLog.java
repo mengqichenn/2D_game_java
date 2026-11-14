@@ -82,6 +82,20 @@ public class QuestLog {
 
 
     /**
+     * démarrer une quête si elle est disponible et aucune autre quête n'est en cours
+     * @param quest la quête à démarrer
+     * @return true si la quête a été démarrée, false sinon
+     */
+    public boolean start(Quest quest) {
+        if (quest == null || !quests.contains(quest) || getCurrent() != null) {
+            return false; 
+        }
+
+        return quest.start(player, clock);
+    }
+
+
+    /**
      * compléter la quête en cours en appelant la méthode complete(Quest quest) de la classe Quest
      * @param quest la quête à compléter
      */
