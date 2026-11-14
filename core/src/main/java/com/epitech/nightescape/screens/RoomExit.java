@@ -14,17 +14,33 @@ public class RoomExit {
     private final float spawnX;
     private final float spawnY;
 
+    /** Id de l'objet exigé pour franchir la porte, ou null si elle est libre. */
+    private final String requiredItemId;
+
     /**
+     * Sortie libre (aucun objet exigé).
+     *
      * @param zone       la zone devant la porte (ESPACE pour sortir)
      * @param targetRoom la salle où mène la sortie
      * @param spawnX     position x du joueur à l'arrivée
      * @param spawnY     position y du joueur à l'arrivée
      */
     public RoomExit(Rectangle zone, RoomId targetRoom, float spawnX, float spawnY) {
+        this(zone, targetRoom, spawnX, spawnY, null);
+    }
+
+    /**
+     * Sortie verrouillée par un objet.
+     *
+     * @param requiredItemId id de l'objet exigé (ex. "volunteer_badge"), ou null
+     */
+    public RoomExit(Rectangle zone, RoomId targetRoom, float spawnX, float spawnY,
+                    String requiredItemId) {
         this.zone = zone;
         this.targetRoom = targetRoom;
         this.spawnX = spawnX;
         this.spawnY = spawnY;
+        this.requiredItemId = requiredItemId;
     }
 
     /** @return la zone devant la porte */
@@ -45,5 +61,10 @@ public class RoomExit {
     /** @return position y du joueur à l'arrivée */
     public float getSpawnY() {
         return spawnY;
+    }
+
+    /** @return l'id de l'objet exigé, ou null si la porte est libre */
+    public String getRequiredItemId() {
+        return requiredItemId;
     }
 }
