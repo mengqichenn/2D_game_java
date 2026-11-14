@@ -4,7 +4,7 @@ import com.epitech.nightescape.world.Door;
 
 
 /**
- * Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur
+ * Clé principale récupérée dans le bureau du directeur qui peut ouvrir plusieurs salles : la salle TV et la salle MSC.
  */
 public class MasterKey extends Key {
 
@@ -13,8 +13,10 @@ public class MasterKey extends Key {
     public MasterKey() {
         super(MASTER_KEY_ID, "Clé principale", "Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur.");
 
-        doorIds.add("tv_room");
-        doorIds.add("msc");
+        doorIds.add("door_corridor5_tv");   // porte sens du couloir 5 vers la salle TV
+        doorIds.add("door_tv_corridor5");   // porte sens de la salle TV vers le couloir 5
+        doorIds.add("door_corridor3_msc");  // porte sens du couloir 3 vers la salle MSC
+        doorIds.add("door_msc_corridor3");  // porte sens de la salle MSC vers le couloir 3
     }
 
 
