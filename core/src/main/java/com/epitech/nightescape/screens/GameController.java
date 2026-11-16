@@ -45,6 +45,9 @@ public class GameController {
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
+    /** Indique si le message sur le bonbon est visible. */
+    private boolean candyMessageVisible = false;
+
     /**
      * @param session   le modèle de la partie
      * @param room      la salle courante (zones d'interaction)
@@ -86,6 +89,14 @@ public class GameController {
         if (!Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             return;
         }
+
+        // E appuyé : si le message sur le bonbon (objet reçu dans l'inventaire) est visible, on ferme le dialogue
+        if (candyMessageVisible){
+            dialogue.hide();
+            candyMessageVisible = false;
+            return;
+        }
+
         if (!act()) {
             dialogue.hide();
         }
@@ -183,10 +194,21 @@ public class GameController {
      * @param id le PNJ à qui le joueur parle
      */
     private void talkTo(NpcId id) {
+        boolean hadCandy = session.getPlayer().getInventory().has("candy");
+
         String line = session.talkTo(id);
+
+        boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
+
         refreshClock();
+
         if (line == null) {
-            dialogue.hide();
+            if (receivedCandy) {
+                dialogue.show("Objet", "Tu as reçu un bonbon dans ton inventaire.");
+                candyMessageVisible = true;
+            } else {
+                dialogue.hide(); 
+            }
         } else {
             dialogue.show(session.getNpcName(id), line);
         }

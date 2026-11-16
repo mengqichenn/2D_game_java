@@ -2,6 +2,7 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
@@ -95,6 +96,21 @@ public class RoomView {
      */
     public void renderDebug(ShapeRenderer shapes) {
         room.getCollisions().drawDebug(shapes);
+
+        for (NpcSpot npc : room.getNpcs()) {
+            // La zone où le joueur peut déclencher la conversation avec le PNJ
+            Rectangle zone = npc.getZone();
+            shapes.setColor(Color.YELLOW);
+            shapes.rect(zone.x, zone.y, zone.width, zone.height);
+
+            // L'aire de dessin du sprite PNJ (si elle est définie)
+            Rectangle drawBounds = npc.getDrawBounds();
+            if (drawBounds != null) {
+                shapes.setColor(Color.VIOLET);
+                shapes.rect(drawBounds.x, drawBounds.y, drawBounds.width, drawBounds.height);
+            }
+
+        }
     }
 
     /**
@@ -141,7 +157,7 @@ public class RoomView {
                 drawNpc(batch, npcTextures.get(i), npcs.get(i));
             }
         }
-        player.render(batch);
+        player.render(batch, room.getPlayerScale());
         for (int i = 0; i < npcs.size(); i++) {
             if (isHere(npcs.get(i)) && playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
                 drawNpc(batch, npcTextures.get(i), npcs.get(i));
