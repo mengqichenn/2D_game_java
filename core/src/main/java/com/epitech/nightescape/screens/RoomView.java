@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,7 +20,7 @@ import java.util.List;
 public class RoomView {
 
     /** Le modèle (pour savoir si le bonbon est ramassé). */
-    private final GameSession session;
+    private final GameManager session;
 
     /** La salle à dessiner. */
     private final RoomLayout room;
@@ -48,7 +48,7 @@ public class RoomView {
      * @param room    la salle à dessiner
      * @param player  le joueur à dessiner
      */
-    public RoomView(GameSession session, RoomLayout room, PlayerView player) {
+    public RoomView(GameManager session, RoomLayout room, PlayerView player) {
         this.session = session;
         this.room = room;
         this.player = player;

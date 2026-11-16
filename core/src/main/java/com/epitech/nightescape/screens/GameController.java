@@ -3,10 +3,10 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
 
 /**
- * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameSession})
+ * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameManager})
  * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
  * Il ne dessine rien.
  *
@@ -17,7 +17,7 @@ import com.epitech.nightescape.game.GameSession;
 public class GameController {
 
     /** Le modèle de la partie (les règles). */
-    private final GameSession session;
+    private final GameManager session;
 
     /** La salle actuelle (ses zones et ses sorties). */
     private RoomLayout room;
@@ -46,7 +46,7 @@ public class GameController {
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
      */
-    public GameController(GameSession session, RoomLayout room, PlayerView player,
+    public GameController(GameManager session, RoomLayout room, PlayerView player,
                           DialogueBox dialogue, HudClock hud, InventoryView inventory) {
         this.session = session;
         this.room = room;
@@ -83,7 +83,7 @@ public class GameController {
             return;
         }
         if (isIn(room.getDoorZone())) {
-            dialogue.show("Porte", "Elle est vérrouillée.");
+            dialogue.show("Porte", "Elle est verrouillée.");
         }
         if (isIn(room.getItemZone())) {
             pickUpCandy();
