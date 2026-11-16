@@ -1,6 +1,7 @@
 package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
 
 /**
@@ -41,7 +42,8 @@ public final class FoyerRoom {
         walls.add(385, 295, 1207, 175);     // table du haut : seulement le sol sous la table
         walls.add(310, 25, 1310, 155);      // table du bas : seulement le sol sous la table
         walls.add(205, 360, 70, 40);        // corps de Bart
-        room.setBartZone(new Rectangle(170, 330, 140, 130));    // Bart, à gauche, devant l'armoire
+        room.addNpc(new NpcSpot(NpcId.BART, new Rectangle(170, 330, 140, 130),
+                "characters/npcs/bart.png"));    // Bart, à gauche, devant l'armoire
         // tables redessinées par-dessus le joueur quand il passe derrière (ses pieds au-dessus de la hauteur)
         room.addFrontLayer("rooms/foyer_table_top.png", 380);
         room.addFrontLayer("rooms/foyer_table_bottom.png", 100);
