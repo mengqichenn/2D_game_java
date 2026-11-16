@@ -8,5 +8,6 @@ public enum RoomId {
     HUB,
     OPEN_SPACE,
     FOYER,
-    CORRIDOR_4
+    CORRIDOR_4,
+    CORRIDOR_5
 }
