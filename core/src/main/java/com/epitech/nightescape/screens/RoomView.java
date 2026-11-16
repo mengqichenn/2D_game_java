@@ -111,16 +111,25 @@ public class RoomView {
         List<NpcSpot> npcs = room.getNpcs();
         float playerY = player.getBounds().y;
         for (int i = 0; i < npcs.size(); i++) {
-            if (playerY <= npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
+            if (isHere(npcs.get(i)) && playerY <= npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
                 drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
             }
         }
         player.render(batch);
         for (int i = 0; i < npcs.size(); i++) {
-            if (playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
+            if (isHere(npcs.get(i)) && playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
                 drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
             }
         }
+    }
+
+    /**
+     * @param npc un PNJ de la salle
+     * @return vrai si le PNJ est dans la salle en ce moment (Tara se déplace)
+     */
+    private boolean isHere(NpcSpot npc) {
+        return session.isNpcIn(npc.getNpc(), session.getCurrentRoom());
+        
     }
 
     /**

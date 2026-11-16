@@ -116,7 +116,7 @@ public class GameController {
             return true;
         }
         for (NpcSpot npc : room.getNpcs()) {
-            if (isIn(npc.getZone())) {
+            if (session.isNpcIn(npc.getNpc(), session.getCurrentRoom()) && isIn(npc.getZone())) {
                 talkTo(npc.getNpc());
                 return true;
             }
