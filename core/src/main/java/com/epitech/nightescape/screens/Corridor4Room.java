@@ -5,7 +5,7 @@ import com.epitech.nightescape.game.RoomId;
 
 /**
  * Les chiffres du couloir de l'étage 4 : obstacles et sorties.
- * Il relie le Foyer (à gauche) et l'open space (à droite).
+ * Il relie le Foyer (à gauche), l'open space (à droite) et l'escalier vers l'étage 5.
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor4Room}, on appelle {@link #create()}.</p>
  */
@@ -31,7 +31,9 @@ public final class Corridor4Room {
         room.addExit(new RoomExit(new Rectangle(0, 340, 130, 220), RoomId.FOYER, 1690, 440));
         // ouverture de droite -> open space, à l'arrivée devant sa porte de gauche
         room.addExit(new RoomExit(new Rectangle(1750, 370, 170, 190), RoomId.OPEN_SPACE, 170, 500));
-        // la double porte MEET UP et l'escalier n'ont pas encore de sortie
+        // escalier -> couloir de l'étage 5, à l'arrivée devant son escalier
+        room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_5, 770, 440));
+        // la double porte MEET UP n'a pas encore de sortie
         return room;
     }
 }
