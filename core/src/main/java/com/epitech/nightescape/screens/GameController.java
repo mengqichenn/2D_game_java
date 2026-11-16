@@ -120,6 +120,10 @@ public class GameController {
         }
         if (isIn(room.getMapZone())) {
             mapView.open();
+            if (session.readMap()) {
+                refreshClock();
+                dialogue.show("Carte", "Tu récupères le post-it collé sur la carte.");
+            }
             return true;
         }
         return false;
