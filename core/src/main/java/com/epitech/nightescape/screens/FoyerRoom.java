@@ -34,8 +34,8 @@ public final class FoyerRoom {
         // tables redessinées par-dessus le joueur quand il passe derrière (ses pieds au-dessus de la hauteur)
         room.addFrontLayer("rooms/foyer_table_top.png", 380);
         room.addFrontLayer("rooms/foyer_table_bottom.png", 100);
-        // porte de droite -> open space, à l'arrivée devant la porte de gauche
-        room.addExit(new RoomExit(new Rectangle(1740, 440, 180, 130), RoomId.OPEN_SPACE, 170, 500));
+        // porte de droite -> couloir de l'étage 4, à l'arrivée devant son ouverture de gauche
+        room.addExit(new RoomExit(new Rectangle(1740, 440, 180, 130), RoomId.CORRIDOR_4, 170, 500));
         return room;
     }
 }

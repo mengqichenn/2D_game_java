@@ -36,8 +36,8 @@ public final class OpenSpaceRoom {
         
         // porte EPITECH -> hub, devant la porte de gauche
         room.addExit(new RoomExit(new Rectangle(1450, 580, 190, 75), RoomId.HUB, 200, 350));
-        // porte de gauche -> Foyer, à l'arrivée devant la porte de droite
-        room.addExit(new RoomExit(new Rectangle(100, 440, 40, 200), RoomId.FOYER, 1690, 440));
+        // porte de gauche -> couloir de l'étage 4, à l'arrivée devant son ouverture de droite
+        room.addExit(new RoomExit(new Rectangle(100, 440, 40, 200), RoomId.CORRIDOR_4, 1690, 440));
         return room;
     }
 }
