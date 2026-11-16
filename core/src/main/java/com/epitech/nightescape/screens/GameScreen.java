@@ -152,6 +152,8 @@ public class GameScreen implements Screen {
                 return Corridor4Room.create();
             case CORRIDOR_5:
                 return Corridor5Room.create();
+            case TV_ROOM:
+                return TvRoom.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceRoom.create();
