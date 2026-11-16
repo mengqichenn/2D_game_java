@@ -73,6 +73,9 @@ public class GameScreen implements Screen {
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
 
+    /** La carte agrandie de la salle Tolkien. */
+    private MapZoomView mapView;
+
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
@@ -91,7 +94,8 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView);
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, mapView);
         roomView = new RoomView(session, room, player);
     }
 
@@ -152,6 +156,12 @@ public class GameScreen implements Screen {
                 return Corridor4Room.create();
             case CORRIDOR_5:
                 return Corridor5Room.create();
+            case TV_ROOM:
+                return TvRoom.create();
+            case TOLKIEN:
+                return TolkienRoom.create();
+            case MEETUP:
+                return MeetupRoom.create();
             case ADRIEN_OFFICE:
                 return AdrienOfficeRoom.create();
             case OPEN_SPACE:
@@ -167,6 +177,7 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         roomView.render(batch);
+        mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
         hud.render(batch);
@@ -215,5 +226,6 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        mapView.dispose();
     }
 }

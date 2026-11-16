@@ -1,17 +1,23 @@
 package com.epitech.nightescape.game;
 
+import com.epitech.nightescape.entities.AdminNpc;
 import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.LogisticsNpc;
+import com.epitech.nightescape.entities.Npc;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
+import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.quests.MasterKeyQuest;
 import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+
 
 /**
  * Chef d'orchestre de la partie : relie le joueur, le bâtiment,
@@ -30,10 +36,16 @@ public class GameManager {
     private DirectorNpc director;   // Le directeur (Adrien).
     private LogisticsNpc tara;  // Tara, au hub.
     private OrganizerNpc bart;  // Bart, l'organisateur du foyer.
+    private AdminNpc pascal;    // Pascal, dans la salle Tolkien.
+    private Map<NpcId, Npc> npcs;   // Tous les PNJ, retrouvés par leur nom.
     private Candy candy;    // Le bonbon, une fois ramassé.
     private boolean candyPickedUp;  // Vrai quand le bonbon a été ramassé.
-    private int bartLine;   // Numéro de la réplique de Bart en cours (0 = pas de dialogue).
+    private boolean passwordNoteTaken;  // Vrai quand le post-it de la carte a été récupéré.
+    private NpcId talkingTo;    // Le PNJ avec qui le joueur parle (null = personne).
+    private int npcLine;    // Numéro de la réplique en cours (0 = pas de dialogue).
+    private boolean bartMet;    // Vrai quand le joueur a déjà parlé une fois à Bart.
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
+    private RoomId taraRoom;    // La salle où se trouve Tara (open space au début, puis hub).
 
     /** Crée la partie et la lance à 19h00. */
     public GameManager() {
@@ -75,10 +87,19 @@ public class GameManager {
         questLog = new QuestLog(player, clock, director);
 
         bart = new OrganizerNpc();
+        pascal = new AdminNpc();
+        npcs = new EnumMap<>(NpcId.class);
+        npcs.put(NpcId.BART, bart);
+        npcs.put(NpcId.PASCAL, pascal);
+        npcs.put(NpcId.TARA, tara);
         candy = null;
         candyPickedUp = false;
-        bartLine = 0;
+        passwordNoteTaken = false;
+        talkingTo = null;
+        npcLine = 0;
+        bartMet = false;
         currentRoom = RoomId.OPEN_SPACE;
+        taraRoom = RoomId.OPEN_SPACE;
 
         status = GameStatus.RUNNING;
     }
@@ -121,14 +142,31 @@ public class GameManager {
      * @param room la salle où entre le joueur
      */
     public void enterRoom(RoomId room) {
+        if (currentRoom == RoomId.OPEN_SPACE && room != RoomId.OPEN_SPACE) {
+            taraRoom = RoomId.HUB;
+        }
         currentRoom = room;
         clock.spend(ActionCost.ENTER_ROOM);
+    }
+
+    /**
+     * Le PNJ est-il dans cette salle ? Seule Tara bouge ;
+     * les autres sont toujours là où la salle les place.
+     *
+     * @param id un PNJ
+     * @param room une salle
+     * @return vrai si le PNJ est dans cette salle
+     */
+    public boolean isNpcIn(NpcId id, RoomId room) {
+        return id != NpcId.TARA || taraRoom == room;
     }
 
     /** @return vrai si le bonbon a déjà été ramassé */
     public boolean isCandyPickedUp() {
         return candyPickedUp;
     }
+
+    
 
     /**
      * Le joueur ramasse le bonbon : il l'ajoute à son inventaire
@@ -148,35 +186,80 @@ public class GameManager {
     }
 
     /**
-     * Le joueur parle à Bart. Chaque appel renvoie la réplique suivante.
-     * Au premier appel, Bart échange le bonbon contre le badge si le joueur
-     * l'a, et la discussion coûte 2 minutes.
+     * Le joueur lit la carte de la salle Tolkien : la première fois,
+     * il récupère le post-it (PasswordNote) et l'action coûte 5 minutes
+     * (comme une fouille).
+     *
+     * @return vrai si le post-it vient d'être récupéré, faux s'il l'était déjà
+     */
+    public boolean readMap() {
+        if (passwordNoteTaken) {
+            return false;
+        }
+        passwordNoteTaken = true;
+        player.getInventory().add(new PasswordNote());
+        clock.spend(ActionCost.SEARCH);
+        return true;
+    }
+
+    /**
+     * Le joueur parle à un PNJ. Chaque appel renvoie la réplique suivante.
+     * Au début de la conversation, le PNJ réagit (interact) et 2 minutes passent.
+     *
+     * @param id le PNJ à qui le joueur parle
+     * @return la réplique, ou {@code null} quand le dialogue est fini
+     */
+    public String talkTo(NpcId id) {
+        if (npcLine == 0 || talkingTo != id) {
+            startConversation(id);
+        }
+        List<String> lines = npcs.get(id).getLastLines();
+        if (npcLine < lines.size()) {
+            String line = lines.get(npcLine);
+            npcLine++;
+            return line;
+        }
+        npcLine = 0;
+        return null;
+    }
+
+    /**
+     * Début d'une conversation. Cas particulier de Bart : la première fois,
+     * il se présente (il demande à manger) ; ensuite il échange le bonbon
+     * contre le badge si le joueur l'a.
+     *
+     * @param id le PNJ à qui le joueur parle
+     */
+    private void startConversation(NpcId id) {
+        talkingTo = id;
+        npcLine = 0;
+        if (id == NpcId.BART && bartMet && player.getInventory().has("candy")) {
+            bart.trade(candy, player);
+            player.getInventory().remove(candy);
+        } else {
+            npcs.get(id).interact(player);
+        }
+        if (id == NpcId.BART) {
+            bartMet = true;
+        }
+        clock.spend(ActionCost.TALK);
+    }
+
+    /**
+     * Raccourci : le joueur parle à Bart.
      *
      * @return la réplique de Bart, ou {@code null} quand le dialogue est fini
      */
     public String talkToBart() {
-        if (bartLine == 0) {
-            startBartConversation();
-        }
-        List<String> lines = bart.getLastLines();
-        if (bartLine < lines.size()) {
-            String line = lines.get(bartLine);
-            bartLine++;
-            return line;
-        }
-        bartLine = 0;
-        return null;
+        return talkTo(NpcId.BART);
     }
 
-    /** Début d'un dialogue avec Bart : échange éventuel + temps qui passe. */
-    private void startBartConversation() {
-        if (player.getInventory().has("candy")) {
-            bart.trade(candy, player);
-            player.getInventory().remove(candy);
-        } else {
-            bart.interact(null);
-        }
-        clock.spend(ActionCost.TALK);
+    /**
+     * @param id un PNJ
+     * @return son nom (affiché dans la boîte de dialogue)
+     */
+    public String getNpcName(NpcId id) {
+        return npcs.get(id).getName();
     }
 
     /**
