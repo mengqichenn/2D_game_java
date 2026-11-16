@@ -26,6 +26,16 @@ public final class Corridor4Room {
         walls.add(0, 560, 1920, 520);       // mur du fond (ascenseurs, escalier, portes, plante)
         walls.add(0, 0, 40, 340);           // mur de gauche, bas
         walls.add(1880, 0, 40, 370);        // mur de droite, bas
+        // murs latéraux en biais (perspective) : blocs en escalier devant les ouvertures
+        walls.add(0, 520, 100, 40);         // gauche : ouverture vers le Foyer
+        walls.add(0, 480, 80, 40);
+        walls.add(0, 440, 55, 40);
+        walls.add(0, 400, 35, 40);
+        walls.add(0, 340, 20, 60);
+        walls.add(1825, 520, 95, 40);       // droite : ouverture vers l'open space
+        walls.add(1845, 480, 75, 40);
+        walls.add(1865, 440, 55, 40);
+        walls.add(1885, 400, 35, 40);
 
         // ouverture de gauche -> Foyer, à l'arrivée devant sa porte de droite
         room.addExit(new RoomExit(new Rectangle(0, 340, 130, 220), RoomId.FOYER, 1690, 440));

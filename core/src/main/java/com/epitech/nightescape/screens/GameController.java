@@ -12,9 +12,10 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
  * Il ne dessine rien.
  *
-* <p>Touches : E ferme la boîte de dialogue ; I ouvre ou ferme l'inventaire ;
- * ESPACE agit selon la zone
- * où se trouve le joueur (sortie, porte, bonbon, Bart).</p>
+ * <p>Touches : E agit selon la zone où se trouve le joueur
+ * (sortie, porte, bonbon, Bart, carte) ; ailleurs, E ferme la boîte de dialogue.
+ * Quand la carte est ouverte, le joueur ne bouge plus et E la referme.
+ * I ouvre ou ferme l'inventaire.</p>
  */
 public class GameController {
 
@@ -37,6 +38,9 @@ public class GameController {
     /** Le panneau de l'inventaire (touche I). */
     private final InventoryView inventory;
 
+    /** La carte agrandie de la salle Tolkien. */
+    private final MapZoomView mapView;
+
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
@@ -47,38 +51,52 @@ public class GameController {
      * @param dialogue  la boîte de dialogue à mettre à jour
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
+     * @param mapView   la carte agrandie de la salle Tolkien
      */
     public GameController(GameManager session, RoomLayout room, PlayerView player,
-                          DialogueBox dialogue, HudClock hud, InventoryView inventory) {
+                          DialogueBox dialogue, HudClock hud, InventoryView inventory,
+                          MapZoomView mapView) {
         this.session = session;
         this.room = room;
         this.player = player;
         this.dialogue = dialogue;
         this.hud = hud;
         this.inventory = inventory;
+        this.mapView = mapView;
     }
 
     /**
      * Traite les touches de l'image courante.
-     * Une sortie passe avant tout le reste : le joueur ne ramasse rien
-     * et ne parle à personne en même temps.
      *
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            dialogue.hide();
+        if (mapView.isVisible()) {
+            // carte ouverte : le joueur ne bouge pas, E la referme
+            if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                mapView.close();
+            }
+            return;
         }
-
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
             inventory.toggle();
         }
-
         player.update(delta);
-        if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        if (!Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             return;
         }
+        if (!act()) {
+            dialogue.hide();
+        }
+    }
+
+    /**
+     * Le joueur appuie sur E : il agit selon la zone où il se trouve.
+     * Une sortie passe avant tout le reste.
+     *
+     * @return vrai si le joueur a fait une action, faux s'il n'est dans aucune zone
+     */
+    private boolean act() {
         RoomExit exit = findExit();
         if (exit != null) {
             if (session.canEnter(exit.getRequiredItemId())) {
@@ -86,17 +104,25 @@ public class GameController {
             } else {
                 dialogue.show("Porte", lockedMessage(exit.getRequiredItemId()));
             }
-            return;
+            return true;
         }
         if (isIn(room.getDoorZone())) {
             dialogue.show("Porte", "Elle est verrouillée.");
+            return true;
         }
-        if (isIn(room.getItemZone())) {
+        if (isIn(room.getItemZone()) && !session.isCandyPickedUp()) {
             pickUpCandy();
+            return true;
         }
         if (isIn(room.getBartZone())) {
             talkToBart();
+            return true;
         }
+        if (isIn(room.getMapZone())) {
+            mapView.open();
+            return true;
+        }
+        return false;
     }
 
     /**

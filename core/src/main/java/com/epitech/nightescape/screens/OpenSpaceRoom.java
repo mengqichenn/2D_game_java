@@ -24,10 +24,22 @@ public final class OpenSpaceRoom {
         RoomLayout room = new RoomLayout("rooms/open_space.png");
         CollisionLayer walls = room.getCollisions();
         walls.add(0, 655, 1920, 425);       // mur du fond (portes, tableau, télé)
-        walls.add(0, 430, 120, 225);        // mur de gauche, haut
-        walls.add(0, 0, 50, 430);           // mur de gauche, bas
-        walls.add(1745, 500, 175, 155);     // mur de droite, haut
-        walls.add(1825, 0, 95, 500);        // mur de droite, bas
+        // murs latéraux en biais (perspective) : blocs en escalier qui suivent la ligne du mur
+        walls.add(0, 540, 125, 115);        // gauche : porte vers le couloir de l'étage 4
+        walls.add(0, 480, 110, 60);
+        walls.add(0, 430, 95, 50);
+        walls.add(0, 380, 80, 50);
+        walls.add(0, 330, 62, 50);
+        walls.add(0, 280, 42, 50);
+        walls.add(0, 230, 20, 50);
+        walls.add(1760, 600, 160, 55);      // droite : porte vitrée de l'entrée
+        walls.add(1780, 555, 140, 45);
+        walls.add(1800, 510, 120, 45);
+        walls.add(1820, 465, 100, 45);
+        walls.add(1838, 420, 82, 45);
+        walls.add(1855, 300, 65, 120);
+        walls.add(1870, 250, 50, 50);
+        walls.add(1890, 150, 30, 100);
         walls.add(235, 520, 535, 140);      // table du haut + chaises
         walls.add(345, 45, 1170, 285);      // grande table du bas + chaises
         walls.add(1225, 620, 85, 40);       // pot de la plante
