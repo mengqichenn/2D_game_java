@@ -6,6 +6,7 @@ import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
+import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.quests.MasterKeyQuest;
 import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
@@ -32,7 +33,9 @@ public class GameManager {
     private OrganizerNpc bart;  // Bart, l'organisateur du foyer.
     private Candy candy;    // Le bonbon, une fois ramassé.
     private boolean candyPickedUp;  // Vrai quand le bonbon a été ramassé.
+    private boolean passwordNoteTaken;  // Vrai quand le post-it de la carte a été récupéré.
     private int bartLine;   // Numéro de la réplique de Bart en cours (0 = pas de dialogue).
+    private boolean bartMet;    // Vrai quand le joueur a déjà parlé une fois à Bart.
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
 
     /** Crée la partie et la lance à 19h00. */
@@ -77,7 +80,9 @@ public class GameManager {
         bart = new OrganizerNpc();
         candy = null;
         candyPickedUp = false;
+        passwordNoteTaken = false;
         bartLine = 0;
+        bartMet = false;
         currentRoom = RoomId.OPEN_SPACE;
 
         status = GameStatus.RUNNING;
@@ -130,6 +135,8 @@ public class GameManager {
         return candyPickedUp;
     }
 
+    
+
     /**
      * Le joueur ramasse le bonbon : il l'ajoute à son inventaire
      * et l'action coûte une minute.
@@ -148,9 +155,27 @@ public class GameManager {
     }
 
     /**
+     * Le joueur lit la carte de la salle Tolkien : la première fois,
+     * il récupère le post-it (PasswordNote) et l'action coûte 5 minutes
+     * (comme une fouille).
+     *
+     * @return vrai si le post-it vient d'être récupéré, faux s'il l'était déjà
+     */
+    public boolean readMap() {
+        if (passwordNoteTaken) {
+            return false;
+        }
+        passwordNoteTaken = true;
+        player.getInventory().add(new PasswordNote());
+        clock.spend(ActionCost.SEARCH);
+        return true;
+    }
+
+    /**
      * Le joueur parle à Bart. Chaque appel renvoie la réplique suivante.
-     * Au premier appel, Bart échange le bonbon contre le badge si le joueur
-     * l'a, et la discussion coûte 2 minutes.
+     * La première conversation est toujours la présentation de Bart (il demande
+     * à manger). Aux suivantes, il échange le bonbon contre le badge si le joueur
+     * l'a. Chaque conversation coûte 2 minutes.
      *
      * @return la réplique de Bart, ou {@code null} quand le dialogue est fini
      */
@@ -168,14 +193,15 @@ public class GameManager {
         return null;
     }
 
-    /** Début d'un dialogue avec Bart : échange éventuel + temps qui passe. */
+    /** Début d'un dialogue avec Bart : présentation ou échange, + temps qui passe. */
     private void startBartConversation() {
-        if (player.getInventory().has("candy")) {
+        if (bartMet && player.getInventory().has("candy")) {
             bart.trade(candy, player);
             player.getInventory().remove(candy);
         } else {
             bart.interact(null);
         }
+        bartMet = true;
         clock.spend(ActionCost.TALK);
     }
 

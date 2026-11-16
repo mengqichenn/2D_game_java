@@ -42,12 +42,30 @@ class GameManagerTest {
         assertEquals(2, session.getClock().getMinutesElapsed());
     }
 
+    /** Va jusqu'au bout d'une conversation avec Bart. */
+    private void finishBartConversation() {
+        String line = session.talkToBart();
+        while (line != null) {
+            line = session.talkToBart();
+        }
+    }
+
+    @Test
+    void firstTalkWithCandyIsTheIntroductionNotTheTrade() {
+        session.pickUpCandy();
+        finishBartConversation();
+        assertTrue(session.getPlayer().getInventory().has("candy"));
+        assertFalse(session.getPlayer().getInventory().has("volunteer_badge"));
+    }
+
     @Test
     void talkToBartWithCandyGivesBadgeAndTakesCandy() {
         session.pickUpCandy();
+        finishBartConversation();
         session.talkToBart();
         assertFalse(session.getPlayer().getInventory().has("candy"));
-        assertEquals(3, session.getClock().getMinutesElapsed());
+        assertTrue(session.getPlayer().getInventory().has("volunteer_badge"));
+        assertEquals(5, session.getClock().getMinutesElapsed());
     }
 
     @Test
@@ -93,10 +111,26 @@ class GameManagerTest {
     @Test
     void lockedDoorOpensOnceBartHasGivenTheBadge() {
         session.pickUpCandy();
+        finishBartConversation();
         session.talkToBart();
         assertTrue(session.canEnter("volunteer_badge"));
     }
 
+
+    @Test
+    void readMapGivesThePasswordNoteAndCostsFiveMinutes() {
+        assertTrue(session.readMap());
+        assertTrue(session.getPlayer().getInventory().has("password_note"));
+        assertEquals(5, session.getClock().getMinutesElapsed());
+    }
+
+    @Test
+    void readMapTwiceGivesTheNoteOnlyOnce() {
+        session.readMap();
+        assertFalse(session.readMap());
+        assertEquals(1, session.getPlayer().getInventory().getItems().size());
+        assertEquals(5, session.getClock().getMinutesElapsed());
+    }
 
     @Test
     void inventoryItemsAreReadOnly() {
