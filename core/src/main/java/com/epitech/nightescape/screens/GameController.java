@@ -88,6 +88,9 @@ public class GameController {
         if (isIn(room.getItemZone())) {
             pickUpCandy();
         }
+        if (isIn(room.getMasterKeyZone())) {
+            pickUpMasterKey();
+        }
         if (isIn(room.getBartZone())) {
             talkToBart();
         }
@@ -114,11 +117,23 @@ public class GameController {
         room = newRoom;
     }
 
-    /** Action « ramasser » : le modèle décide, le contrôleur affiche. */
+    /** Action « ramasser le bonbon » : le modèle décide, le contrôleur affiche. */
     private void pickUpCandy() {
         if (session.pickUpCandy()) {
             refreshClock();
             dialogue.show("Objet", "Tu as ramassé un bonbon.");
+        }
+    }
+
+    /**
+     * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
+     */
+    private void pickUpMasterKey() {
+        if (session.tryRecoveryMasterKey()) {
+            dialogue.show("Objet", "Tu as récupéré la clé principale.");
+        } else {
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
+
         }
     }
 

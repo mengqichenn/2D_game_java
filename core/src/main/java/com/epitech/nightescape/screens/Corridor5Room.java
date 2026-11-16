@@ -31,7 +31,9 @@ public final class Corridor5Room {
 
         // escalier -> couloir de l'étage 4, à l'arrivée devant son escalier
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_4, 770, 440));
-        // les portes (Tolkien, salle TV, bureau d'Adrien) et la double porte MSC n'ont pas encore de sortie
+        room.addExit(new RoomExit(new Rectangle(1025, 450, 190, 110), RoomId.ADRIEN_OFFICE, 1640, 300));
+        
+        // les portes (Tolkien, salle TV) et la double porte MSC n'ont pas encore de sortie
         return room;
     }
 }

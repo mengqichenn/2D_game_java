@@ -27,7 +27,7 @@ public class MapRenderer {
      * @param batch le pinceau libGDX, déjà ouvert
      */
     public void render(SpriteBatch batch) {
-        batch.draw(background, 0, 0);
+        batch.draw(background, 0, 0, 1920, 1080);
     }
 
     /** Libère l'image. */

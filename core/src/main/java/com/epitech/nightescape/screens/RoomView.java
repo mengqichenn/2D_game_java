@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.items.MasterKey;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +39,12 @@ public class RoomView {
     /** Le sprite du bonbon. */
     private final Texture candySprite;
 
+    /** Le sprite d'Adrien. */
+    private final Texture adrienSprite;
+
+    /** Le sprite de la MasterKey. */
+    private final Texture masterKeySprite;
+
     /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
 
@@ -55,6 +63,8 @@ public class RoomView {
         background = new MapRenderer(room.getBackground());
         bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
+        adrienSprite = new Texture(Gdx.files.internal("characters/npcs/adrien_profile.png"));
+        masterKeySprite = new Texture(Gdx.files.internal("items/master_key.png"));
         if (room.getForeground() != null) {
             pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
         } else {
@@ -73,9 +83,12 @@ public class RoomView {
     public void render(SpriteBatch batch) {
         background.render(batch);
         drawCandy(batch);
+        drawMasterKey(batch);
+        drawAdrien(batch);
         drawBartAndPlayer(batch);
         drawDeskOverlay(batch);
         drawFrontLayers(batch);
+        
     }
 
     /**
@@ -99,6 +112,39 @@ public class RoomView {
     }
 
     /**
+     * Dessine la MasterKey s'il y en a une dans la salle et qu'elle n'est pas ramassée.
+     * @param batch
+     */
+    private void drawMasterKey(SpriteBatch batch) {
+        Rectangle zone = room.getMasterKeyDrawBounds();
+
+        boolean hasKey = session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID);
+
+        if (zone != null && !hasKey) {
+            float width = 130; 
+            float height = width * masterKeySprite.getHeight() / masterKeySprite.getWidth();
+
+            batch.draw(masterKeySprite, zone.x + (zone.width - width) / 2f, zone.y + (zone.height - height) / 2f, width, height);
+        }
+    }
+
+
+    /**
+     * Dessine Adrien s'il est dans son bureau.
+     * @param batch
+     */
+    private void drawAdrien(SpriteBatch batch) {
+        Rectangle zone = room.getAdrienZone();
+
+        if (zone != null) {
+            float width = 290f;
+            float height = width * adrienSprite.getHeight() / adrienSprite.getWidth();
+            batch.draw(adrienSprite, zone.x, zone.y, width, height);
+        }
+    }
+
+
+    /**
      * Dessine Bart et le joueur : le joueur passe derrière Bart s'il est
      * plus haut que lui, devant sinon. Sans Bart, dessine juste le joueur.
      *
@@ -107,16 +153,16 @@ public class RoomView {
     private void drawBartAndPlayer(SpriteBatch batch) {
         Rectangle bartZone = room.getBartZone();
         if (bartZone == null) {
-            player.render(batch);
+            player.render(batch, room.getPlayerScale());
             return;
         }
         boolean playerBehind = player.getBounds().y > bartZone.y + RoomLayout.BART_DEPTH_OFFSET;
         if (playerBehind) {
-            player.render(batch);
+            player.render(batch, room.getPlayerScale());
         }
         batch.draw(bartSprite, bartZone.x + 17, bartZone.y + 30, 106, 300);
         if (!playerBehind) {
-            player.render(batch);
+            player.render(batch, room.getPlayerScale());
         }
     }
 
@@ -158,5 +204,7 @@ public class RoomView {
         for (Texture texture : frontTextures) {
             texture.dispose();
         }
+        masterKeySprite.dispose();
+        adrienSprite.dispose();
     }
 }

@@ -1,0 +1,27 @@
+package com.epitech.nightescape.screens;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.RoomId;
+
+public class AdrienOfficeRoom {
+
+    public static RoomLayout create() {
+        RoomLayout room = new RoomLayout("rooms/adrien_office.png");
+        room.setPlayerScale(1.3f); // la joueuse est 1.3 fois plus grande que dans les autres salles
+
+        CollisionLayer walls = room.getCollisions();
+        walls.add(0, 370, 1920, 710);       // mur du fond
+        walls.add(746, 230, 730, 140);     // bureau d'Adrien, pieds compris
+        walls.add(670, 225, 135, 145);        // chaise
+        walls.add(0, 0, 20, 370);        // mur gauche
+
+        room.setAdrienZone(new Rectangle(1000, 150, 90, 307));   // zone où se trouve Adrien dans son bureau
+        room.setMasterKeyDrawBounds(new Rectangle(840, 370, 170, 60));
+        room.setMasterKeyZone(new Rectangle(840, 170, 170, 60));    // zone de la clé sur le bureau d'Adrien
+        
+        room.addExit(new RoomExit(new Rectangle(1740, 220, 180, 150), RoomId.CORRIDOR_5, 1110, 430));   // sortie vers le couloir de l'étage 5
+
+        return room;
+    }
+    
+}
