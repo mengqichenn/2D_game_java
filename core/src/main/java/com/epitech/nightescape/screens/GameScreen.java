@@ -160,6 +160,8 @@ public class GameScreen implements Screen {
                 return TvRoom.create();
             case TOLKIEN:
                 return TolkienRoom.create();
+            case MEETUP:
+                return MeetupRoom.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceRoom.create();
