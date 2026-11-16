@@ -27,13 +27,29 @@ public final class HubRoom {
         walls.add(1078, 165, 540, 247);                         // table du bas + chaises
         walls.add(145, 0, 930, RoomLayout.PC_DESK_BACK_Y);              // grand bureau à gauche
         walls.add(0, 650, 1920, 430);                           // mur du fond (casiers, TV, plante)
-        walls.add(1745, 0, 175, 650);                           // mur de droite
-        walls.add(1585, 560, 160, 100);                         // coin en biais en haut à droite
-        walls.add(0, 0, 60, 410);                                       // mur de gauche, partie basse
-        walls.add(0, 410, 170, 240);                            // mur de gauche, partie haute (porte)
+        // murs latéraux en biais (perspective) : blocs en escalier qui suivent la ligne du mur
+        walls.add(0, 410, 170, 240);                            // gauche : porte ouverte vers l'open space
+        walls.add(0, 250, 60, 160);
+        walls.add(0, 120, 35, 130);
+        walls.add(0, 0, 15, 120);
+        walls.add(1640, 610, 280, 40);                          // droite, haut : coin en biais
+        walls.add(1680, 570, 240, 40);
+        walls.add(1720, 530, 200, 40);
+        walls.add(1740, 455, 180, 75);                          // droite : radiateur
+        walls.add(1765, 410, 155, 50);
+        walls.add(1790, 360, 130, 50);
+        walls.add(1810, 320, 110, 40);
+        walls.add(1830, 280, 90, 40);
+        walls.add(1835, 240, 85, 40);                           // droite, bas : mur des fenêtres
+        walls.add(1845, 200, 75, 40);
+        walls.add(1855, 160, 65, 40);
+        walls.add(1865, 120, 55, 40);
+        walls.add(1880, 80, 40, 40);
+        walls.add(1890, 40, 30, 40);
+        walls.add(1900, 0, 20, 40);
 
         room.setDoorZone(new Rectangle(40, 300, 140, 300));     // devant la porte de gauche
-        room.setItemZone(new Rectangle(930, 480, 220, 140));    // le bonbon sur la table
+        room.setItemZone(new Rectangle(930, 380, 220, 240));    // le bonbon sur la table (descend jusqu'aux pieds du joueur)
         room.setForeground("rooms/hub_pc_overlay.png");                      // bureau PC dessiné par-dessus le joueur
 
         // porte de gauche -> open space, devant la porte EPITECH
