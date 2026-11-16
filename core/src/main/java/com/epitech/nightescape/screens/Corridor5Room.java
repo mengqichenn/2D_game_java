@@ -45,7 +45,9 @@ public final class Corridor5Room {
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_4, 770, 440));
         // porte de droite -> salle TV, à l'arrivée devant la porte de la salle
         room.addExit(new RoomExit(new Rectangle(1750, 400, 170, 160), RoomId.TV_ROOM, 1700, 450));
-        // les portes Tolkien et bureau d'Adrien, et la double porte MSC, n'ont pas encore de sortie
+        // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle
+        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430));
+        // la porte du bureau d'Adrien et la double porte MSC n'ont pas encore de sortie
         return room;
     }
 }
