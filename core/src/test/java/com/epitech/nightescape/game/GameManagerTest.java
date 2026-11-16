@@ -79,6 +79,13 @@ class GameManagerTest {
         assertEquals(1, session.getClock().getMinutesElapsed());
     }
 
+    @Test
+    void enterCorridor4UsesCorrectRoomId() {
+        session.enterRoom(RoomId.CORRIDOR_4);
+        assertEquals(RoomId.CORRIDOR_4, session.getCurrentRoom());
+        assertEquals("corridor4",session.getPlayer().getCurrentRoom().getId());
+        }
+
 
     @Test
     void freeDoorIsAlwaysOpen() {
@@ -117,4 +124,5 @@ class GameManagerTest {
         assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
         assertTrue(session.getPlayer().getInventory().getItems().isEmpty());
     }
+
 }

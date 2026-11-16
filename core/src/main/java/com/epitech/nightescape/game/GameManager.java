@@ -14,71 +14,97 @@ import com.epitech.nightescape.world.Room;
 import java.util.List;
 
 /**
- * Chef d'orchestre de la partie : relie le joueur, le bâtiment,
- * l'horloge, le journal de quêtes et les réglages.
- * Il porte aussi les règles de la partie jouable (bonbon, Bart, changement de salle).
- * Ne contient aucun import libGDX : il peut être testé avec JUnit.
+ * Chef d'orchestre de la partie.
+ * Relie le joueur, le bâtiment, l'horloge et les quêtes.
  */
 public class GameManager {
 
-    private Player player;  // Le joueur et son inventaire.
-    private Building building;  // Le bâtiment (salles et escaliers).
-    private GameClock clock;    // L'horloge du jeu.
-    private QuestLog questLog;  // Le journal de quêtes.
-    private Settings settings;  // Les réglages.
-    private GameStatus status;  // L'état de la partie.
-    private DirectorNpc director;   // Le directeur (Adrien).
-    private LogisticsNpc tara;  // Tara, au hub.
-    private OrganizerNpc bart;  // Bart, l'organisateur du foyer.
-    private Candy candy;    // Le bonbon, une fois ramassé.
-    private boolean candyPickedUp;  // Vrai quand le bonbon a été ramassé.
-    private int bartLine;   // Numéro de la réplique de Bart en cours (0 = pas de dialogue).
-    private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
+    private Player player;
+    private Building building;
+    private GameClock clock;
+    private QuestLog questLog;
+    private Settings settings;
+    private GameStatus status;
 
-    /** Crée la partie et la lance à 19h00. */
+    private DirectorNpc director;
+    private LogisticsNpc tara;
+    private OrganizerNpc bart;
+
+    private Candy candy;
+    private boolean candyPickedUp;
+    private int bartLine;
+
+    private RoomId currentRoom;
+
+    /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
         restart();
     }
 
     /**
-     * Met à jour la partie à chaque image.
+     * Met à jour la partie.
      *
-     * @param delta temps écoulé depuis l'image précédente, en secondes
+     * @param delta temps écoulé depuis la dernière image
      */
     public void update(float delta) {
-        // TODO : mettre à jour le joueur et les PNJ, puis appeler checkEnd()
+        checkEnd();
     }
 
     /**
-     * Vérifie si la partie est terminée.
-     * Minuit sans victoire donne GAME_OVER.
+     * Vérifie si le temps est écoulé.
      */
     public void checkEnd() {
-        // TODO : si clock.isTimeUp() et status != VICTORY, status = GAME_OVER
+        if (clock.isTimeUp() && status != GameStatus.VICTORY) {
+            status = GameStatus.GAME_OVER;
+        }
     }
 
     /**
-     * Relance une nouvelle partie à 19h00, dans l'open space.
+     * Relance une nouvelle partie à 19h00 dans l'open space.
      */
     public void restart() {
         clock = new GameClock();
         player = new Player();
         building = RoomFactory.createBuilding();
 
+        // Le joueur commence réellement dans l'open space.
+        Room openSpace = building.getRoom("open_space");
+        player.setCurrentRoom(openSpace);
+
+        currentRoom = RoomId.OPEN_SPACE;
+
+        // Inscription des salles comme observateurs de l'horloge.
+        for (Room room : building.getRoomsOfFloor(5)) {
+            clock.addObserver(room);
+        }
+
+        for (Room room : building.getRoomsOfFloor(4)) {
+            clock.addObserver(room);
+        }
+
+        for (Room room : building.getRoomsOfFloor(-1)) {
+            clock.addObserver(room);
+        }
+
+        // Adrien.
         director = new DirectorNpc();
         building.getRoom("adrien_office").addNpc(director);
         clock.addObserver(director);
 
+        // Tara.
         tara = new LogisticsNpc(director, clock);
         building.getRoom("hub").addNpc(tara);
 
+        // Journal des quêtes.
         questLog = new QuestLog(player, clock, director);
 
+        // Bart.
         bart = new OrganizerNpc();
+
+        // État initial.
         candy = null;
         candyPickedUp = false;
         bartLine = 0;
-        currentRoom = RoomId.OPEN_SPACE;
 
         status = GameStatus.RUNNING;
     }
@@ -88,87 +114,112 @@ public class GameManager {
         return player;
     }
 
-    /** @return l'horloge du jeu */
+    /** @return le bâtiment */
+    public Building getBuilding() {
+        return building;
+    }
+
+    /** @return l'horloge */
     public GameClock getClock() {
         return clock;
     }
 
-    /** @return la salle où se trouve le joueur */
+    /** @return la salle actuelle côté affichage */
     public RoomId getCurrentRoom() {
         return currentRoom;
     }
 
-    /** @return Tara, au hub */
+    /** @return Tara */
     public LogisticsNpc getTara() {
         return tara;
     }
 
-    /**
-     * Le joueur peut-il franchir une porte ?
-     * Une porte libre (aucun objet exigé) est toujours ouverte ;
-     * sinon le joueur doit avoir l'objet dans son inventaire.
-     *
-     * @param requiredItemId id de l'objet exigé, ou {@code null} si la porte est libre
-     * @return vrai si le joueur peut passer
-     */
-    public boolean canEnter(String requiredItemId) {
-        return requiredItemId == null || player.getInventory().has(requiredItemId);
+    /** @return l'état de la partie */
+    public GameStatus getStatus() {
+        return status;
     }
 
     /**
-     * Le joueur entre dans une autre salle. Ça coûte une minute.
+     * Vérifie si le joueur possède l'objet nécessaire pour entrer.
      *
-     * @param room la salle où entre le joueur
+     * @param requiredItemId identifiant de l'objet requis
+     * @return true si le joueur peut entrer
+     */
+    public boolean canEnter(String requiredItemId) {
+        return requiredItemId == null
+                || player.getInventory().has(requiredItemId);
+    }
+
+    /**
+     * Change la salle du joueur.
+     * Entrer dans une salle coûte une minute.
+     *
+     * @param room salle de destination
      */
     public void enterRoom(RoomId room) {
+        if (room == null) {
+            return;
+        }
+
+        Room destination = building.getRoom(room.getRoomId());
+
+        if (destination == null) {
+            return;
+        }
+
         currentRoom = room;
+        player.setCurrentRoom(destination);
+
         clock.spend(ActionCost.ENTER_ROOM);
     }
 
-    /** @return vrai si le bonbon a déjà été ramassé */
+    /** @return true si le bonbon a déjà été ramassé */
     public boolean isCandyPickedUp() {
         return candyPickedUp;
     }
 
     /**
-     * Le joueur ramasse le bonbon : il l'ajoute à son inventaire
-     * et l'action coûte une minute.
+     * Ramasse le bonbon.
      *
-     * @return vrai si le bonbon vient d'être ramassé, faux s'il l'était déjà
+     * @return true si le bonbon vient d'être ramassé
      */
     public boolean pickUpCandy() {
         if (candyPickedUp) {
             return false;
         }
+
         candyPickedUp = true;
         candy = new Candy();
+
         player.getInventory().add(candy);
         clock.spend(ActionCost.USE_ITEM);
+
         return true;
     }
 
     /**
-     * Le joueur parle à Bart. Chaque appel renvoie la réplique suivante.
-     * Au premier appel, Bart échange le bonbon contre le badge si le joueur
-     * l'a, et la discussion coûte 2 minutes.
+     * Dialogue avec Bart.
      *
-     * @return la réplique de Bart, ou {@code null} quand le dialogue est fini
+     * @return prochaine réplique, ou null si le dialogue est terminé
      */
     public String talkToBart() {
         if (bartLine == 0) {
             startBartConversation();
         }
+
         List<String> lines = bart.getLastLines();
+
         if (bartLine < lines.size()) {
             String line = lines.get(bartLine);
             bartLine++;
             return line;
         }
+
         bartLine = 0;
         return null;
     }
 
-    /** Début d'un dialogue avec Bart : échange éventuel + temps qui passe. */
+    /** Démarre le dialogue avec Bart. */
     private void startBartConversation() {
         if (player.getInventory().has("candy")) {
             bart.trade(candy, player);
@@ -176,25 +227,28 @@ public class GameManager {
         } else {
             bart.interact(null);
         }
+
         clock.spend(ActionCost.TALK);
     }
 
     /**
-     * Tente de récupérer la MasterKey : seulement dans le bureau d'Adrien,
-     * quand il est absent et que la quête est en cours.
+     * Tente de récupérer la MasterKey dans le bureau d'Adrien.
      *
-     * @return vrai si la quête est terminée
+     * @return true si la quête est terminée
      */
     public boolean tryRecoveryMasterKey() {
         Room room = player.getCurrentRoom();
         Quest currentQuest = questLog.getCurrent();
 
-        if (room == null || !"adrien_office".equals(room.getId()) || director.isPresent()
+        if (room == null
+                || !"adrien_office".equals(room.getId())
+                || director.isPresent()
                 || !(currentQuest instanceof MasterKeyQuest)) {
             return false;
         }
 
         questLog.complete(currentQuest);
+
         return currentQuest.isDone();
     }
 }
