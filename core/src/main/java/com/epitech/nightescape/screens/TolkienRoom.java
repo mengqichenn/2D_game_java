@@ -37,6 +37,8 @@ public final class TolkienRoom {
         walls.add(730, 225, 455, 75);     // table : seulement le sol sous la table (pieds)
         // table redessinée par-dessus le joueur quand il passe derrière
         room.addFrontLayer("rooms/tolkien_room_table.png", 295);
+        // devant la carte de la Terre du Milieu : E l'agrandit
+        room.setMapZone(new Rectangle(250, 440, 560, 90));
 
         // porte de droite -> couloir de l'étage 5, à l'arrivée devant la porte de gauche
         room.addExit(new RoomExit(new Rectangle(1760, 420, 160, 110), RoomId.CORRIDOR_5, 170, 470));

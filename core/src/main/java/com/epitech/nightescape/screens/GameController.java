@@ -13,7 +13,8 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * Il ne dessine rien.
  *
  * <p>Touches : E agit selon la zone où se trouve le joueur
- * (sortie, porte, bonbon, Bart) ; ailleurs, E ferme la boîte de dialogue.
+ * (sortie, porte, bonbon, Bart, carte) ; ailleurs, E ferme la boîte de dialogue.
+ * Quand la carte est ouverte, le joueur ne bouge plus et E la referme.
  * I ouvre ou ferme l'inventaire.</p>
  */
 public class GameController {
@@ -37,6 +38,9 @@ public class GameController {
     /** Le panneau de l'inventaire (touche I). */
     private final InventoryView inventory;
 
+    /** La carte agrandie de la salle Tolkien. */
+    private final MapZoomView mapView;
+
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
@@ -47,15 +51,18 @@ public class GameController {
      * @param dialogue  la boîte de dialogue à mettre à jour
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
+     * @param mapView   la carte agrandie de la salle Tolkien
      */
     public GameController(GameManager session, RoomLayout room, PlayerView player,
-                          DialogueBox dialogue, HudClock hud, InventoryView inventory) {
+                          DialogueBox dialogue, HudClock hud, InventoryView inventory,
+                          MapZoomView mapView) {
         this.session = session;
         this.room = room;
         this.player = player;
         this.dialogue = dialogue;
         this.hud = hud;
         this.inventory = inventory;
+        this.mapView = mapView;
     }
 
     /**
@@ -64,6 +71,13 @@ public class GameController {
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+        if (mapView.isVisible()) {
+            // carte ouverte : le joueur ne bouge pas, E la referme
+            if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                mapView.close();
+            }
+            return;
+        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
             inventory.toggle();
         }
@@ -102,6 +116,10 @@ public class GameController {
         }
         if (isIn(room.getBartZone())) {
             talkToBart();
+            return true;
+        }
+        if (isIn(room.getMapZone())) {
+            mapView.open();
             return true;
         }
         return false;

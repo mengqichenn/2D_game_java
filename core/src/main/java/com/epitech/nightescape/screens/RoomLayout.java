@@ -38,6 +38,9 @@ public class RoomLayout {
     /** Zone où se tient Bart, ou null. */
     private Rectangle bartZone;
 
+    /** Zone devant la carte à agrandir (salle Tolkien), ou null. */
+    private Rectangle mapZone;
+
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
@@ -73,6 +76,11 @@ public class RoomLayout {
     /** @param zone la zone où se tient Bart */
     public void setBartZone(Rectangle zone) {
         this.bartZone = zone;
+    }
+
+    /** @param zone la zone devant la carte à agrandir */
+    public void setMapZone(Rectangle zone) {
+        this.mapZone = zone;
     }
 
     /** @param path image dessinée par-dessus le joueur (ex. le bureau PC du hub) */
@@ -128,5 +136,10 @@ public class RoomLayout {
     /** @return la zone où se tient Bart, ou null si Bart n'est pas dans la salle */
     public Rectangle getBartZone() {
         return bartZone;
+    }
+
+    /** @return la zone devant la carte à agrandir, ou null si la salle n'en a pas */
+    public Rectangle getMapZone() {
+        return mapZone;
     }
 }
