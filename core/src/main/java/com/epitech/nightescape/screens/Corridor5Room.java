@@ -26,12 +26,28 @@ public final class Corridor5Room {
         walls.add(0, 560, 1920, 520);       // mur du fond (ascenseurs, escalier, portes, plante)
         walls.add(0, 0, 40, 380);           // mur de gauche, bas
         walls.add(1880, 0, 40, 400);        // mur de droite, bas
-        walls.add(385, 30, 340, 345);       // table de gauche + tabourets
-        walls.add(1194, 30, 340, 345);      // table de droite + tabourets
+        // murs latéraux en biais (perspective) : blocs en escalier devant les portes
+        walls.add(0, 520, 130, 50);         // gauche : porte de la salle Tolkien
+        walls.add(0, 480, 97, 40);
+        walls.add(0, 440, 71, 40);
+        walls.add(0, 400, 45, 40);
+        walls.add(1800, 520, 120, 42);      // droite : porte de la salle TV
+        walls.add(1826, 480, 94, 40);
+        walls.add(1853, 440, 67, 40);
+        walls.add(1880, 400, 40, 40);
+        walls.add(385, 30, 340, 205);       // table de gauche : seulement le sol sous la table
+        walls.add(1194, 30, 340, 205);      // table de droite : seulement le sol sous la table
+        // tables redessinées par-dessus le joueur quand il passe derrière
+        room.addFrontLayer("rooms/corridor_5_table_left.png", 220);
+        room.addFrontLayer("rooms/corridor_5_table_right.png", 220);
 
         // escalier -> couloir de l'étage 4, à l'arrivée devant son escalier
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_4, 770, 440));
-        // les portes (Tolkien, salle TV, bureau d'Adrien) et la double porte MSC n'ont pas encore de sortie
+        // porte de droite -> salle TV, à l'arrivée devant la porte de la salle
+        room.addExit(new RoomExit(new Rectangle(1750, 400, 170, 160), RoomId.TV_ROOM, 1700, 450));
+        // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle
+        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430));
+        // la porte du bureau d'Adrien et la double porte MSC n'ont pas encore de sortie
         return room;
     }
 }
