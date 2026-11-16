@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,5 +65,44 @@ class GameSessionTest {
         session.talkToBart();
         session.talkToBart();
         assertEquals(2, session.getClock().getMinutesElapsed());
+    }
+
+    @Test 
+    void gameStartsInTheOpenSpace() {
+        assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
+    }
+
+    @Test 
+    void enterRoomChangesRoomAndCostsOneMinute() {
+        session.enterRoom(RoomId.HUB);
+        assertEquals(RoomId.HUB, session.getCurrentRoom());
+        assertEquals(1, session.getClock().getMinutesElapsed());
+    }
+
+
+    @Test
+    void freeDoorIsAlwaysOpen() {
+        assertTrue(session.canEnter(null));
+    }
+
+    @Test
+    void lockedDoorStaysClosedWithoutTheBadge() {
+        assertFalse(session.canEnter("volunteer_badge"));
+    }
+
+    @Test
+    void lockedDoorOpensOnceBartHasGivenTheBadge() {
+        session.pickUpCandy();
+        session.talkToBart();
+        assertTrue(session.canEnter("volunteer_badge"));
+    }
+
+
+    @Test
+    void inventoryItemsAreReadOnly() {
+        session.pickUpCandy();
+        assertEquals(1, session.getHero().getInventory().getItems().size());
+        assertThrows(UnsupportedOperationException.class,
+                () -> session.getHero().getInventory().getItems().clear());
     }
 }

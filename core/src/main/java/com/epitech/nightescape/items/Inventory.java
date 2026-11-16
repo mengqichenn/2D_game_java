@@ -2,7 +2,7 @@ package com.epitech.nightescape.items;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Collections;
 
 public class Inventory {
     private List<Item> items;
@@ -50,5 +50,13 @@ public class Inventory {
         }
         return false;
     };
+
+
+    /**
+     * @return les objets du joueur, en lecture seule (la vue ne peut pas les modifier)
+     */
+    public List<Item> getItems() {
+        return Collections.unmodifiableList(items);
+    }
     
 }

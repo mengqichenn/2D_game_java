@@ -9,37 +9,74 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.RoomId;
 
 /**
- * L'écran de jeu : il assemble le modèle, la vue et le contrôleur
- * et il gère la caméra. Chaque image : contrôleur → vue.
+ * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
+ * gère la caméra et le changement de salle.
  *
  * <pre>
  * GameSession    (modèle)      les règles, sans libGDX
- * RoomLayout     (données)     fond, obstacles, zones
+ * RoomLayout     (données)     fond, obstacles, zones, sorties d'une salle
+ * HubRoom...     (données)     une classe par salle
  * GameController (contrôleur)  clavier → modèle → dialogue / horloge
  * RoomView       (vue)         dessin de la salle
  * </pre>
+ *
+ * <p>Chaque image : touches globales, contrôleur, changement de salle éventuel, dessin.</p>
  */
 public class GameScreen implements Screen {
 
+    /** Largeur du monde, en pixels. */
     private static final float WORLD_WIDTH = 1920;
+
+    /** Hauteur du monde, en pixels. */
     private static final float WORLD_HEIGHT = 1080;
 
+    /** Arrivée du joueur au début de la partie : devant l'entrée de l'école (open space). */
+    private static final float START_X = 1700;
+
+    /** Arrivée du joueur au début de la partie (y). */
+    private static final float START_Y = 400;
+
+    /** Le pinceau des images. */
     private SpriteBatch batch;
+
+    /** Le pinceau des formes (contours de debug). */
     private ShapeRenderer shapes;
+
+    /** La caméra 2D. */
     private OrthographicCamera camera;
+
+    /** Garde le format 1920 x 1080 quelle que soit la taille de la fenêtre. */
     private FitViewport viewport;
 
+    /** Le modèle de la partie. */
     private GameSession session;
+
+    /** Le contrôleur (clavier). */
     private GameController controller;
+
+    /** La vue de la salle actuelle. */
     private RoomView roomView;
+
+    /** Le joueur à l'écran. */
     private PlayerView player;
+
+    /** La boîte de dialogue. */
     private DialogueBox dialogue;
+
+    /** L'horloge en haut à gauche. */
     private HudClock hud;
 
+
+    /** Le panneau de l'inventaire (touche I). */
+    private InventoryView inventoryView;
+
+    /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
+    /** Prépare la partie : modèle, salle de départ, joueur, contrôleur et vue. */
     @Override
     public void show() {
         batch = new SpriteBatch();
@@ -48,22 +85,33 @@ public class GameScreen implements Screen {
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
         session = new GameSession();
-        RoomLayout room = RoomLayout.hub();
+        RoomLayout room = buildRoom(session.getCurrentRoom());
         player = new PlayerView(room.getCollisions());
+        player.placeIn(room.getCollisions(), START_X, START_Y);
         dialogue = new DialogueBox();
         hud = new HudClock();
-        controller = new GameController(session, room, player, dialogue, hud);
+        inventoryView = new InventoryView(session);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView);
         roomView = new RoomView(session, room, player);
     }
 
+    /**
+     * Appelée à chaque image par libGDX.
+     *
+     * @param delta temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void render(float delta) {
         handleGlobalKeys();
         controller.update(delta);
+        RoomExit exit = controller.takePendingExit();
+        if (exit != null) {
+            changeRoom(exit);
+        }
         draw();
     }
 
-    /** Touches qui ne concernent pas le jeu : quitter et debug. */
+    /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */
     private void handleGlobalKeys() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
             Gdx.app.exit();
@@ -73,6 +121,40 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Fait passer le joueur dans une autre salle.
+     *
+     * @param exit la sortie choisie par le joueur
+     */
+    private void changeRoom(RoomExit exit) {
+        session.enterRoom(exit.getTargetRoom());
+        RoomLayout room = buildRoom(exit.getTargetRoom());
+        player.placeIn(room.getCollisions(), exit.getSpawnX(), exit.getSpawnY());
+        controller.setRoom(room);
+        roomView.dispose();
+        roomView = new RoomView(session, room, player);
+        hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /**
+     * Construit la salle demandée.
+     *
+     * @param id le nom de la salle (donné par le modèle)
+     * @return la salle avec son image, ses obstacles et ses sorties
+     */
+    private RoomLayout buildRoom(RoomId id) {
+        switch (id) {
+            case HUB:
+                return HubRoom.create();
+            case FOYER:
+                return FoyerRoom.create();
+            case OPEN_SPACE:
+            default:
+                return OpenSpaceRoom.create();
+        }
+    }
+
+    /** Dessine la salle, la boîte de dialogue, l'horloge, puis les contours si F1. */
     private void draw() {
         ScreenUtils.clear(0, 0, 0, 1);
         viewport.apply();
@@ -80,6 +162,7 @@ public class GameScreen implements Screen {
         batch.begin();
         roomView.render(batch);
         dialogue.render(batch);
+        inventoryView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -90,23 +173,33 @@ public class GameScreen implements Screen {
         }
     }
 
+    /**
+     * Adapte l'affichage à la nouvelle taille de la fenêtre.
+     *
+     * @param width  nouvelle largeur de la fenêtre
+     * @param height nouvelle hauteur de la fenêtre
+     */
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
     }
 
+    /** Rien à faire quand le jeu est mis en pause. */
     @Override
     public void pause() {
     }
 
+    /** Rien à faire quand le jeu reprend. */
     @Override
     public void resume() {
     }
 
+    /** Rien à faire quand l'écran est caché. */
     @Override
     public void hide() {
     }
 
+    /** Libère toutes les ressources de l'écran. */
     @Override
     public void dispose() {
         batch.dispose();
@@ -115,5 +208,6 @@ public class GameScreen implements Screen {
         player.dispose();
         dialogue.dispose();
         hud.dispose();
+        inventoryView.dispose();
     }
 }

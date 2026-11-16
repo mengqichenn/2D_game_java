@@ -2,6 +2,7 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
+import com.epitech.nightescape.entities.DirectorNpc;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -16,21 +17,22 @@ public class QuestLog {
      * créer un journal de quêtes pour le joueur, en initialisant les quêtes disponibles
      * @param player le joueur pour lequel le journal de quêtes est créé
      * @param clock l'horloge du jeu
+     * @param director le directeur
      */
-    public QuestLog(Player player, GameClock clock) {
+    public QuestLog(Player player, GameClock clock, DirectorNpc director) {
         this.player = player;
         this.clock = clock;
 
         // création des quêtes et de leurs prérequis
         VolunteerBadgeQuest volunteerBadgeQuest = new VolunteerBadgeQuest();
         TerminalQuest terminalQuest = new TerminalQuest(volunteerBadgeQuest);
-        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest);
+        MasterKeyQuest masterKeyQuest = new MasterKeyQuest(terminalQuest, director);
         ActivityLogsQuest activityLogsQuest = new ActivityLogsQuest(masterKeyQuest);
         DiversionQuest diversionQuest = new DiversionQuest(activityLogsQuest);
         PascalAccountQuest pascalAccountQuest = new PascalAccountQuest(diversionQuest);
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
         FindPonQuest findPonQuest = new FindPonQuest(basementAccessQuest);
-        FinalDefenseQuest finalDefenseQuest = new FinalDefenseQuest();
+        FinalDefenseQuest finalDefenseQuest = new FinalDefenseQuest(findPonQuest);
         
 
         // ajout des quêtes à la liste des quêtes du journal        
@@ -76,6 +78,20 @@ public class QuestLog {
             }
         }
         return availableQuests;
+    }
+
+
+    /**
+     * démarrer une quête si elle est disponible et aucune autre quête n'est en cours
+     * @param quest la quête à démarrer
+     * @return true si la quête a été démarrée, false sinon
+     */
+    public boolean start(Quest quest) {
+        if (quest == null || !quests.contains(quest) || getCurrent() != null) {
+            return false; 
+        }
+
+        return quest.start(player, clock);
     }
 
 

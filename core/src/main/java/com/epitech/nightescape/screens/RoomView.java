@@ -6,21 +6,42 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameSession;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * La VUE d'une salle : elle dessine le fond, les objets, Bart, le joueur
- * et l'overlay, dans le bon ordre (profondeur). Elle LIT le modèle,
- * elle ne le modifie jamais.
+ * et l'image de premier plan, dans le bon ordre (profondeur).
+ * Elle LIT le modèle, elle ne le modifie jamais.
+ *
+ * <p>Elle ne dessine que ce que la salle contient : pas de Bart ni de bonbon
+ * si leur zone vaut null, pas d'image de premier plan si la salle n'en a pas.</p>
  */
 public class RoomView {
 
+    /** Le modèle (pour savoir si le bonbon est ramassé). */
     private final GameSession session;
+
+    /** La salle à dessiner. */
     private final RoomLayout room;
+
+    /** Le joueur à dessiner. */
     private final PlayerView player;
+
+    /** L'image de fond. */
     private final MapRenderer background;
+
+    /** Le sprite de Bart. */
     private final Texture bartSprite;
+
+    /** Le sprite du bonbon. */
     private final Texture candySprite;
+
+    /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
+
+    /** Les images des meubles à redessiner par-dessus le joueur (même ordre que les FrontLayer de la salle). */
+    private final List<Texture> frontTextures = new ArrayList<>();
 
     /**
      * @param session le modèle (pour savoir si le bonbon est ramassé)
@@ -34,7 +55,14 @@ public class RoomView {
         background = new MapRenderer(room.getBackground());
         bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
-        pcOverlay = new Texture(Gdx.files.internal("rooms/hub_pc_overlay.png"));
+        if (room.getForeground() != null) {
+            pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
+        } else {
+            pcOverlay = null;
+        }
+        for (FrontLayer layer : room.getFrontLayers()) {
+            frontTextures.add(new Texture(Gdx.files.internal(layer.getImage())));
+        }
     }
 
     /**
@@ -47,6 +75,7 @@ public class RoomView {
         drawCandy(batch);
         drawBartAndPlayer(batch);
         drawDeskOverlay(batch);
+        drawFrontLayers(batch);
     }
 
     /**
@@ -58,15 +87,29 @@ public class RoomView {
         room.getCollisions().drawDebug(shapes);
     }
 
+    /**
+     * Dessine le bonbon s'il y en a un dans la salle et qu'il n'est pas ramassé.
+     *
+     * @param batch le pinceau libGDX
+     */
     private void drawCandy(SpriteBatch batch) {
-        if (!session.isCandyPickedUp()) {
+        if (room.getItemZone() != null && !session.isCandyPickedUp()) {
             batch.draw(candySprite, 1075, 538, 50, 23);
         }
     }
 
-    /** Le joueur passe derrière Bart s'il est plus haut que lui, devant sinon. */
+    /**
+     * Dessine Bart et le joueur : le joueur passe derrière Bart s'il est
+     * plus haut que lui, devant sinon. Sans Bart, dessine juste le joueur.
+     *
+     * @param batch le pinceau libGDX
+     */
     private void drawBartAndPlayer(SpriteBatch batch) {
         Rectangle bartZone = room.getBartZone();
+        if (bartZone == null) {
+            player.render(batch);
+            return;
+        }
         boolean playerBehind = player.getBounds().y > bartZone.y + RoomLayout.BART_DEPTH_OFFSET;
         if (playerBehind) {
             player.render(batch);
@@ -77,10 +120,30 @@ public class RoomView {
         }
     }
 
-    /** Le dessus du bureau cache les pieds du joueur quand il passe derrière. */
+    /**
+     * Dessine l'image de premier plan par-dessus le joueur quand il passe
+     * derrière le meuble (le dessus du bureau cache ses pieds).
+     *
+     * @param batch le pinceau libGDX
+     */
     private void drawDeskOverlay(SpriteBatch batch) {
-        if (player.getBounds().y > RoomLayout.PC_DESK_BACK_Y) {
+        if (pcOverlay != null && player.getBounds().y > RoomLayout.PC_DESK_BACK_Y) {
             batch.draw(pcOverlay, 0, 0, 1920, 1080);
+        }
+    }
+
+    /**
+     * Redessine chaque meuble par-dessus le joueur quand il est derrière lui
+     * (ses pieds sont plus hauts que la hauteur du meuble).
+     *
+     * @param batch le pinceau libGDX
+     */
+    private void drawFrontLayers(SpriteBatch batch) {
+        List<FrontLayer> layers = room.getFrontLayers();
+        for (int i = 0; i < layers.size(); i++) {
+            if (player.getBounds().y > layers.get(i).getDepthY()) {
+                batch.draw(frontTextures.get(i), 0, 0, 1920, 1080);
+            }
         }
     }
 
@@ -89,6 +152,11 @@ public class RoomView {
         background.dispose();
         bartSprite.dispose();
         candySprite.dispose();
-        pcOverlay.dispose();
+        if (pcOverlay != null) {
+            pcOverlay.dispose();
+        }
+        for (Texture texture : frontTextures) {
+            texture.dispose();
+        }
     }
 }
