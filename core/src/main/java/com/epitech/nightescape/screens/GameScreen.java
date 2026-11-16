@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.RoomId;
 
 /**
@@ -16,7 +16,7 @@ import com.epitech.nightescape.game.RoomId;
  * gère la caméra et le changement de salle.
  *
  * <pre>
- * GameSession    (modèle)      les règles, sans libGDX
+ * GameManager    (modèle)      les règles, sans libGDX
  * RoomLayout     (données)     fond, obstacles, zones, sorties d'une salle
  * HubRoom...     (données)     une classe par salle
  * GameController (contrôleur)  clavier → modèle → dialogue / horloge
@@ -52,7 +52,7 @@ public class GameScreen implements Screen {
     private FitViewport viewport;
 
     /** Le modèle de la partie. */
-    private GameSession session;
+    private GameManager session;
 
     /** Le contrôleur (clavier). */
     private GameController controller;
@@ -84,7 +84,7 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
-        session = new GameSession();
+        session = new GameManager();
         RoomLayout room = buildRoom(session.getCurrentRoom());
         player = new PlayerView(room.getCollisions());
         player.placeIn(room.getCollisions(), START_X, START_Y);

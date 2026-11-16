@@ -10,20 +10,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class GameSessionTest {
+class GameManagerTest {
 
-    private GameSession session;
+    private GameManager session;
 
     @BeforeEach
     void setUp() {
-        session = new GameSession();
+        session = new GameManager();
     }
 
     @Test
     void pickUpCandyAddsItToInventoryAndCostsOneMinute() {
         assertTrue(session.pickUpCandy());
         assertTrue(session.isCandyPickedUp());
-        assertTrue(session.getHero().getInventory().has("candy"));
+        assertTrue(session.getPlayer().getInventory().has("candy"));
         assertEquals(1, session.getClock().getMinutesElapsed());
     }
 
@@ -38,7 +38,7 @@ class GameSessionTest {
     void talkToBartWithoutCandyAsksForSomethingToEat() {
         String line = session.talkToBart();
         assertNotNull(line);
-        assertFalse(session.getHero().getInventory().has("volunteer_badge"));
+        assertFalse(session.getPlayer().getInventory().has("volunteer_badge"));
         assertEquals(2, session.getClock().getMinutesElapsed());
     }
 
@@ -46,7 +46,7 @@ class GameSessionTest {
     void talkToBartWithCandyGivesBadgeAndTakesCandy() {
         session.pickUpCandy();
         session.talkToBart();
-        assertFalse(session.getHero().getInventory().has("candy"));
+        assertFalse(session.getPlayer().getInventory().has("candy"));
         assertEquals(3, session.getClock().getMinutesElapsed());
     }
 
@@ -67,12 +67,12 @@ class GameSessionTest {
         assertEquals(2, session.getClock().getMinutesElapsed());
     }
 
-    @Test 
+    @Test
     void gameStartsInTheOpenSpace() {
         assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
     }
 
-    @Test 
+    @Test
     void enterRoomChangesRoomAndCostsOneMinute() {
         session.enterRoom(RoomId.HUB);
         assertEquals(RoomId.HUB, session.getCurrentRoom());
@@ -101,8 +101,20 @@ class GameSessionTest {
     @Test
     void inventoryItemsAreReadOnly() {
         session.pickUpCandy();
-        assertEquals(1, session.getHero().getInventory().getItems().size());
+        assertEquals(1, session.getPlayer().getInventory().getItems().size());
         assertThrows(UnsupportedOperationException.class,
-                () -> session.getHero().getInventory().getItems().clear());
+                () -> session.getPlayer().getInventory().getItems().clear());
+    }
+
+    @Test
+    void restartPutsEverythingBackToTheStart() {
+        session.pickUpCandy();
+        session.talkToBart();
+        session.enterRoom(RoomId.FOYER);
+        session.restart();
+        assertEquals(0, session.getClock().getMinutesElapsed());
+        assertFalse(session.isCandyPickedUp());
+        assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
+        assertTrue(session.getPlayer().getInventory().getItems().isEmpty());
     }
 }
