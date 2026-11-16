@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.items.MasterKey;
+import com.epitech.nightescape.items.VolunteerBadge;
 
 /**
  * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameManager})
@@ -79,7 +81,11 @@ public class GameController {
         }
         RoomExit exit = findExit();
         if (exit != null) {
-            pendingExit = exit;
+            if (session.canEnter(exit.getRequiredItemId())) {
+                pendingExit = exit;
+            } else {
+                dialogue.show("Porte", lockedMessage(exit.getRequiredItemId()));
+            }
             return;
         }
         if (isIn(room.getDoorZone())) {
@@ -131,6 +137,22 @@ public class GameController {
         } else {
             dialogue.show("Bart", line);
         }
+    }
+
+    /**
+     * Le message affiché quand une porte est fermée.
+     *
+     * @param requiredItemId id de l'objet qui manque au joueur
+     * @return la phrase à montrer dans la boîte de dialogue
+     */
+    private String lockedMessage(String requiredItemId) {
+        if (MasterKey.MASTER_KEY_ID.equals(requiredItemId)) {
+            return "Il te faut une clé.";
+        }
+        if (VolunteerBadge.VOLUNTEER_BADGE_ID.equals(requiredItemId)) {
+            return "Il te faut un badge.";
+        }
+        return "Elle est verrouillée.";
     }
 
     /** Recopie l'heure du modèle vers l'affichage. */

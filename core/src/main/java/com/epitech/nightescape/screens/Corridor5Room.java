@@ -2,10 +2,11 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.items.VolunteerBadge;
 
 /**
  * Les chiffres du couloir de l'étage 5 : obstacles et sorties.
- * Pour l'instant, une seule sortie : l'escalier vers l'étage 4.
+ * Sorties : l'escalier vers l'étage 4, la salle TV et la salle Tolkien (porte à badge).
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor5Room}, on appelle {@link #create()}.</p>
  */
@@ -44,9 +45,11 @@ public final class Corridor5Room {
         // escalier -> couloir de l'étage 4, à l'arrivée devant son escalier
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_4, 770, 440));
         // porte de droite -> salle TV, à l'arrivée devant la porte de la salle
+        // libre pour l'instant : la MasterKey se récupère dans le bureau d'Adrien (pas encore fait) ; à verrouiller ensuite
         room.addExit(new RoomExit(new Rectangle(1750, 400, 170, 160), RoomId.TV_ROOM, 1700, 450));
-        // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle
-        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430));
+        // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle (il faut le badge de Bart)
+        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430,
+                VolunteerBadge.VOLUNTEER_BADGE_ID));
         // la porte du bureau d'Adrien et la double porte MSC n'ont pas encore de sortie
         return room;
     }

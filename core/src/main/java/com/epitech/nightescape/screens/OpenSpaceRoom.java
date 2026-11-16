@@ -3,6 +3,7 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 
+
 /**
  * Les chiffres de l'open space (salle de départ) : obstacles et sorties.
  *
@@ -33,8 +34,8 @@ public final class OpenSpaceRoom {
         // grande table redessinée par-dessus le joueur quand il passe derrière (ses pieds au-dessus de 230)
         room.addFrontLayer("rooms/open_space_table.png", 200);
         
-        
         // porte EPITECH -> hub, devant la porte de gauche
+        // libre pour l'instant : le bonbon est dans le hub ; à verrouiller (badge) quand il sera dans le bureau d'Adrien
         room.addExit(new RoomExit(new Rectangle(1450, 580, 190, 75), RoomId.HUB, 200, 350));
         // porte de gauche -> couloir de l'étage 4, à l'arrivée devant son ouverture de droite
         room.addExit(new RoomExit(new Rectangle(100, 440, 40, 200), RoomId.CORRIDOR_4, 1690, 440));
