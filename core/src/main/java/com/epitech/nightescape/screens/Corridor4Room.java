@@ -43,7 +43,8 @@ public final class Corridor4Room {
         room.addExit(new RoomExit(new Rectangle(1750, 370, 170, 190), RoomId.OPEN_SPACE, 170, 500));
         // escalier -> couloir de l'étage 5, à l'arrivée devant son escalier
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_5, 770, 440));
-        // la double porte MEET UP n'a pas encore de sortie
+        // double porte MEET UP -> salle Meetup, à l'arrivée devant sa double porte de gauche
+        room.addExit(new RoomExit(new Rectangle(1470, 500, 260, 60), RoomId.MEETUP, 170, 470));
         return room;
     }
 }
