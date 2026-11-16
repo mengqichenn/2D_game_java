@@ -11,6 +11,7 @@ import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.factories.NpcFactory;
 import java.util.List;
 
 /**
@@ -62,52 +63,82 @@ public class GameManager {
     /**
      * Relance une nouvelle partie à 19h00 dans l'open space.
      */
+
     public void restart() {
-        clock = new GameClock();
-        player = new Player();
-        building = RoomFactory.createBuilding();
 
-        // Le joueur commence réellement dans l'open space.
-        Room openSpace = building.getRoom("open_space");
-        player.setCurrentRoom(openSpace);
+    // 1. Initialisation de l'horloge
+    clock = new GameClock();
 
-        currentRoom = RoomId.OPEN_SPACE;
+    // 2. Création du bâtiment
+    building = RoomFactory.createBuilding();
 
-        // Inscription des salles comme observateurs de l'horloge.
-        for (Room room : building.getRoomsOfFloor(5)) {
-            clock.addObserver(room);
-        }
+    // 3. Création du directeur
+    director = new DirectorNpc();
 
-        for (Room room : building.getRoomsOfFloor(4)) {
-            clock.addObserver(room);
-        }
+    Room adrienOffice = building.getRoom("adrien_office");
 
-        for (Room room : building.getRoomsOfFloor(-1)) {
-            clock.addObserver(room);
-        }
-
-        // Adrien.
-        director = new DirectorNpc();
-        building.getRoom("adrien_office").addNpc(director);
-        clock.addObserver(director);
-
-        // Tara.
-        tara = new LogisticsNpc(director, clock);
-        building.getRoom("hub").addNpc(tara);
-
-        // Journal des quêtes.
-        questLog = new QuestLog(player, clock, director);
-
-        // Bart.
-        bart = new OrganizerNpc();
-
-        // État initial.
-        candy = null;
-        candyPickedUp = false;
-        bartLine = 0;
-
-        status = GameStatus.RUNNING;
+    if (adrienOffice != null) {
+        adrienOffice.addNpc(director);
     }
+
+    // 4. Création de la factory
+    NpcFactory npcFactory = new NpcFactory(clock, director);
+
+    // 5. Création de Tara
+    tara = (LogisticsNpc) npcFactory.createNpc("tara");
+
+    Room openSpace = building.getRoom("open_space");
+
+    if (openSpace != null) {
+        openSpace.addNpc(tara);
+    }
+
+    // 6. Création de Bart
+    bart = (OrganizerNpc) npcFactory.createNpc("bart");
+
+    Room foyer = building.getRoom("foyer");
+
+    if (foyer != null) {
+        foyer.addNpc(bart);
+    }
+
+    // 7. Création du joueur
+    player = new Player();
+    player.setCurrentRoom(openSpace);
+
+    currentRoom = RoomId.OPEN_SPACE;
+
+    // 8. Abonnement des salles à l'horloge
+    for (Room room : building.getRoomsOfFloor(5)) {
+        clock.addObserver(room);
+    }
+
+    for (Room room : building.getRoomsOfFloor(4)) {
+        clock.addObserver(room);
+    }
+
+    for (Room room : building.getRoomsOfFloor(-1)) {
+        clock.addObserver(room);
+    }
+
+    // 9. Les PNJ observent aussi l'horloge
+    clock.addObserver(director);
+    clock.addObserver(tara);
+    clock.addObserver(bart);
+
+    // 10. Journal des quêtes
+    questLog = new QuestLog(player, clock, director);
+
+    // 11. Réinitialisation des objets
+    candy = null;
+    candyPickedUp = false;
+    bartLine = 0;
+
+    // 12. État initial
+    status = GameStatus.RUNNING;
+
+    }
+
 
     /** @return le joueur */
     public Player getPlayer() {
