@@ -12,9 +12,9 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * puis met à jour ce que voit le joueur (boîte de dialogue, horloge).
  * Il ne dessine rien.
  *
-* <p>Touches : E ferme la boîte de dialogue ; I ouvre ou ferme l'inventaire ;
- * ESPACE agit selon la zone
- * où se trouve le joueur (sortie, porte, bonbon, Bart).</p>
+ * <p>Touches : E agit selon la zone où se trouve le joueur
+ * (sortie, porte, bonbon, Bart) ; ailleurs, E ferme la boîte de dialogue.
+ * I ouvre ou ferme l'inventaire.</p>
  */
 public class GameController {
 
@@ -60,25 +60,29 @@ public class GameController {
 
     /**
      * Traite les touches de l'image courante.
-     * Une sortie passe avant tout le reste : le joueur ne ramasse rien
-     * et ne parle à personne en même temps.
      *
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-            dialogue.hide();
-        }
-
-
         if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
             inventory.toggle();
         }
-
         player.update(delta);
-        if (!Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+        if (!Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             return;
         }
+        if (!act()) {
+            dialogue.hide();
+        }
+    }
+
+    /**
+     * Le joueur appuie sur E : il agit selon la zone où il se trouve.
+     * Une sortie passe avant tout le reste.
+     *
+     * @return vrai si le joueur a fait une action, faux s'il n'est dans aucune zone
+     */
+    private boolean act() {
         RoomExit exit = findExit();
         if (exit != null) {
             if (session.canEnter(exit.getRequiredItemId())) {
@@ -86,17 +90,21 @@ public class GameController {
             } else {
                 dialogue.show("Porte", lockedMessage(exit.getRequiredItemId()));
             }
-            return;
+            return true;
         }
         if (isIn(room.getDoorZone())) {
             dialogue.show("Porte", "Elle est verrouillée.");
+            return true;
         }
-        if (isIn(room.getItemZone())) {
+        if (isIn(room.getItemZone()) && !session.isCandyPickedUp()) {
             pickUpCandy();
+            return true;
         }
         if (isIn(room.getBartZone())) {
             talkToBart();
+            return true;
         }
+        return false;
     }
 
     /**
