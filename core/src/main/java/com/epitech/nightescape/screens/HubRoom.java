@@ -49,7 +49,7 @@ public final class HubRoom {
         walls.add(1900, 0, 20, 40);
 
         room.setDoorZone(new Rectangle(40, 300, 140, 300));     // devant la porte de gauche
-        room.setItemZone(new Rectangle(930, 480, 220, 140));    // le bonbon sur la table
+        room.setItemZone(new Rectangle(930, 380, 220, 240));    // le bonbon sur la table (descend jusqu'aux pieds du joueur)
         room.setForeground("rooms/hub_pc_overlay.png");                      // bureau PC dessiné par-dessus le joueur
 
         // porte de gauche -> open space, devant la porte EPITECH

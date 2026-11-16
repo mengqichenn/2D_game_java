@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 
@@ -13,7 +14,7 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * Il ne dessine rien.
  *
  * <p>Touches : E agit selon la zone où se trouve le joueur
- * (sortie, porte, bonbon, Bart, carte) ; ailleurs, E ferme la boîte de dialogue.
+ * (sortie, porte, bonbon, PNJ, carte) ; ailleurs, E ferme la boîte de dialogue.
  * Quand la carte est ouverte, le joueur ne bouge plus et E la referme.
  * I ouvre ou ferme l'inventaire.</p>
  */
@@ -114,9 +115,11 @@ public class GameController {
             pickUpCandy();
             return true;
         }
-        if (isIn(room.getBartZone())) {
-            talkToBart();
-            return true;
+        for (NpcSpot npc : room.getNpcs()) {
+            if (isIn(npc.getZone())) {
+                talkTo(npc.getNpc());
+                return true;
+            }
         }
         if (isIn(room.getMapZone())) {
             mapView.open();
@@ -158,14 +161,18 @@ public class GameController {
         }
     }
 
-    /** Action « parler à Bart » : réplique suivante ou fin du dialogue. */
-    private void talkToBart() {
-        String line = session.talkToBart();
+    /**
+     * Action « parler à un PNJ » : réplique suivante ou fin du dialogue.
+     *
+     * @param id le PNJ à qui le joueur parle
+     */
+    private void talkTo(NpcId id) {
+        String line = session.talkTo(id);
         refreshClock();
         if (line == null) {
             dialogue.hide();
         } else {
-            dialogue.show("Bart", line);
+            dialogue.show(session.getNpcName(id), line);
         }
     }
 

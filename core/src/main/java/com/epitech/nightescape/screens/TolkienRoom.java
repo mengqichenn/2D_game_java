@@ -1,6 +1,7 @@
 package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
 
 /**
@@ -39,6 +40,10 @@ public final class TolkienRoom {
         room.addFrontLayer("rooms/tolkien_room_table.png", 295);
         // devant la carte de la Terre du Milieu : E l'agrandit
         room.setMapZone(new Rectangle(250, 440, 560, 90));
+        // Pascal, debout devant le radiateur, sous la fenêtre de droite
+        walls.add(1385, 430, 70, 40);       // corps de Pascal
+        room.addNpc(new NpcSpot(NpcId.PASCAL, new Rectangle(1350, 400, 140, 130),
+                "characters/npcs/pascal.png"));
 
         // porte de droite -> couloir de l'étage 5, à l'arrivée devant la porte de gauche
         room.addExit(new RoomExit(new Rectangle(1760, 420, 160, 110), RoomId.CORRIDOR_5, 170, 470));
