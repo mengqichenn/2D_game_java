@@ -17,7 +17,7 @@ public class AdminNpc extends Npc {
             "Dis-moi, tu aurais deux minutes pour m'aider ?",
             "Mon compte a été bloqué hier soir à cause d'une sécurité automatique. Impossible de le débloquer avec mes codes...",
             "C'est peut être Hugo je l'ai vu bidouiller des trucs hier soir au dernier moment.",
-            "Je sais qu'il y a un moyen de débloquer tout ça mais je ne sais plus comment. Surement en fouillant dans les vieux papier de l'école."
+            "Je sais qu'il y a un moyen de débloquer tout ça mais je ne sais plus comment. Normalement un indice se trouve dans cette salle..."
         );
     }
 
