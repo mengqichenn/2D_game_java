@@ -92,6 +92,7 @@ public class GameManager {
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
+        npcs.put(NpcId.ADRIEN, director);
         candy = null;
         candyPickedUp = false;
         passwordNoteTaken = false;
@@ -218,6 +219,12 @@ public class GameManager {
             String line = lines.get(npcLine);
             npcLine++;
             return line;
+        }
+
+        if (id == NpcId.ADRIEN && director.giveCandy(player)) {
+            candy = new Candy();
+            player.getInventory().add(candy);
+            candyPickedUp = true;
         }
         npcLine = 0;
         return null;
