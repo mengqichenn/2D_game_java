@@ -2,6 +2,7 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
 
 public class AdrienOfficeRoom {
 
@@ -15,7 +16,9 @@ public class AdrienOfficeRoom {
         walls.add(670, 225, 135, 145);        // chaise
         walls.add(0, 0, 20, 370);        // mur gauche
 
-        room.setAdrienZone(new Rectangle(1000, 150, 90, 307));   // zone où se trouve Adrien dans son bureau
+        room.addNpc(new NpcSpot(NpcId.ADRIEN, new Rectangle(1000, 150, 140, 130), // zone d'interaction au sol
+        "characters/npcs/adrien_profile.png", new Rectangle(950, 150, 250, 500)   // rectangle réservé au dessin
+        ));
         room.setMasterKeyDrawBounds(new Rectangle(840, 370, 170, 60));
         room.setMasterKeyZone(new Rectangle(840, 170, 170, 60));    // zone de la clé sur le bureau d'Adrien
         

@@ -39,9 +39,6 @@ public class RoomView {
     /** Le sprite du bonbon. */
     private final Texture candySprite;
 
-    /** Le sprite d'Adrien. */
-    private final Texture adrienSprite;
-
     /** Le sprite de la MasterKey. */
     private final Texture masterKeySprite;
 
@@ -65,7 +62,6 @@ public class RoomView {
             npcTextures.add(new Texture(Gdx.files.internal(npc.getSprite())));
         }
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
-        adrienSprite = new Texture(Gdx.files.internal("characters/npcs/adrien_profile.png"));
         masterKeySprite = new Texture(Gdx.files.internal("items/master_key.png"));
         if (room.getForeground() != null) {
             pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
@@ -142,13 +138,13 @@ public class RoomView {
         float playerY = player.getBounds().y;
         for (int i = 0; i < npcs.size(); i++) {
             if (isHere(npcs.get(i)) && playerY <= npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
-                drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
             }
         }
         player.render(batch);
         for (int i = 0; i < npcs.size(); i++) {
             if (isHere(npcs.get(i)) && playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
-                drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
             }
         }
     }
@@ -168,13 +164,35 @@ public class RoomView {
      *
      * @param batch   le pinceau libGDX
      * @param texture l'image du PNJ
-     * @param zone    la zone où le joueur lui parle
+     * @param npc     le PNJ à dessiner
      */
-    private void drawNpc(SpriteBatch batch, Texture texture, Rectangle zone) {
-        float height = 300;
-        float width = texture.getWidth() * height / texture.getHeight();
-        float x = zone.x + (zone.width - width) / 2;
-        batch.draw(texture, x, zone.y + 30, width, height);
+    private void drawNpc(SpriteBatch batch, Texture texture, NpcSpot npc) {
+        Rectangle drawBounds = npc.getDrawBounds();
+
+        // Aucun drawBounds défini, on dessine le PNJ dans sa zone
+        if (drawBounds == null) {
+            Rectangle zone = npc.getZone();
+            float height = 300;
+            float width = texture.getWidth() * height / texture.getHeight();
+            float x = zone.x + (zone.width - width) / 2;
+            batch.draw(texture, x, zone.y + 30, width, height);
+            return;
+        } 
+
+        // Un drawBounds est défini, on dessine le PNJ dans cette zone
+        float ratio = (float) texture.getWidth() / texture.getHeight();
+        float width = drawBounds.width;
+        float height = width / ratio;
+
+        if (height > drawBounds.height) {
+            height = drawBounds.height;
+            width = height * ratio;
+        }
+
+        float x = drawBounds.x + (drawBounds.width - width) / 2;
+        float y = drawBounds.y + (drawBounds.height - height) / 2;
+        batch.draw(texture, x, y, width, height);
+
     }
 
     /**
@@ -218,6 +236,6 @@ public class RoomView {
             texture.dispose();
         }
         masterKeySprite.dispose();
-        adrienSprite.dispose();
+
     }
 }

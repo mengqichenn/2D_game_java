@@ -41,9 +41,6 @@ public class RoomLayout {
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
-    /** Zone où se trouve Adrien dans son bureau, ou null. */
-    private Rectangle adrienZone;
-
     /** Zone où on dessine la clé MasterKey, ou null. */
     private Rectangle masterKeyDrawBounds;
 
@@ -98,10 +95,6 @@ public class RoomLayout {
         this.foreground = path;
     }
 
-    /** @param zone la zone où se trouve Adrien dans son bureau */
-    public void setAdrienZone(Rectangle zone) {
-        this.adrienZone = zone;
-    }
     
     /** @param bounds la zone où on dessine la clé MasterKey */
     public void setMasterKeyDrawBounds(Rectangle bounds) {
@@ -174,12 +167,6 @@ public class RoomLayout {
         return npcs;
     }
 
-    /**
-     * @return la zone où se trouve Adrien dans son bureau, ou null si Adrien n'est pas dans la salle
-     */
-    public Rectangle getAdrienZone() {
-        return adrienZone;
-    }
 
     /** @return la zone où on dessine la clé MasterKey, ou null si la salle n'en a pas */
     public Rectangle getMasterKeyDrawBounds() {
