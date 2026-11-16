@@ -24,9 +24,20 @@ public final class FoyerRoom {
         CollisionLayer walls = room.getCollisions();
         walls.add(0, 566, 1920, 514);       // mur du fond (coin salon, micro-ondes, distributeurs)
         walls.add(167, 505, 178, 65);       // armoire à imprimante
-        walls.add(0, 450, 150, 120);        // mur de gauche, haut
-        walls.add(0, 330, 110, 120);        // mur de gauche, milieu
-        walls.add(0, 0, 60, 330);           // mur de gauche, bas
+        // murs latéraux en biais (perspective) : blocs en escalier qui suivent la ligne du mur
+        walls.add(0, 450, 150, 120);        // gauche (fenêtres)
+        walls.add(0, 400, 130, 50);
+        walls.add(0, 350, 112, 50);
+        walls.add(0, 300, 95, 50);
+        walls.add(0, 250, 78, 50);
+        walls.add(0, 0, 60, 250);
+        walls.add(1805, 530, 115, 40);      // droite : ouverture vers le couloir
+        walls.add(1828, 490, 92, 40);
+        walls.add(1850, 450, 70, 40);
+        walls.add(1870, 410, 50, 40);
+        walls.add(1882, 300, 38, 110);
+        walls.add(1895, 250, 25, 50);
+        walls.add(1905, 0, 15, 250);
         walls.add(385, 295, 1207, 175);     // table du haut : seulement le sol sous la table
         walls.add(310, 25, 1310, 155);      // table du bas : seulement le sol sous la table
         walls.add(205, 360, 70, 40);        // corps de Bart
