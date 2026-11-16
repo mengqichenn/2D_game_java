@@ -17,8 +17,9 @@ public class DirectorNpc extends Npc{
         present = true;
         dialogue = List.of(
             "Bonsoir ! Tu es bien là pour l'organisation de la soirée ?",
-            "Parfait je te note présent ! Prend ces bonbons, c'est un petit cadeau pour nous aider.",
-            "Tu peux aller voir Bart ? Il doit avoir ton badge.", 
+            "Parfait je te note présent !",
+            "Tu peux aller voir Bart ? Il doit avoir ton badge.",
+            "Au fait, prend ces bonbons !",
             "Bon courage, et encore merci !"
         );
     }
@@ -29,7 +30,7 @@ public class DirectorNpc extends Npc{
 
     @Override
     public void interact(Player player) {
-        if (giveCandy(player)) {
+        if (!candyGiven) {
             lastLines = dialogue;
         } else {
             lastLines = List.of (
