@@ -45,6 +45,7 @@ public class GameManager {
     private int npcLine;    // Numéro de la réplique en cours (0 = pas de dialogue).
     private boolean bartMet;    // Vrai quand le joueur a déjà parlé une fois à Bart.
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
+    private RoomId taraRoom;    // La salle où se trouve Tara (open space au début, puis hub).
 
     /** Crée la partie et la lance à 19h00. */
     public GameManager() {
@@ -90,6 +91,7 @@ public class GameManager {
         npcs = new EnumMap<>(NpcId.class);
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
+        npcs.put(NpcId.TARA, tara);
         candy = null;
         candyPickedUp = false;
         passwordNoteTaken = false;
@@ -97,6 +99,7 @@ public class GameManager {
         npcLine = 0;
         bartMet = false;
         currentRoom = RoomId.OPEN_SPACE;
+        taraRoom = RoomId.OPEN_SPACE;
 
         status = GameStatus.RUNNING;
     }
@@ -139,8 +142,23 @@ public class GameManager {
      * @param room la salle où entre le joueur
      */
     public void enterRoom(RoomId room) {
+        if (currentRoom == RoomId.OPEN_SPACE && room != RoomId.OPEN_SPACE) {
+            taraRoom = RoomId.HUB;
+        }
         currentRoom = room;
         clock.spend(ActionCost.ENTER_ROOM);
+    }
+
+    /**
+     * Le PNJ est-il dans cette salle ? Seule Tara bouge ;
+     * les autres sont toujours là où la salle les place.
+     *
+     * @param id un PNJ
+     * @param room une salle
+     * @return vrai si le PNJ est dans cette salle
+     */
+    public boolean isNpcIn(NpcId id, RoomId room) {
+        return id != NpcId.TARA || taraRoom == room;
     }
 
     /** @return vrai si le bonbon a déjà été ramassé */

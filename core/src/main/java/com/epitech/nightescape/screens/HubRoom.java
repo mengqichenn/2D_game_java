@@ -1,6 +1,7 @@
 package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
 
 /**
@@ -54,6 +55,9 @@ public final class HubRoom {
 
         // porte de gauche -> open space, devant la porte EPITECH
         room.addExit(new RoomExit(new Rectangle(40, 300, 140, 300), RoomId.OPEN_SPACE, 1530, 520));
+        // Tara, au centre du hub (elle y arrive quand on quitte l'open space)
+        walls.add(815, 430, 70, 40);        // ses pieds
+        room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(780, 400, 140, 130), "characters/npcs/tara.png"));
         return room;
     }
 }

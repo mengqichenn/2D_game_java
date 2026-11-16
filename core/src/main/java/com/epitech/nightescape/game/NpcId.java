@@ -6,5 +6,6 @@ package com.epitech.nightescape.game;
  */
 public enum NpcId {
     BART,
-    PASCAL
+    PASCAL,
+    TARA
 }
