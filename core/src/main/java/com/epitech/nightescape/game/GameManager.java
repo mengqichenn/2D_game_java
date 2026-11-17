@@ -327,6 +327,17 @@ public class GameManager {
     }
 
     /**
+     * Donne la dernière réplique de Pascal.
+     *
+     * @return ses dernières lignes, jointes en un seul texte
+     */
+    public String getPascalReply() {
+        return String.join(" ", pascal.getLastLines());
+    }
+
+
+
+    /**
      * Le joueur parle à un PNJ.
      *
      * @param id identifiant du PNJ

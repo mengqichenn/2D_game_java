@@ -48,6 +48,12 @@ public class GameController {
     /** Indique si le message sur le bonbon est visible. */
     private boolean candyMessageVisible = false;
 
+    /** Vrai pendant que le joueur tape le mot pour Pascal. */
+    private boolean typing = false;
+
+    /** Le mot tapé jusqu'ici (lettres en majuscules).  */
+    private String typedWord = "";
+
     /**
      * @param session   le modèle de la partie
      * @param room      la salle courante (zones d'interaction)
@@ -75,6 +81,11 @@ public class GameController {
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+        // Saisie du mot pour Pascal : les touches servent à écrire, pas à bouger
+        if (typing) {
+            handleTyping();
+            return;
+        }
         if (mapView.isVisible()) {
             // carte ouverte : le joueur ne bouge pas, E la referme
             if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
@@ -100,6 +111,29 @@ public class GameController {
         if (!act()) {
             dialogue.hide();
         }
+    }
+    /**
+     * Gère la saisie du mot devant Pascal : ajoute la lettre pressée
+     * (A à Z), efface la dernière avec Retour Arrière, et affiche le mot en cours dans la boîte de dialogue. 
+     */
+    private void handleTyping() {
+        for (int key = Input.Keys.A; key <= Input.Keys.Z; key++) {
+            if (Gdx.input.isKeyJustPressed(key)) {
+                typedWord = typedWord + Input.Keys.toString(key);
+            }
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.BACKSPACE) && !typedWord.isEmpty()) {
+            typedWord = typedWord.substring(0, typedWord.length() - 1);
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+            session.tryRestorePascalAccount(typedWord);
+            refreshClock();
+            dialogue.show(session.getNpcName(NpcId.PASCAL), session.getPascalReply());
+            typing = false;
+            typedWord = "";
+            return;
+        }
+        dialogue.show("Toi", "Mot : " + typedWord + "_"); 
     }
 
     /**
@@ -219,6 +253,13 @@ public class GameController {
         boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
 
         refreshClock();
+
+        if (line == null && id == NpcId.PASCAL && session.getPlayer().getInventory().has("password_note")) {
+            typing = true;
+            typedWord = "";
+            dialogue.show("Toi", "Mot : _");
+            return;
+        }
 
         if (line == null) {
             if (receivedCandy) {
