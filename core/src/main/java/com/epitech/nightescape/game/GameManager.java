@@ -44,6 +44,7 @@ public class GameManager {
     private NpcId talkingTo;    // Le PNJ avec qui le joueur parle (null = personne).
     private int npcLine;    // Numéro de la réplique en cours (0 = pas de dialogue).
     private boolean bartMet;    // Vrai quand le joueur a déjà parlé une fois à Bart.
+    private boolean taraMet;   // Vrai quand le joeur à parlé à Tara (obligatoire).
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
     private RoomId taraRoom;    // La salle où se trouve Tara (open space au début, puis hub).
 
@@ -92,12 +93,15 @@ public class GameManager {
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
+        npcs.put(NpcId.ADRIEN, director);
         candy = null;
         candyPickedUp = false;
         passwordNoteTaken = false;
         talkingTo = null;
         npcLine = 0;
         bartMet = false;
+        taraMet = false; 
+
         currentRoom = RoomId.OPEN_SPACE;
         taraRoom = RoomId.OPEN_SPACE;
 
@@ -166,6 +170,13 @@ public class GameManager {
         return candyPickedUp;
     }
 
+    /**
+     * @return vrai si le joueur a déjà parlé à Tara
+     */
+    public boolean isTaraMet() {
+        return taraMet;
+    }
+
     
 
     /**
@@ -219,6 +230,12 @@ public class GameManager {
             npcLine++;
             return line;
         }
+
+        if (id == NpcId.ADRIEN && director.giveCandy(player)) {
+            candy = new Candy();
+            player.getInventory().add(candy);
+            candyPickedUp = true;
+        }
         npcLine = 0;
         return null;
     }
@@ -242,8 +259,12 @@ public class GameManager {
         if (id == NpcId.BART) {
             bartMet = true;
         }
+        if (id == NpcId.TARA) {
+            taraMet = true;
+        }
         clock.spend(ActionCost.TALK);
     }
+
 
     /**
      * Raccourci : le joueur parle à Bart.

@@ -41,11 +41,23 @@ public class RoomLayout {
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
+    /** Zone où on dessine la clé MasterKey, ou null. */
+    private Rectangle masterKeyDrawBounds;
+
+    /** Zone où se trouve la clé MasterKey, sur le bureau d'Adrien. */
+    private Rectangle masterKeyZone;
+
     /** Les meubles devant lesquels le joueur peut passer derrière (tables du Foyer). */
     private final List<FrontLayer> frontLayers = new ArrayList<>();
 
     /** Les PNJ présents dans la salle (zone pour leur parler + image). */
     private final List<NpcSpot> npcs = new ArrayList<>();
+
+    /** Échelle du joueur dans cette salle (1 = taille normale). */
+    private float playerScale = 1f;
+
+
+
 
     /**
      * @param background chemin de l'image de fond (dossier assets)
@@ -82,6 +94,18 @@ public class RoomLayout {
     public void setForeground(String path) {
         this.foreground = path;
     }
+
+    
+    /** @param bounds la zone où on dessine la clé MasterKey */
+    public void setMasterKeyDrawBounds(Rectangle bounds) {
+        this.masterKeyDrawBounds = bounds;
+    }
+
+    /** @param zone la zone où se trouve la clé MasterKey */
+    public void setMasterKeyZone(Rectangle zone) {
+        this.masterKeyZone = zone;
+    }
+
 
     /**
      * Ajoute un meuble que le joueur peut passer derrière.
@@ -142,4 +166,25 @@ public class RoomLayout {
     public List<NpcSpot> getNpcs() {
         return npcs;
     }
+
+
+    /** @return la zone où on dessine la clé MasterKey, ou null si la salle n'en a pas */
+    public Rectangle getMasterKeyDrawBounds() {
+        return masterKeyDrawBounds;
+    }
+
+    /** @return la zone où se trouve la clé MasterKey, ou null si la salle n'en a pas */
+    public Rectangle getMasterKeyZone() {
+        return masterKeyZone;
+    }
+
+    /** @return l'échelle du joueur dans cette salle (1 = taille normale) */
+    public float getPlayerScale() {
+        return playerScale;
+    }
+
+    public void setPlayerScale(float scale) {
+        this.playerScale = scale;
+    }
+
 }

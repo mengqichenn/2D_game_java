@@ -50,7 +50,11 @@ public final class Corridor5Room {
         // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle (il faut le badge de Bart)
         room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430,
                 VolunteerBadge.VOLUNTEER_BADGE_ID));
-        // la porte du bureau d'Adrien et la double porte MSC n'ont pas encore de sortie
+        // la porte du bureau d'Adrien 
+        room.addExit(new RoomExit(new Rectangle(1025, 450, 190, 110), RoomId.ADRIEN_OFFICE, 1640, 300));
+        
+        
+        // la double porte MSC n'ont pas encore de sortie        
         return room;
     }
 }

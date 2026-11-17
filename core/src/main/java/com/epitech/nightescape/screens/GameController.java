@@ -45,6 +45,9 @@ public class GameController {
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
+    /** Indique si le message sur le bonbon est visible. */
+    private boolean candyMessageVisible = false;
+
     /**
      * @param session   le modèle de la partie
      * @param room      la salle courante (zones d'interaction)
@@ -86,6 +89,14 @@ public class GameController {
         if (!Gdx.input.isKeyJustPressed(Input.Keys.E)) {
             return;
         }
+
+        // E appuyé : si le message sur le bonbon (objet reçu dans l'inventaire) est visible, on ferme le dialogue
+        if (candyMessageVisible){
+            dialogue.hide();
+            candyMessageVisible = false;
+            return;
+        }
+
         if (!act()) {
             dialogue.hide();
         }
@@ -100,6 +111,10 @@ public class GameController {
     private boolean act() {
         RoomExit exit = findExit();
         if (exit != null) {
+            if (!session.isTaraMet()) {
+                dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
             if (session.canEnter(exit.getRequiredItemId())) {
                 pendingExit = exit;
             } else {
@@ -129,6 +144,9 @@ public class GameController {
             }
             return true;
         }
+        if (isIn(room.getMasterKeyZone())) {
+            pickUpMasterKey();
+        }
         return false;
     }
 
@@ -153,11 +171,24 @@ public class GameController {
         room = newRoom;
     }
 
-    /** Action « ramasser » : le modèle décide, le contrôleur affiche. */
+    /** Action « ramasser le bonbon » : le modèle décide, le contrôleur affiche. */
     private void pickUpCandy() {
         if (session.pickUpCandy()) {
             refreshClock();
             dialogue.show("Objet", "Tu as ramassé un bonbon.");
+        }
+    }
+
+
+    /**
+     * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
+     */
+    private void pickUpMasterKey() {
+        if (session.tryRecoveryMasterKey()) {
+            dialogue.show("Objet", "Tu as récupéré la clé principale.");
+        } else {
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
+
         }
     }
 
@@ -167,10 +198,21 @@ public class GameController {
      * @param id le PNJ à qui le joueur parle
      */
     private void talkTo(NpcId id) {
+        boolean hadCandy = session.getPlayer().getInventory().has("candy");
+
         String line = session.talkTo(id);
+
+        boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
+
         refreshClock();
+
         if (line == null) {
-            dialogue.hide();
+            if (receivedCandy) {
+                dialogue.show("Objet", "Tu as reçu un bonbon dans ton inventaire.");
+                candyMessageVisible = true;
+            } else {
+                dialogue.hide(); 
+            }
         } else {
             dialogue.show(session.getNpcName(id), line);
         }
