@@ -35,6 +35,9 @@ public class RoomLayout {
     /** Zone où se trouve le bonbon, ou null. */
     private Rectangle itemZone;
 
+    /** Zone où se trouve le gâteau, ou null. */
+    private Rectangle cakeZone; 
+
     /** Zone devant la carte à agrandir (salle Tolkien), ou null. */
     private Rectangle mapZone;
 
@@ -83,6 +86,11 @@ public class RoomLayout {
     /** @param zone la zone où se trouve le bonbon */
     public void setItemZone(Rectangle zone) {
         this.itemZone = zone;
+    }
+
+    /** @param zone la zone où se trouve le gâteau */
+    public void setCakeZone(Rectangle zone) {
+        this.cakeZone = zone; 
     }
 
     /** @param zone la zone devant la carte à agrandir */
@@ -155,6 +163,11 @@ public class RoomLayout {
     /** @return la zone où se trouve le bonbon, ou null si la salle n'en a pas */
     public Rectangle getItemZone() {
         return itemZone;
+    }
+
+    /** @return la zone où se trouve le gâteau, ou null si la salle n'en a pas  */
+    public Rectangle getCakeZone() {
+        return cakeZone;
     }
 
     /** @return la zone devant la carte à agrandir, ou null si la salle n'en a pas */

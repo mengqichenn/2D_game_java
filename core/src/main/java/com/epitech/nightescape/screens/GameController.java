@@ -130,6 +130,10 @@ public class GameController {
             pickUpCandy();
             return true;
         }
+        if (isIn(room.getCakeZone()) && !session.isCakePickedUp()) {
+            pickUpCake();
+            return true;
+        }
         for (NpcSpot npc : room.getNpcs()) {
             if (session.isNpcIn(npc.getNpc(), session.getCurrentRoom()) && isIn(npc.getZone())) {
                 talkTo(npc.getNpc());
@@ -177,6 +181,14 @@ public class GameController {
         if (session.pickUpCandy()) {
             refreshClock();
             dialogue.show("Objet", "Tu as ramassé un bonbon.");
+        }
+    }
+
+    /**Action "ramasser le gâteau" : le modèle décide, le contôleur affiche. */
+    private void pickUpCake() {
+        if (session.pickUpCake()) {
+            refreshClock();
+            dialogue.show("Objet", "Tu as ramassé un gâteau.");
         }
     }
 

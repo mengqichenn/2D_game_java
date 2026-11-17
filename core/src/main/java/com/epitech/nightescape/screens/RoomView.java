@@ -40,6 +40,9 @@ public class RoomView {
     /** Le sprite du bonbon. */
     private final Texture candySprite;
 
+    /** Le sprite gu gâteau. */
+    private final Texture cakeSprite; 
+
     /** Le sprite de la MasterKey. */
     private final Texture masterKeySprite;
 
@@ -64,6 +67,7 @@ public class RoomView {
         }
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
         masterKeySprite = new Texture(Gdx.files.internal("items/master_key.png"));
+        cakeSprite = new Texture(Gdx.files.internal("items/cake.png"));
         if (room.getForeground() != null) {
             pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
         } else {
@@ -86,6 +90,7 @@ public class RoomView {
         drawNpcsAndPlayer(batch);
         drawDeskOverlay(batch);
         drawFrontLayers(batch);
+        drawCake(batch); 
         
     }
 
@@ -121,6 +126,18 @@ public class RoomView {
     private void drawCandy(SpriteBatch batch) {
         if (room.getItemZone() != null && !session.isCandyPickedUp()) {
             batch.draw(candySprite, 1075, 538, 50, 23);
+        }
+    }
+
+    /** 
+     * Dessine le gâteau s'il y en a un dans la salle et qu'il n'est pas ramassé.
+     * 
+     * @param batch le pinceau libGDX
+     */
+    private void drawCake(SpriteBatch batch) {
+        Rectangle zone = room.getCakeZone();
+        if (zone != null && !session.isCakePickedUp()) {
+            batch.draw(cakeSprite, zone.x, zone.y, zone.width, zone.height);
         }
     }
 
@@ -251,6 +268,7 @@ public class RoomView {
         for (Texture texture : frontTextures) {
             texture.dispose();
         }
+        cakeSprite.dispose();
         masterKeySprite.dispose();
 
     }
