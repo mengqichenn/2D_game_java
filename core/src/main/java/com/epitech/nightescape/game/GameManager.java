@@ -312,6 +312,21 @@ public class GameManager {
     }
 
     /**
+     * Le joueur tape un mot devant Pascal
+     * 
+     * @param word le mot tapé
+     * @return vrai si le compte de Pascal est restauré
+     */
+    public boolean tryRestorePascalAccount(String word) {
+        PasswordNote note = null; 
+        if (player.getInventory().has("password_note")) {
+            note = new PasswordNote();
+        }
+        clock.spend(ActionCost.USE_ITEM);
+        return pascal.restoreAccount(note, word);
+    }
+
+    /**
      * Le joueur parle à un PNJ.
      *
      * @param id identifiant du PNJ

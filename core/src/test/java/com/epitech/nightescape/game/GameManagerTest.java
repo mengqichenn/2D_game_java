@@ -266,5 +266,28 @@ class GameManagerTest {
 
         assertTrue(session.canEnter("volunteer_badge"));
     }
+
+    @Test
+    void pascalAccountIsNotRestoredWithoutTheNote() {
+        GameManager session = new GameManager();
+
+        assertFalse(session.tryRestorePascalAccount("MORDOR"));
+    }
+
+    @Test
+    void pascalAccountIsRestoredWithTheNoteAndTheRightWord() {
+        GameManager session = new GameManager();
+        session.readMap();
+
+        assertTrue(session.tryRestorePascalAccount("MORDOR"));
+    }
+
+    @Test
+    void pascalAccountStaysLockedWithAWrongWord() {
+        GameManager session = new GameManager();
+        session.readMap();
+
+        assertFalse(session.tryRestorePascalAccount("Gondor"));
+    }
 }
 
