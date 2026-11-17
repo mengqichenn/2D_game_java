@@ -60,7 +60,7 @@ public class Building {
     /**
      * Donne toutes les salles d'un étage.
      *
-     * @param floor numéro de l'étage (5, 4, 3 ou -1)
+     * @param floor numéro de l'étage (5, 4 ou -1)
      * @return la liste des salles de cet étage (vide s'il n'y en a pas)
      */
     public List<Room> getRoomsOfFloor(int floor) {

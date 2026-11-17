@@ -152,6 +152,10 @@ public class GameController extends InputAdapter{
     private boolean act() {
         RoomExit exit = findExit();
         if (exit != null) {
+            if (!session.isTaraMet()) {
+                dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
             if (session.canEnter(exit.getRequiredItemId())) {
                 pendingExit = exit;
             } else {
@@ -165,6 +169,10 @@ public class GameController extends InputAdapter{
         }
         if (isIn(room.getItemZone()) && !session.isCandyPickedUp()) {
             pickUpCandy();
+            return true;
+        }
+        if (isIn(room.getCakeZone()) && session.isCakeAvailable()) {
+            pickUpCake();
             return true;
         }
         for (NpcSpot npc : room.getNpcs()) {
@@ -183,6 +191,7 @@ public class GameController extends InputAdapter{
         }
         if (isIn(room.getMasterKeyZone())) {
             pickUpMasterKey();
+            return true;
         }
         return false;
     }
@@ -216,6 +225,14 @@ public class GameController extends InputAdapter{
         }
     }
 
+    /**Action "ramasser le gâteau" : le modèle décide, le contôleur affiche. */
+    private void pickUpCake() {
+        if (session.pickUpCake()) {
+            refreshClock();
+            dialogue.show("Objet", "Tu as ramassé un gâteau.");
+        }
+    }
+
     /**
      * Gère les événements de saisie pendant le jeu du terminal.
      */
@@ -241,9 +258,10 @@ public class GameController extends InputAdapter{
     private void pickUpMasterKey() {
         if (session.tryRecoveryMasterKey()) {
             dialogue.show("Objet", "Tu as récupéré la clé principale.");
+        } else if (session.isDirectorPresent()) {
+            dialogue.show("Adrien", "Eh ! Pas touche à ma clé !");
         } else {
-            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
-
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clef principale.");
         }
     }
 

@@ -17,122 +17,154 @@ import com.epitech.nightescape.world.Room;
 import com.epitech.nightescape.world.SecurityDoor;
 import org.junit.jupiter.api.Test;
 
-// Tests de RoomFactory : le bâtiment est bien construit
 class RoomFactoryTest {
 
     private final Building building = RoomFactory.createBuilding();
 
-    // Cherche, dans une salle, la porte qui mène vers la salle demandée
     private Door doorTo(String fromId, String targetId) {
-        for (Door door : building.getRoom(fromId).getDoors()) {
+        Room room = building.getRoom(fromId);
+
+        if (room == null) {
+            return null;
+        }
+
+        for (Door door : room.getDoors()) {
             if (door.getLeadsTo().getId().equals(targetId)) {
                 return door;
             }
         }
+
         return null;
     }
 
-    // Les 14 salles du plan existent
+    // Les 10 salles du bâtiment existent.
     @Test
-    void buildingHasThe14Rooms() {
+    void buildingHasThe10Rooms() {
         String[] ids = {
-            "corridor5", "adrien_office", "tv_room", "tech_room",
-            "corridor4", "foyer", "hub", "meetup",
-            "corridor3", "admin_zone", "tolkien", "msc", "ada_lovelace",
+            "open_space",
+            "corridor5",
+            "adrien_office",
+            "tv_room",
+            "tolkien",
+            "corridor4",
+            "foyer",
+            "hub",
+            "meetup",
             "basement"
         };
+
         for (String id : ids) {
-            assertNotNull(building.getRoom(id), "salle manquante : " + id);
+            assertNotNull(building.getRoom(id), "Salle manquante : " + id);
         }
     }
 
-    // Chaque étage a le bon nombre de salles
+    // Les salles sont réparties sur les bons étages.
     @Test
     void roomsAreOnTheRightFloors() {
+        assertEquals(1, building.getRoomsOfFloor(0).size());
         assertEquals(4, building.getRoomsOfFloor(5).size());
         assertEquals(4, building.getRoomsOfFloor(4).size());
-        assertEquals(5, building.getRoomsOfFloor(3).size());
         assertEquals(1, building.getRoomsOfFloor(-1).size());
+
+        // L'open space est à l'entrée de l'école.
+        assertNotNull(building.getRoom("open_space"));
     }
 
-    // Il y a deux escaliers : 5 vers 4, et 4 vers 3
+    // Un seul escalier relie les étages 5 et 4.
     @Test
-    void buildingHasTwoStairs() {
-        assertEquals(2, building.getStairs().size());
+    void buildingHasOneStair() {
+        assertEquals(1, building.getStairs().size());
     }
 
-    // Prendre le premier escalier fait passer du couloir 5 au couloir 4
     @Test
-    void firstStairsGoFromCorridor5ToCorridor4() {
+    void stairsGoFromCorridor5ToCorridor4() {
         Player player = new Player();
         player.setCurrentRoom(building.getRoom("corridor5"));
+
         building.getStairs().get(0).use(player);
+
         assertSame(building.getRoom("corridor4"), player.getCurrentRoom());
     }
 
-    // Les portes marchent dans les deux sens
+    // Les portes fonctionnent dans les deux sens.
     @Test
     void doorsGoBothWays() {
         assertNotNull(doorTo("corridor5", "adrien_office"));
         assertNotNull(doorTo("adrien_office", "corridor5"));
     }
 
-    // La salle TV demande la clé principale
+    // La salle TV demande la MasterKey.
     @Test
     void tvRoomDoorNeedsTheMasterKey() {
         Door door = doorTo("corridor5", "tv_room");
+
+        assertNotNull(door);
         assertTrue(door.isLocked());
         assertEquals("master_key", door.getRequiredItemId());
 
         Player withKey = new Player();
         withKey.getInventory().add(new MasterKey());
+
         assertTrue(door.canPass(withKey));
         assertFalse(door.canPass(new Player()));
     }
 
-    // Le hub demande le badge de bénévole
+    // Le Hub demande le VolunteerBadge.
     @Test
     void hubDoorNeedsTheVolunteerBadge() {
         Door door = doorTo("corridor4", "hub");
+
+        assertNotNull(door);
         assertEquals("volunteer_badge", door.getRequiredItemId());
 
         Player withBadge = new Player();
         withBadge.getInventory().add(new VolunteerBadge());
+
         assertTrue(door.canPass(withBadge));
         assertFalse(door.canPass(new Player()));
     }
 
-    // Le local technique et la salle Ada Lovelace sont verrouillés par le système
+    // Tolkien demande également le VolunteerBadge.
     @Test
-    void decorRoomsAreLockedBySystem() {
-        assertTrue(doorTo("corridor5", "tech_room").isLockedBySystem());
-        assertTrue(doorTo("corridor3", "ada_lovelace").isLockedBySystem());
+    void tolkienDoorNeedsTheVolunteerBadge() {
+        Door door = doorTo("corridor5", "tolkien");
+
+        assertNotNull(door);
+        assertTrue(door.isLocked());
+        assertEquals("volunteer_badge", door.getRequiredItemId());
     }
 
-    // La porte du foyer est ouverte
+    // La porte du Foyer est ouverte.
     @Test
     void foyerDoorIsOpen() {
-        assertTrue(doorTo("corridor4", "foyer").canPass(new Player()));
+        Door door = doorTo("corridor4", "foyer");
+
+        assertNotNull(door);
+        assertTrue(door.canPass(new Player()));
     }
 
-    // Le sous-sol s'ouvre avec la porte de sécurité, depuis le couloir du 3
+    // Le sous-sol est accessible depuis le couloir 4 par la SecurityDoor.
     @Test
     void basementIsReachedByTheSecurityDoor() {
-        Door door = doorTo("corridor3", "basement");
+        Door door = doorTo("corridor4", "basement");
+
+        assertNotNull(door);
         assertTrue(door instanceof SecurityDoor);
     }
 
-    // La salle Meetup est une vraie MeetupRoom
+    // Meetup est bien une MeetupRoom.
     @Test
     void meetupIsAMeetupRoom() {
         assertTrue(building.getRoom("meetup") instanceof MeetupRoom);
     }
 
-    // À 23h, la salle Meetup prévient la porte de sécurité : le couloir se vide
+    // À 23h, Meetup libère le couloir surveillé.
     @Test
     void meetupFreesTheCorridorAt23h() {
-        SecurityDoor door = (SecurityDoor) doorTo("corridor3", "basement");
-        Room meetup = building.getRoom("meetup");
+        SecurityDoor door = (SecurityDoor) doorTo("corridor4", "basement");
+        MeetupRoom meetup = (MeetupRoom) building.getRoom("meetup");
+
+        assertNotNull(door);
 
         meetup.onTimeChanged(239);
         assertTrue(door.isCorridorWatched());
@@ -141,7 +173,7 @@ class RoomFactoryTest {
         assertFalse(door.isCorridorWatched());
     }
 
-    // Une salle qui n'existe pas donne null
+    // Une salle inconnue renvoie null.
     @Test
     void unknownRoomIsNull() {
         assertNull(building.getRoom("nope"));
