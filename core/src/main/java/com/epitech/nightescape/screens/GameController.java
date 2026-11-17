@@ -111,6 +111,10 @@ public class GameController {
     private boolean act() {
         RoomExit exit = findExit();
         if (exit != null) {
+            if (!session.isTaraMet()) {
+                dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
             if (session.canEnter(exit.getRequiredItemId())) {
                 pendingExit = exit;
             } else {
