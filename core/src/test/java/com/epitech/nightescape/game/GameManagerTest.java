@@ -198,4 +198,25 @@ class GameManagerTest {
         session.restart();
         assertFalse(session.isCakePickedUp());
     }
+
+    @Test
+    void taraStartsInTheOpenSpaceThenLeavesWhenThePlayerDoes() {
+    GameManager game = new GameManager();
+    assertTrue(game.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
+
+    game.enterRoom(RoomId.CORRIDOR_4);
+
+    assertFalse(game.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
+    assertTrue(game.isNpcIn(NpcId.TARA, RoomId.HUB));
+    }
+
+    @Test
+    void taraIsBackInTheOpenSpaceAfterARestart() {
+    GameManager game = new GameManager();
+    game.enterRoom(RoomId.CORRIDOR_4);
+
+    game.restart();
+
+    assertTrue(game.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
+    }
 }
