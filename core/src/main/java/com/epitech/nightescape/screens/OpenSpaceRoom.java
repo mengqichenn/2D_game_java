@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.items.VolunteerBadge;
+import java.util.function.BooleanSupplier;
 
 
 
@@ -22,8 +23,9 @@ public final class OpenSpaceRoom {
      * Construit l'open space.
      *
      * @return l'open space avec ses obstacles et ses sorties. 
+     * @param taraIsHere répond vrai tant que Tara est dans l'open space
      */
-    public static RoomLayout create() {
+    public static RoomLayout create(BooleanSupplier taraIsHere) {
         RoomLayout room = new RoomLayout("rooms/open_space.png");
         CollisionLayer walls = room.getCollisions();
         walls.add(0, 658, 1920, 422);       // mur du fond (portes, tableau, télé)
@@ -55,7 +57,7 @@ public final class OpenSpaceRoom {
         // porte de gauche -> couloir de l'étage 4, à l'arrivée devant son ouverture de droite
         room.addExit(new RoomExit(new Rectangle(130, 440, 60, 200), RoomId.CORRIDOR_4, 1690, 440));
         // Tara accueille le joueur, entre la plante et la porte HUB
-        walls.add(1325, 560, 70, 40);       // pieds de Tara
+        walls.addIf(taraIsHere, 1325, 560, 70, 40);       // pieds de Tara (disparaît quand elle part)
         room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(1290, 530, 140, 130), "characters/npcs/tara.png"));
         // gâteau posé sur la grande table, à droite de l'ordinateur : on le dessine ici
         room.setCakeDrawBounds(new Rectangle(1262, 285, 76, 60));
