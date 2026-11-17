@@ -1,18 +1,24 @@
 package com.epitech.nightescape.game;
 
+import com.epitech.nightescape.entities.AdminNpc;
 import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.LogisticsNpc;
+import com.epitech.nightescape.entities.Npc;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.factories.NpcFactory;
 import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
+import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.quests.MasterKeyQuest;
 import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
-import com.epitech.nightescape.factories.NpcFactory;
+
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Chef d'orchestre de la partie.
@@ -30,12 +36,20 @@ public class GameManager {
     private DirectorNpc director;
     private LogisticsNpc tara;
     private OrganizerNpc bart;
+    private AdminNpc pascal;
+
+    private Map<NpcId, Npc> npcs;
 
     private Candy candy;
     private boolean candyPickedUp;
-    private int bartLine;
+    private boolean passwordNoteTaken;
+
+    private NpcId talkingTo;
+    private int npcLine;
+    private boolean bartMet;
 
     private RoomId currentRoom;
+    private RoomId taraRoom;
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
@@ -51,94 +65,83 @@ public class GameManager {
         checkEnd();
     }
 
-    /**
-     * Vérifie si le temps est écoulé.
-     */
+    /** Vérifie si le temps est écoulé. */
     public void checkEnd() {
         if (clock.isTimeUp() && status != GameStatus.VICTORY) {
             status = GameStatus.GAME_OVER;
         }
     }
 
-    /**
-     * Relance une nouvelle partie à 19h00 dans l'open space.
-     */
-
+    /** Relance une nouvelle partie à 19h00 dans l'open space. */
     public void restart() {
+        clock = new GameClock();
 
-    // 1. Initialisation de l'horloge
-    clock = new GameClock();
+        building = RoomFactory.createBuilding();
 
-    // 2. Création du bâtiment
-    building = RoomFactory.createBuilding();
+        director = new DirectorNpc();
 
-    // 3. Création du directeur
-    director = new DirectorNpc();
+        Room adrienOffice = building.getRoom("adrien_office");
+        if (adrienOffice != null) {
+            adrienOffice.addNpc(director);
+        }
 
-    Room adrienOffice = building.getRoom("adrien_office");
+        NpcFactory npcFactory = new NpcFactory(clock, director);
 
-    if (adrienOffice != null) {
-        adrienOffice.addNpc(director);
+        tara = (LogisticsNpc) npcFactory.createNpc("tara");
+
+        Room openSpace = building.getRoom("open_space");
+        if (openSpace != null) {
+            openSpace.addNpc(tara);
+        }
+
+        bart = (OrganizerNpc) npcFactory.createNpc("bart");
+
+        Room foyer = building.getRoom("foyer");
+        if (foyer != null) {
+            foyer.addNpc(bart);
+        }
+
+        pascal = new AdminNpc();
+
+        npcs = new EnumMap<>(NpcId.class);
+        npcs.put(NpcId.BART, bart);
+        npcs.put(NpcId.PASCAL, pascal);
+        npcs.put(NpcId.TARA, tara);
+
+        player = new Player();
+        player.setCurrentRoom(openSpace);
+
+        currentRoom = RoomId.OPEN_SPACE;
+        taraRoom = RoomId.OPEN_SPACE;
+
+        for (Room room : building.getRoomsOfFloor(5)) {
+            clock.addObserver(room);
+        }
+
+        for (Room room : building.getRoomsOfFloor(4)) {
+            clock.addObserver(room);
+        }
+
+        for (Room room : building.getRoomsOfFloor(-1)) {
+            clock.addObserver(room);
+        }
+
+        clock.addObserver(director);
+        clock.addObserver(tara);
+        clock.addObserver(bart);
+
+        questLog = new QuestLog(player, clock, director);
+
+        candy = null;
+        candyPickedUp = false;
+        passwordNoteTaken = false;
+
+        talkingTo = null;
+        npcLine = 0;
+        bartMet = false;
+
+        status = GameStatus.RUNNING;
     }
-
-    // 4. Création de la factory
-    NpcFactory npcFactory = new NpcFactory(clock, director);
-
-    // 5. Création de Tara
-    tara = (LogisticsNpc) npcFactory.createNpc("tara");
-
-    Room openSpace = building.getRoom("open_space");
-
-    if (openSpace != null) {
-        openSpace.addNpc(tara);
-    }
-
-    // 6. Création de Bart
-    bart = (OrganizerNpc) npcFactory.createNpc("bart");
-
-    Room foyer = building.getRoom("foyer");
-
-    if (foyer != null) {
-        foyer.addNpc(bart);
-    }
-
-    // 7. Création du joueur
-    player = new Player();
-    player.setCurrentRoom(openSpace);
-
-    currentRoom = RoomId.OPEN_SPACE;
-
-    // 8. Abonnement des salles à l'horloge
-    for (Room room : building.getRoomsOfFloor(5)) {
-        clock.addObserver(room);
-    }
-
-    for (Room room : building.getRoomsOfFloor(4)) {
-        clock.addObserver(room);
-    }
-
-    for (Room room : building.getRoomsOfFloor(-1)) {
-        clock.addObserver(room);
-    }
-
-    // 9. Les PNJ observent aussi l'horloge
-    clock.addObserver(director);
-    clock.addObserver(tara);
-    clock.addObserver(bart);
-
-    // 10. Journal des quêtes
-    questLog = new QuestLog(player, clock, director);
-
-    // 11. Réinitialisation des objets
-    candy = null;
-    candyPickedUp = false;
-    bartLine = 0;
-
-    // 12. État initial
-    status = GameStatus.RUNNING;
-
-    }
-
 
     /** @return le joueur */
     public Player getPlayer() {
@@ -198,10 +201,26 @@ public class GameManager {
             return;
         }
 
+        if (currentRoom == RoomId.OPEN_SPACE
+                && room != RoomId.OPEN_SPACE) {
+            taraRoom = RoomId.HUB;
+        }
+
         currentRoom = room;
         player.setCurrentRoom(destination);
 
         clock.spend(ActionCost.ENTER_ROOM);
+    }
+
+    /**
+     * Vérifie si un PNJ se trouve dans une salle.
+     *
+     * @param id identifiant du PNJ
+     * @param room identifiant de la salle
+     * @return true si le PNJ est présent
+     */
+    public boolean isNpcIn(NpcId id, RoomId room) {
+        return id != NpcId.TARA || taraRoom == room;
     }
 
     /** @return true si le bonbon a déjà été ramassé */
@@ -229,37 +248,81 @@ public class GameManager {
     }
 
     /**
-     * Dialogue avec Bart.
+     * Lit la carte de la salle Tolkien et récupère le post-it.
      *
-     * @return prochaine réplique, ou null si le dialogue est terminé
+     * @return true si le post-it vient d'être récupéré
      */
-    public String talkToBart() {
-        if (bartLine == 0) {
-            startBartConversation();
+    public boolean readMap() {
+        if (passwordNoteTaken) {
+            return false;
         }
 
-        List<String> lines = bart.getLastLines();
+        passwordNoteTaken = true;
+        player.getInventory().add(new PasswordNote());
+        clock.spend(ActionCost.SEARCH);
 
-        if (bartLine < lines.size()) {
-            String line = lines.get(bartLine);
-            bartLine++;
+        return true;
+    }
+
+    /**
+     * Le joueur parle à un PNJ.
+     *
+     * @param id identifiant du PNJ
+     * @return la prochaine réplique ou null
+     */
+    public String talkTo(NpcId id) {
+        if (npcLine == 0 || talkingTo != id) {
+            startConversation(id);
+        }
+
+        List<String> lines = npcs.get(id).getLastLines();
+
+        if (npcLine < lines.size()) {
+            String line = lines.get(npcLine);
+            npcLine++;
             return line;
         }
 
-        bartLine = 0;
+        npcLine = 0;
         return null;
     }
 
-    /** Démarre le dialogue avec Bart. */
-    private void startBartConversation() {
-        if (player.getInventory().has("candy")) {
+    /**
+     * Démarre une conversation.
+     *
+     * @param id identifiant du PNJ
+     */
+    private void startConversation(NpcId id) {
+        talkingTo = id;
+        npcLine = 0;
+
+        if (id == NpcId.BART
+                && bartMet
+                && player.getInventory().has("candy")) {
             bart.trade(candy, player);
             player.getInventory().remove(candy);
         } else {
-            bart.interact(null);
+            npcs.get(id).interact(player);
+        }
+
+        if (id == NpcId.BART) {
+            bartMet = true;
         }
 
         clock.spend(ActionCost.TALK);
+    }
+
+    /** Raccourci pour parler à Bart. */
+    public String talkToBart() {
+        return talkTo(NpcId.BART);
+    }
+
+    /**
+     * @param id identifiant du PNJ
+     * @return nom du PNJ
+     */
+    public String getNpcName(NpcId id) {
+        return npcs.get(id).getName();
     }
 
     /**

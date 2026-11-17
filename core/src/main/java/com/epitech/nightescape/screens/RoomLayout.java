@@ -17,8 +17,8 @@ public class RoomLayout {
     /** Le joueur passe derrière l'overlay du bureau du hub au-dessus de cette hauteur. */
     public static final float PC_DESK_BACK_Y = 230;
 
-    /** Décalage de profondeur de Bart : au-dessus, le joueur passe derrière lui. */
-    public static final float BART_DEPTH_OFFSET = 30;
+    /** Décalage de profondeur des PNJ : au-dessus, le joueur passe derrière eux. */
+    public static final float NPC_DEPTH_OFFSET = 30;
 
     /** Chemin de l'image de fond (dossier assets). */
     private final String background;
@@ -35,14 +35,17 @@ public class RoomLayout {
     /** Zone où se trouve le bonbon, ou null. */
     private Rectangle itemZone;
 
-    /** Zone où se tient Bart, ou null. */
-    private Rectangle bartZone;
+    /** Zone devant la carte à agrandir (salle Tolkien), ou null. */
+    private Rectangle mapZone;
 
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
     /** Les meubles devant lesquels le joueur peut passer derrière (tables du Foyer). */
     private final List<FrontLayer> frontLayers = new ArrayList<>();
+
+    /** Les PNJ présents dans la salle (zone pour leur parler + image). */
+    private final List<NpcSpot> npcs = new ArrayList<>();
 
     /**
      * @param background chemin de l'image de fond (dossier assets)
@@ -70,9 +73,9 @@ public class RoomLayout {
         this.itemZone = zone;
     }
 
-    /** @param zone la zone où se tient Bart */
-    public void setBartZone(Rectangle zone) {
-        this.bartZone = zone;
+    /** @param zone la zone devant la carte à agrandir */
+    public void setMapZone(Rectangle zone) {
+        this.mapZone = zone;
     }
 
     /** @param path image dessinée par-dessus le joueur (ex. le bureau PC du hub) */
@@ -88,6 +91,11 @@ public class RoomLayout {
      */
     public void addFrontLayer(String image, float depthY) {
         frontLayers.add(new FrontLayer(image, depthY));
+    }
+
+    /** @param npc un PNJ à placer dans la salle */
+    public void addNpc(NpcSpot npc) {
+        npcs.add(npc);
     }
 
     /** @return l'image de premier plan, ou null si la salle n'en a pas */
@@ -125,8 +133,13 @@ public class RoomLayout {
         return itemZone;
     }
 
-    /** @return la zone où se tient Bart, ou null si Bart n'est pas dans la salle */
-    public Rectangle getBartZone() {
-        return bartZone;
+    /** @return la zone devant la carte à agrandir, ou null si la salle n'en a pas */
+    public Rectangle getMapZone() {
+        return mapZone;
+    }
+
+    /** @return les PNJ de la salle (liste vide s'il n'y en a pas) */
+    public List<NpcSpot> getNpcs() {
+        return npcs;
     }
 }

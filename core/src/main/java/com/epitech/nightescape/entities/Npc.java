@@ -17,6 +17,10 @@ public abstract class Npc extends Character implements ClockObserver {
     /** Déclenchement intéraction Player-NPC */
     public abstract void interact(Player player);
 
+
+    /** Les répliques à afficher après la dernière interaction (une par entrée). */
+    public abstract List<String> getLastLines();
+
     /** Déplacement NPC dans autre salle */
     public void moveTo(Room room) {
         // TODO jour 3

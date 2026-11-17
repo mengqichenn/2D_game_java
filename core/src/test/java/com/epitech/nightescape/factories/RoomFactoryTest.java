@@ -61,6 +61,7 @@ class RoomFactoryTest {
     // Les salles sont réparties sur les bons étages.
     @Test
     void roomsAreOnTheRightFloors() {
+        assertEquals(1, building.getRoomsOfFloor(0).size());
         assertEquals(4, building.getRoomsOfFloor(5).size());
         assertEquals(4, building.getRoomsOfFloor(4).size());
         assertEquals(1, building.getRoomsOfFloor(-1).size());

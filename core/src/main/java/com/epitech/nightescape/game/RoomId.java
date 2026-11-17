@@ -9,7 +9,10 @@ public enum RoomId {
     OPEN_SPACE("open_space"),
     FOYER("foyer"),
     CORRIDOR_4("corridor4"),
-    CORRIDOR_5("corridor5");
+    CORRIDOR_5("corridor5"),
+    TV_ROOM("tv_room"),
+    TOLKIEN("tolkien"),
+    MEETUP("meetup");
 
     private final String roomId;
 
