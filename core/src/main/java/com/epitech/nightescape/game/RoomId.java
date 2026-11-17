@@ -5,6 +5,7 @@ package com.epitech.nightescape.game;
  * Chaque valeur correspond à l'id d'une salle du modèle.
  */
 public enum RoomId {
+
     HUB("hub"),
     OPEN_SPACE("open_space"),
     FOYER("foyer"),
@@ -12,7 +13,9 @@ public enum RoomId {
     CORRIDOR_5("corridor5"),
     TV_ROOM("tv_room"),
     TOLKIEN("tolkien"),
-    MEETUP("meetup");
+    MEETUP("meetup"),
+    ADRIEN_OFFICE("adrien_office"),
+    BASEMENT("basement");
 
     private final String roomId;
 

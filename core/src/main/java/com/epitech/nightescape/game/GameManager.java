@@ -9,13 +9,13 @@ import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.factories.NpcFactory;
 import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
+import com.epitech.nightescape.items.Cake;
 import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.quests.MasterKeyQuest;
 import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
-
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -42,11 +42,14 @@ public class GameManager {
 
     private Candy candy;
     private boolean candyPickedUp;
+    private Cake cake;
+    private boolean cakePickedUp;
     private boolean passwordNoteTaken;
 
     private NpcId talkingTo;
     private int npcLine;
     private boolean bartMet;
+    private boolean taraMet;
 
     private RoomId currentRoom;
     private RoomId taraRoom;
@@ -75,7 +78,6 @@ public class GameManager {
     /** Relance une nouvelle partie à 19h00 dans l'open space. */
     public void restart() {
         clock = new GameClock();
-
         building = RoomFactory.createBuilding();
 
         director = new DirectorNpc();
@@ -107,6 +109,7 @@ public class GameManager {
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
+        npcs.put(NpcId.ADRIEN, director);
 
         player = new Player();
         player.setCurrentRoom(openSpace);
@@ -134,11 +137,14 @@ public class GameManager {
 
         candy = null;
         candyPickedUp = false;
+        cake = null;
+        cakePickedUp = false;
         passwordNoteTaken = false;
 
         talkingTo = null;
         npcLine = 0;
         bartMet = false;
+        taraMet = false;
 
         status = GameStatus.RUNNING;
     }
@@ -228,6 +234,21 @@ public class GameManager {
         return candyPickedUp;
     }
 
+    /** @return vrai si le joueur a déjà parlé à Tara */
+    public boolean isTaraMet() {
+        return taraMet;
+    }
+
+    /** @return vrai si Adrien est présent */
+    public boolean isDirectorPresent() {
+        return director.isPresent();
+    }
+
+    /** @return vrai si le gâteau a déjà été ramassé */
+    public boolean isCakePickedUp() {
+        return cakePickedUp;
+    }
+
     /**
      * Ramasse le bonbon.
      *
@@ -242,6 +263,25 @@ public class GameManager {
         candy = new Candy();
 
         player.getInventory().add(candy);
+        clock.spend(ActionCost.USE_ITEM);
+
+        return true;
+    }
+
+    /**
+     * Le joueur ramasse le gâteau de l'open space.
+     *
+     * @return true si le gâteau vient d'être ramassé
+     */
+    public boolean pickUpCake() {
+        if (cakePickedUp) {
+            return false;
+        }
+
+        cakePickedUp = true;
+        cake = new Cake();
+
+        player.getInventory().add(cake);
         clock.spend(ActionCost.USE_ITEM);
 
         return true;
@@ -296,11 +336,17 @@ public class GameManager {
         talkingTo = id;
         npcLine = 0;
 
-        if (id == NpcId.BART
-                && bartMet
-                && player.getInventory().has("candy")) {
-            bart.trade(candy, player);
-            player.getInventory().remove(candy);
+        // Bart échange le gâteau ou le bonbon contre le badge.
+        if (id == NpcId.BART && bartMet) {
+            if (player.getInventory().has("cake")) {
+                bart.trade(cake, player);
+                player.getInventory().remove(cake);
+            } else if (player.getInventory().has("candy")) {
+                bart.trade(candy, player);
+                player.getInventory().remove(candy);
+            } else {
+                npcs.get(id).interact(player);
+            }
         } else {
             npcs.get(id).interact(player);
         }
@@ -309,10 +355,18 @@ public class GameManager {
             bartMet = true;
         }
 
+        if (id == NpcId.TARA) {
+            taraMet = true;
+        }
+
         clock.spend(ActionCost.TALK);
     }
 
-    /** Raccourci pour parler à Bart. */
+    /**
+     * Raccourci pour parler à Bart.
+     *
+     * @return la réplique de Bart
+     */
     public String talkToBart() {
         return talkTo(NpcId.BART);
     }

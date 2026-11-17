@@ -35,17 +35,35 @@ public class RoomLayout {
     /** Zone où se trouve le bonbon, ou null. */
     private Rectangle itemZone;
 
+    /** Zone où se trouve le gâteau, ou null. */
+    private Rectangle cakeZone; 
+
+    /** Zone où on dessine le gâteau, ou null */
+    private Rectangle cakeDrawBounds;
+
     /** Zone devant la carte à agrandir (salle Tolkien), ou null. */
     private Rectangle mapZone;
 
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
+    /** Zone où on dessine la clé MasterKey, ou null. */
+    private Rectangle masterKeyDrawBounds;
+
+    /** Zone où se trouve la clé MasterKey, sur le bureau d'Adrien. */
+    private Rectangle masterKeyZone;
+
     /** Les meubles devant lesquels le joueur peut passer derrière (tables du Foyer). */
     private final List<FrontLayer> frontLayers = new ArrayList<>();
 
     /** Les PNJ présents dans la salle (zone pour leur parler + image). */
     private final List<NpcSpot> npcs = new ArrayList<>();
+
+    /** Échelle du joueur dans cette salle (1 = taille normale). */
+    private float playerScale = 1f;
+
+
+
 
     /**
      * @param background chemin de l'image de fond (dossier assets)
@@ -73,6 +91,16 @@ public class RoomLayout {
         this.itemZone = zone;
     }
 
+    /** @param zone la zone où se trouve le gâteau */
+    public void setCakeZone(Rectangle zone) {
+        this.cakeZone = zone; 
+    }
+
+    /**@param bounds la zone où on dessine le gâteau */
+    public void setCakeDrawBounds(Rectangle bounds) {
+        this.cakeDrawBounds = bounds;
+    }
+
     /** @param zone la zone devant la carte à agrandir */
     public void setMapZone(Rectangle zone) {
         this.mapZone = zone;
@@ -82,6 +110,18 @@ public class RoomLayout {
     public void setForeground(String path) {
         this.foreground = path;
     }
+
+    
+    /** @param bounds la zone où on dessine la clé MasterKey */
+    public void setMasterKeyDrawBounds(Rectangle bounds) {
+        this.masterKeyDrawBounds = bounds;
+    }
+
+    /** @param zone la zone où se trouve la clé MasterKey */
+    public void setMasterKeyZone(Rectangle zone) {
+        this.masterKeyZone = zone;
+    }
+
 
     /**
      * Ajoute un meuble que le joueur peut passer derrière.
@@ -133,6 +173,16 @@ public class RoomLayout {
         return itemZone;
     }
 
+    /** @return la zone où se trouve le gâteau, ou null si la salle n'en a pas  */
+    public Rectangle getCakeZone() {
+        return cakeZone;
+    }
+
+    /** @return la zone où on dessine le gâteau, ou null si la salle n'en a pas */
+    public Rectangle getCakeDrawBounds() {
+        return cakeDrawBounds;
+    }
+
     /** @return la zone devant la carte à agrandir, ou null si la salle n'en a pas */
     public Rectangle getMapZone() {
         return mapZone;
@@ -142,4 +192,25 @@ public class RoomLayout {
     public List<NpcSpot> getNpcs() {
         return npcs;
     }
+
+
+    /** @return la zone où on dessine la clé MasterKey, ou null si la salle n'en a pas */
+    public Rectangle getMasterKeyDrawBounds() {
+        return masterKeyDrawBounds;
+    }
+
+    /** @return la zone où se trouve la clé MasterKey, ou null si la salle n'en a pas */
+    public Rectangle getMasterKeyZone() {
+        return masterKeyZone;
+    }
+
+    /** @return l'échelle du joueur dans cette salle (1 = taille normale) */
+    public float getPlayerScale() {
+        return playerScale;
+    }
+
+    public void setPlayerScale(float scale) {
+        this.playerScale = scale;
+    }
+
 }

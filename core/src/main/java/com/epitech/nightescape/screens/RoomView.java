@@ -2,10 +2,13 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.items.MasterKey;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,6 +40,12 @@ public class RoomView {
     /** Le sprite du bonbon. */
     private final Texture candySprite;
 
+    /** Le sprite gu gâteau. */
+    private final Texture cakeSprite; 
+
+    /** Le sprite de la MasterKey. */
+    private final Texture masterKeySprite;
+
     /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
 
@@ -57,6 +66,8 @@ public class RoomView {
             npcTextures.add(new Texture(Gdx.files.internal(npc.getSprite())));
         }
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
+        masterKeySprite = new Texture(Gdx.files.internal("items/master_key.png"));
+        cakeSprite = new Texture(Gdx.files.internal("items/cake.png"));
         if (room.getForeground() != null) {
             pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
         } else {
@@ -75,9 +86,12 @@ public class RoomView {
     public void render(SpriteBatch batch) {
         background.render(batch);
         drawCandy(batch);
+        drawMasterKey(batch);
         drawNpcsAndPlayer(batch);
         drawDeskOverlay(batch);
         drawFrontLayers(batch);
+        drawCake(batch); 
+        
     }
 
     /**
@@ -87,6 +101,21 @@ public class RoomView {
      */
     public void renderDebug(ShapeRenderer shapes) {
         room.getCollisions().drawDebug(shapes);
+
+        for (NpcSpot npc : room.getNpcs()) {
+            // La zone où le joueur peut déclencher la conversation avec le PNJ
+            Rectangle zone = npc.getZone();
+            shapes.setColor(Color.YELLOW);
+            shapes.rect(zone.x, zone.y, zone.width, zone.height);
+
+            // L'aire de dessin du sprite PNJ (si elle est définie)
+            Rectangle drawBounds = npc.getDrawBounds();
+            if (drawBounds != null) {
+                shapes.setColor(Color.VIOLET);
+                shapes.rect(drawBounds.x, drawBounds.y, drawBounds.width, drawBounds.height);
+            }
+
+        }
     }
 
     /**
@@ -100,6 +129,37 @@ public class RoomView {
         }
     }
 
+    /** 
+     * Dessine le gâteau s'il y en a un dans la salle et qu'il n'est pas ramassé.
+     * 
+     * @param batch le pinceau libGDX
+     */
+    private void drawCake(SpriteBatch batch) {
+        Rectangle bounds = room.getCakeDrawBounds();
+        if (bounds != null && !session.isCakePickedUp()) {
+            batch.draw(cakeSprite, bounds.x, bounds.y, bounds.width, bounds.height);
+        }
+    }
+        
+
+    /**
+     * Dessine la MasterKey s'il y en a une dans la salle et qu'elle n'est pas ramassée.
+     * @param batch
+     */
+    private void drawMasterKey(SpriteBatch batch) {
+        Rectangle zone = room.getMasterKeyDrawBounds();
+
+        boolean hasKey = session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID);
+
+        if (zone != null && !hasKey) {
+            float width = 130; 
+            float height = width * masterKeySprite.getHeight() / masterKeySprite.getWidth();
+
+            batch.draw(masterKeySprite, zone.x + (zone.width - width) / 2f, zone.y + (zone.height - height) / 2f, width, height);
+        }
+    }
+
+
     /**
      * Dessine les PNJ et le joueur dans le bon ordre : d'abord les PNJ
      * devant lesquels le joueur passe, puis le joueur, puis les PNJ
@@ -112,13 +172,13 @@ public class RoomView {
         float playerY = player.getBounds().y;
         for (int i = 0; i < npcs.size(); i++) {
             if (isHere(npcs.get(i)) && playerY <= npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
-                drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
             }
         }
-        player.render(batch);
+        player.render(batch, room.getPlayerScale());
         for (int i = 0; i < npcs.size(); i++) {
             if (isHere(npcs.get(i)) && playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
-                drawNpc(batch, npcTextures.get(i), npcs.get(i).getZone());
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
             }
         }
     }
@@ -138,13 +198,35 @@ public class RoomView {
      *
      * @param batch   le pinceau libGDX
      * @param texture l'image du PNJ
-     * @param zone    la zone où le joueur lui parle
+     * @param npc     le PNJ à dessiner
      */
-    private void drawNpc(SpriteBatch batch, Texture texture, Rectangle zone) {
-        float height = 300;
-        float width = texture.getWidth() * height / texture.getHeight();
-        float x = zone.x + (zone.width - width) / 2;
-        batch.draw(texture, x, zone.y + 30, width, height);
+    private void drawNpc(SpriteBatch batch, Texture texture, NpcSpot npc) {
+        Rectangle drawBounds = npc.getDrawBounds();
+
+        // Aucun drawBounds défini, on dessine le PNJ dans sa zone
+        if (drawBounds == null) {
+            Rectangle zone = npc.getZone();
+            float height = 300;
+            float width = texture.getWidth() * height / texture.getHeight();
+            float x = zone.x + (zone.width - width) / 2;
+            batch.draw(texture, x, zone.y + 30, width, height);
+            return;
+        } 
+
+        // Un drawBounds est défini, on dessine le PNJ dans cette zone
+        float ratio = (float) texture.getWidth() / texture.getHeight();
+        float width = drawBounds.width;
+        float height = width / ratio;
+
+        if (height > drawBounds.height) {
+            height = drawBounds.height;
+            width = height * ratio;
+        }
+
+        float x = drawBounds.x + (drawBounds.width - width) / 2;
+        float y = drawBounds.y + (drawBounds.height - height) / 2;
+        batch.draw(texture, x, y, width, height);
+
     }
 
     /**
@@ -187,5 +269,8 @@ public class RoomView {
         for (Texture texture : frontTextures) {
             texture.dispose();
         }
+        cakeSprite.dispose();
+        masterKeySprite.dispose();
+
     }
 }

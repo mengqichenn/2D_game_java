@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
@@ -162,9 +163,11 @@ public class GameScreen implements Screen {
                 return TolkienRoom.create();
             case MEETUP:
                 return MeetupRoom.create();
+            case ADRIEN_OFFICE:
+                return AdrienOfficeRoom.create();
             case OPEN_SPACE:
             default:
-                return OpenSpaceRoom.create();
+                return OpenSpaceRoom.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
         }
     }
 

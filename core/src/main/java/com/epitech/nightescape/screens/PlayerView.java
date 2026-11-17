@@ -134,6 +134,28 @@ public class PlayerView {
         }
     }
 
+
+    /**
+     * Dessine l'héroïne avec une échelle personnalisée.
+     *
+     * @param batch le pinceau libGDX, déjà ouvert
+     * @param scale l'échelle de dessin (1 = taille normale)
+     */
+    public void render(SpriteBatch batch, float scale) {
+        int col = moving ? (int) (stateTime / 0.15f) % 4 : 1;
+        
+        float width = 346 * scale;
+        float height = 307 * scale;
+        float centerX = x + SIZE / 2f;
+        float drawY = y - 28 * scale;
+
+        if (row == 1 && facingLeft) {
+            batch.draw(frames[row][col], centerX + width / 2f, drawY, -width, height);
+        } else {
+            batch.draw(frames[row][col], centerX - width / 2f, drawY, width, height);
+        }
+    }
+
     /**
      * Place le joueur dans une nouvelle salle.
      *
