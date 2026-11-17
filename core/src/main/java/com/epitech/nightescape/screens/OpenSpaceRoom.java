@@ -3,6 +3,7 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.items.VolunteerBadge;
 
 
 
@@ -48,16 +49,18 @@ public final class OpenSpaceRoom {
         // grande table redessinée par-dessus le joueur quand il passe derrière (ses pieds au-dessus de 240)
         room.addFrontLayer("rooms/open_space_table.png", 240);
 
-        // porte « HUB » -> hub, devant la porte de droite
-        // libre pour l'instant : le gâteau est dans l'open space ; à verrouiller (badge de Bart) ensuite
-        room.addExit(new RoomExit(new Rectangle(1430, 580, 190, 75), RoomId.HUB, 200, 350));
+        // porte EPITECH -> hub : il faut le badge de bénévole (donné par Bart)
+        room.addExit(new RoomExit(new Rectangle(1450, 580, 190, 75), RoomId.HUB, 200, 350,
+            VolunteerBadge.VOLUNTEER_BADGE_ID));
         // porte de gauche -> couloir de l'étage 4, à l'arrivée devant son ouverture de droite
         room.addExit(new RoomExit(new Rectangle(130, 440, 60, 200), RoomId.CORRIDOR_4, 1690, 440));
         // Tara accueille le joueur, entre la plante et la porte HUB
         walls.add(1325, 560, 70, 40);       // pieds de Tara
         room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(1290, 530, 140, 130), "characters/npcs/tara.png"));
-        // gâteau posé sur la grande table, à droite de la prise
-        room.setCakeZone(new Rectangle(1262, 285, 76, 60));
+        // gâteau posé sur la grande table, à droite de l'ordinateur : on le dessine ici
+        room.setCakeDrawBounds(new Rectangle(1262, 285, 76, 60));
+        // zone large autour : derrière la table et à sa droite, pour pouvoir le prendre sans viser
+        room.setCakeZone(new Rectangle(1195, 160, 250, 240));
         return room;
     }
 }
