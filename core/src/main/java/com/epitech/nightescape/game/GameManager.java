@@ -14,6 +14,7 @@ import com.epitech.nightescape.quests.Quest;
 import com.epitech.nightescape.quests.QuestLog;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.items.Cake;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,8 @@ public class GameManager {
     private boolean taraMet;   // Vrai quand le joeur à parlé à Tara (obligatoire).
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
     private RoomId taraRoom;    // La salle où se trouve Tara (open space au début, puis hub).
+    private Cake cake;         // Le gâteau, une fois ramassé. 
+    private boolean cakePickedUp;   //  Vrai quand le gâteau a été ramassé. 
 
     /** Crée la partie et la lance à 19h00. */
     public GameManager() {
@@ -96,6 +99,8 @@ public class GameManager {
         npcs.put(NpcId.ADRIEN, director);
         candy = null;
         candyPickedUp = false;
+        cake = null; 
+        cakePickedUp = false;
         passwordNoteTaken = false;
         talkingTo = null;
         npcLine = 0;
@@ -177,6 +182,13 @@ public class GameManager {
         return taraMet;
     }
 
+    /**
+     * @return vrai si Adrien est dans son bureau 
+     */
+    public boolean isDirectorPresent() {
+        return director.isPresent();
+    }
+
     
 
     /**
@@ -194,6 +206,30 @@ public class GameManager {
         player.getInventory().add(candy);
         clock.spend(ActionCost.USE_ITEM);
         return true;
+    }
+
+    /**
+     * @return vrai si le gâteau a déja été ramassé. 
+     */
+    public boolean isCakePickedUp() {
+        return cakePickedUp;
+    }
+
+    /**
+     * Le joueur ramasse le gâteau de l'open space (une seule fois, 1 minute).
+     * 
+     * @return vrai le gâteau vient d'être ramssé, faux s'il l'était déjà. 
+     */
+    public boolean pickUpCake() {
+        if(cakePickedUp) {
+            return false;
+        }
+        cakePickedUp = true;
+        cake = new Cake();
+        player.getInventory().add(cake);
+        clock.spend(ActionCost.USE_ITEM);
+        return true; 
+
     }
 
     /**
@@ -230,12 +266,6 @@ public class GameManager {
             npcLine++;
             return line;
         }
-
-        if (id == NpcId.ADRIEN && director.giveCandy(player)) {
-            candy = new Candy();
-            player.getInventory().add(candy);
-            candyPickedUp = true;
-        }
         npcLine = 0;
         return null;
     }
@@ -250,9 +280,9 @@ public class GameManager {
     private void startConversation(NpcId id) {
         talkingTo = id;
         npcLine = 0;
-        if (id == NpcId.BART && bartMet && player.getInventory().has("candy")) {
-            bart.trade(candy, player);
-            player.getInventory().remove(candy);
+        if (id == NpcId.BART && bartMet && player.getInventory().has("cake")) {
+            bart.trade(cake, player);
+            player.getInventory().remove(cake);
         } else {
             npcs.get(id).interact(player);
         }

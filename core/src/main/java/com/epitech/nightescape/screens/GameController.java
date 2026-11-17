@@ -130,6 +130,10 @@ public class GameController {
             pickUpCandy();
             return true;
         }
+        if (isIn(room.getCakeZone()) && !session.isCakePickedUp()) {
+            pickUpCake();
+            return true;
+        }
         for (NpcSpot npc : room.getNpcs()) {
             if (session.isNpcIn(npc.getNpc(), session.getCurrentRoom()) && isIn(npc.getZone())) {
                 talkTo(npc.getNpc());
@@ -146,6 +150,7 @@ public class GameController {
         }
         if (isIn(room.getMasterKeyZone())) {
             pickUpMasterKey();
+            return true;
         }
         return false;
     }
@@ -179,6 +184,14 @@ public class GameController {
         }
     }
 
+    /**Action "ramasser le gâteau" : le modèle décide, le contôleur affiche. */
+    private void pickUpCake() {
+        if (session.pickUpCake()) {
+            refreshClock();
+            dialogue.show("Objet", "Tu as ramassé un gâteau.");
+        }
+    }
+
 
     /**
      * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
@@ -186,9 +199,10 @@ public class GameController {
     private void pickUpMasterKey() {
         if (session.tryRecoveryMasterKey()) {
             dialogue.show("Objet", "Tu as récupéré la clé principale.");
+        } else if (session.isDirectorPresent()) {
+            dialogue.show("Adrien", "Eh ! Pas touche à ma clé !");
         } else {
-            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
-
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clef principale.");
         }
     }
 
