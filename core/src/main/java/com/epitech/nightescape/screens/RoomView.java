@@ -136,7 +136,7 @@ public class RoomView {
      */
     private void drawCake(SpriteBatch batch) {
         Rectangle bounds = room.getCakeDrawBounds();
-        if (bounds != null && !session.isCakePickedUp()) {
+        if (bounds != null && session.isCakeAvailable()) {
             batch.draw(cakeSprite, bounds.x, bounds.y, bounds.width, bounds.height);
         }
     }

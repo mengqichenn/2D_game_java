@@ -130,7 +130,7 @@ public class GameController {
             pickUpCandy();
             return true;
         }
-        if (isIn(room.getCakeZone()) && !session.isCakePickedUp()) {
+        if (isIn(room.getCakeZone()) && session.isCakeAvailable()) {
             pickUpCake();
             return true;
         }

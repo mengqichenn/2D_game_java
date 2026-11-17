@@ -249,6 +249,13 @@ public class GameManager {
         return cakePickedUp;
     }
 
+    /** 
+     * @return vrai si le gâteau et visible et ramassable : Tara a quitté l'open space et le gâteau n'a pas encore été pris
+     */
+    public boolean isCakeAvailable() {
+        return !cakePickedUp && !isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE);
+    }
+
     /**
      * Ramasse le bonbon.
      *
@@ -336,21 +343,13 @@ public class GameManager {
         talkingTo = id;
         npcLine = 0;
 
-        // Bart échange le gâteau ou le bonbon contre le badge.
-        if (id == NpcId.BART && bartMet) {
-            if (player.getInventory().has("cake")) {
-                bart.trade(cake, player);
-                player.getInventory().remove(cake);
-            } else if (player.getInventory().has("candy")) {
-                bart.trade(candy, player);
-                player.getInventory().remove(candy);
-            } else {
-                npcs.get(id).interact(player);
-            }
+        // Bart échange le gâteau contre le badge.
+        if (id == NpcId.BART && bartMet && player.getInventory().has("cake")) {
+            bart.trade(cake, player);
+            player.getInventory().remove(cake);
         } else {
             npcs.get(id).interact(player);
         }
-
         if (id == NpcId.BART) {
             bartMet = true;
         }
