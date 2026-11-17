@@ -135,11 +135,12 @@ public class RoomView {
      * @param batch le pinceau libGDX
      */
     private void drawCake(SpriteBatch batch) {
-        Rectangle zone = room.getCakeZone();
-        if (zone != null && !session.isCakePickedUp()) {
-            batch.draw(cakeSprite, zone.x, zone.y, zone.width, zone.height);
+        Rectangle bounds = room.getCakeDrawBounds();
+        if (bounds != null && !session.isCakePickedUp()) {
+            batch.draw(cakeSprite, bounds.x, bounds.y, bounds.width, bounds.height);
         }
     }
+        
 
     /**
      * Dessine la MasterKey s'il y en a une dans la salle et qu'elle n'est pas ramassée.
