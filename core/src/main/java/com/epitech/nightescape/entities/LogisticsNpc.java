@@ -11,9 +11,13 @@ public class LogisticsNpc extends Npc {
     private List<String> lastLines = List.of();
     private boolean keysRevealed = false;
     private MiniGame terminal = new TerminalMiniGame();
+    private boolean terminalStarted = false;  // Vrai quand le joueur a commencé le mini-jeu de Tara.
     private boolean directorCalled = false;  // Indique si le directeur a déjà été appelé par Tara
+    
+    // Les mêmes instances de DirectorNpc et GameClock seront envoyées à Tara et à MasterKeyQuest pour que les deux puissent vérifier l'état d'Adrien.
     private final DirectorNpc director;
-    private final GameClock clock;  // Les mêmes instances de DirectorNpc et GameClock seront envoyées à Tara et à MasterKeyQuest pour que les deux puissent vérifier l'état d'Adrien.
+    private final GameClock clock;  
+    
 
     public LogisticsNpc(DirectorNpc director, GameClock clock) {
         this.director = director;
@@ -28,6 +32,10 @@ public class LogisticsNpc extends Npc {
     }
 
     public MiniGame startTerminal() {
+        if (!terminalStarted) {
+            terminal.start();
+            terminalStarted = true;
+        }
         return terminal;
     }
 
@@ -76,6 +84,15 @@ public class LogisticsNpc extends Npc {
             return;
         }
     
+        if (player.getInventory().has("volunteer_badge")) {
+            lastLines = List.of(
+                "Ah ça y est ! Tu as récupéré ton badge. Tu pourrais me donner un coup de main ?",
+                "Je dois gérer les livraisons pour demain soir. J'aimerais retrouver l'heure de livraison des pizzas afin de mieux organiser la soirée.",
+                "Les informations devraient être dans le fichier des suivis."
+            );
+            return;
+        }
+
         lastLines = dialogue;
     }
 
