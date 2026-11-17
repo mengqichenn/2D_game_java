@@ -54,7 +54,7 @@ public final class OpenSpaceRoom {
         // porte de gauche -> couloir de l'étage 4, à l'arrivée devant son ouverture de droite
         room.addExit(new RoomExit(new Rectangle(100, 440, 40, 200), RoomId.CORRIDOR_4, 1690, 440));
         // Tara accueille le joueur, à droite de la grande table
-        walls.add(1485, 410, 70, 40);       // ses pieds : on ne passe pas à travers
+        walls.add(1285, 560, 70, 40);       // Tara accueille le joueur, devant la TV 
         room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(1250, 530, 140, 130), "characters/npcs/tara.png"));
         return room;
     }
