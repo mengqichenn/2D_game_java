@@ -32,7 +32,8 @@ public class OrganizerNpc extends Npc {
         player.getInventory().add(badge);
         lastLines = List.of ( 
             "Tiens ton badge ! Il devrait te donner accès à certaines salles verrouillées",
-            "Surtout prends en soin !"
+            "Surtout prends en soin !",
+            "Et si tu trouves d'autres gâteaux, n'hésite pas à me les ramener, je pourrais peut-être t'aider."
         );
         return badge;
     }
