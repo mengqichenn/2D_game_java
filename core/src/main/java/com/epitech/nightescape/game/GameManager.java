@@ -177,6 +177,13 @@ public class GameManager {
         return taraMet;
     }
 
+    /**
+     * @return vrai si Adrien est dans son bureau 
+     */
+    public boolean isDirectorPresent() {
+        return director.isPresent();
+    }
+
     
 
     /**

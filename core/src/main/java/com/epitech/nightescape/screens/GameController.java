@@ -146,6 +146,7 @@ public class GameController {
         }
         if (isIn(room.getMasterKeyZone())) {
             pickUpMasterKey();
+            return true;
         }
         return false;
     }
@@ -186,9 +187,10 @@ public class GameController {
     private void pickUpMasterKey() {
         if (session.tryRecoveryMasterKey()) {
             dialogue.show("Objet", "Tu as récupéré la clé principale.");
+        } else if (session.isDirectorPresent()) {
+            dialogue.show("Adrien", "Eh ! Pas touche à ma clé !");
         } else {
-            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
-
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clef principale.");
         }
     }
 
