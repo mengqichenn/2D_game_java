@@ -44,7 +44,9 @@ public class GameManager {
     private NpcId talkingTo;    // Le PNJ avec qui le joueur parle (null = personne).
     private int npcLine;    // Numéro de la réplique en cours (0 = pas de dialogue).
     private boolean bartMet;    // Vrai quand le joueur a déjà parlé une fois à Bart.
+    private boolean taraMet;   // Vrai quand le joeur à parlé à Tara (obligatoire).
     private RoomId currentRoom; // La salle où se trouve le joueur (côté affichage).
+    private RoomId taraRoom;    // La salle où se trouve Tara (open space au début, puis hub).
 
     /** Crée la partie et la lance à 19h00. */
     public GameManager() {
@@ -90,13 +92,18 @@ public class GameManager {
         npcs = new EnumMap<>(NpcId.class);
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
+        npcs.put(NpcId.TARA, tara);
+        npcs.put(NpcId.ADRIEN, director);
         candy = null;
         candyPickedUp = false;
         passwordNoteTaken = false;
         talkingTo = null;
         npcLine = 0;
         bartMet = false;
+        taraMet = false; 
+
         currentRoom = RoomId.OPEN_SPACE;
+        taraRoom = RoomId.OPEN_SPACE;
 
         status = GameStatus.RUNNING;
     }
@@ -139,13 +146,35 @@ public class GameManager {
      * @param room la salle où entre le joueur
      */
     public void enterRoom(RoomId room) {
+        if (currentRoom == RoomId.OPEN_SPACE && room != RoomId.OPEN_SPACE) {
+            taraRoom = RoomId.HUB;
+        }
         currentRoom = room;
         clock.spend(ActionCost.ENTER_ROOM);
+    }
+
+    /**
+     * Le PNJ est-il dans cette salle ? Seule Tara bouge ;
+     * les autres sont toujours là où la salle les place.
+     *
+     * @param id un PNJ
+     * @param room une salle
+     * @return vrai si le PNJ est dans cette salle
+     */
+    public boolean isNpcIn(NpcId id, RoomId room) {
+        return id != NpcId.TARA || taraRoom == room;
     }
 
     /** @return vrai si le bonbon a déjà été ramassé */
     public boolean isCandyPickedUp() {
         return candyPickedUp;
+    }
+
+    /**
+     * @return vrai si le joueur a déjà parlé à Tara
+     */
+    public boolean isTaraMet() {
+        return taraMet;
     }
 
     
@@ -201,6 +230,12 @@ public class GameManager {
             npcLine++;
             return line;
         }
+
+        if (id == NpcId.ADRIEN && director.giveCandy(player)) {
+            candy = new Candy();
+            player.getInventory().add(candy);
+            candyPickedUp = true;
+        }
         npcLine = 0;
         return null;
     }
@@ -224,8 +259,12 @@ public class GameManager {
         if (id == NpcId.BART) {
             bartMet = true;
         }
+        if (id == NpcId.TARA) {
+            taraMet = true;
+        }
         clock.spend(ActionCost.TALK);
     }
+
 
     /**
      * Raccourci : le joueur parle à Bart.

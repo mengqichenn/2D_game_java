@@ -12,5 +12,6 @@ public enum RoomId {
     CORRIDOR_5,
     TV_ROOM,
     TOLKIEN,
-    MEETUP
+    MEETUP,
+    ADRIEN_OFFICE,
 }
