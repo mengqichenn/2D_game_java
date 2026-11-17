@@ -17,9 +17,8 @@ public class DirectorNpc extends Npc{
         present = true;
         dialogue = List.of(
             "Bonsoir ! Tu es bien là pour l'organisation de la soirée ?",
-            "Parfait je te note présent !",
-            "Tu peux aller voir Bart ? Il doit avoir ton badge.",
-            "Au fait, prend ces bonbons !",
+            "Parfait je te note présent.",
+            "Tu peux aller voir Bart pour récupérer ton badge. Il devrait être dans le foyer.",
             "Bon courage, et encore merci !"
         );
     }
