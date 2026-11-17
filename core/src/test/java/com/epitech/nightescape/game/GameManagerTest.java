@@ -151,4 +151,27 @@ class GameManagerTest {
         assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
         assertTrue(session.getPlayer().getInventory().getItems().isEmpty());
     }
+
+    @Test
+    void taraIsNotMetAtTheStart() {
+        assertFalse(session.isTaraMet());
+    }
+
+    @Test 
+    void taraIsMetAfterTalkingToHer() {
+        session.talkTo(NpcId.TARA);
+        assertTrue(session.isTaraMet());
+    }
+
+    @Test 
+    void taraIsNotMetAfterRestart() {
+        session.talkTo(NpcId.TARA);
+        session.restart();
+        assertFalse(session.isTaraMet());
+    }
+
+    @Test
+    void directorIsPresentAtTheStart() {
+        assertTrue(session.isDirectorPresent());
+    }
 }
