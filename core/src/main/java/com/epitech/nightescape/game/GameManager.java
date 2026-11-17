@@ -215,6 +215,13 @@ public class GameManager {
         return cakePickedUp;
     }
 
+    /** 
+     * @return vrai si le gâteau et visible et ramassable : Tara a quitté l'open space et le gâteau n'a pas encore été pris
+     */
+    public boolean isCakeAvailable() {
+        return !cakePickedUp && !isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE);
+    }
+
     /**
      * Le joueur ramasse le gâteau de l'open space (une seule fois, 1 minute).
      * 

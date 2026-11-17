@@ -219,4 +219,33 @@ class GameManagerTest {
 
     assertTrue(game.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
     }
+
+    @Test
+    void cakeIsNotAvailableAtTheStart() {
+    GameManager game = new GameManager();
+    assertFalse(game.isCakeAvailable());
+    }
+
+    @Test
+    void cakeBecomesAvailableOnceTaraHasLeftTheOpenSpace() {
+    GameManager game = new GameManager();
+    game.enterRoom(RoomId.CORRIDOR_4);
+    assertTrue(game.isCakeAvailable());
+    }
+
+    @Test
+    void cakeIsNoLongerAvailableOnceItIsPickedUp() {
+    GameManager game = new GameManager();
+    game.enterRoom(RoomId.CORRIDOR_4);
+    game.pickUpCake();
+    assertFalse(game.isCakeAvailable());
+    }
+
+    @Test
+    void cakeIsHiddenAgainAfterARestart() {
+    GameManager game = new GameManager();
+    game.enterRoom(RoomId.CORRIDOR_4);
+    game.restart();
+    assertFalse(game.isCakeAvailable());
+    }
 }
