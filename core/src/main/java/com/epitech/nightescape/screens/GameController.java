@@ -3,10 +3,13 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.InputAdapter;   // pour gérer les entrées clavier pendant le jeu terminal
+
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
+import com.epitech.nightescape.minigames.MiniGame;
 
 /**
  * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameManager})
@@ -18,7 +21,7 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * Quand la carte est ouverte, le joueur ne bouge plus et E la referme.
  * I ouvre ou ferme l'inventaire.</p>
  */
-public class GameController {
+public class GameController extends InputAdapter{
 
     /** Le modèle de la partie (les règles). */
     private final GameManager session;
@@ -39,6 +42,9 @@ public class GameController {
     /** Le panneau de l'inventaire (touche I). */
     private final InventoryView inventory;
 
+    /** Le jeu de terminal de Tara dans le hub. */
+    private TaraTerminalView terminalView;
+
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
 
@@ -57,8 +63,13 @@ public class GameController {
      * @param inventory le panneau de l'inventaire (touche I)
      * @param mapView   la carte agrandie de la salle Tolkien
      */
-    public GameController(GameManager session, RoomLayout room, PlayerView player,
-                          DialogueBox dialogue, HudClock hud, InventoryView inventory,
+    public GameController(GameManager session,  
+                          RoomLayout room, 
+                          PlayerView player,
+                          DialogueBox dialogue, 
+                          HudClock hud, 
+                          InventoryView inventory,
+                          TaraTerminalView terminalView,
                           MapZoomView mapView) {
         this.session = session;
         this.room = room;
@@ -66,6 +77,7 @@ public class GameController {
         this.dialogue = dialogue;
         this.hud = hud;
         this.inventory = inventory;
+        this.terminalView = terminalView;
         this.mapView = mapView;
     }
 
@@ -75,6 +87,35 @@ public class GameController {
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+
+        // Les touches qui seront utilisées pour le jeu de terminal.
+        if (terminalView.isVisible()) {
+
+            // terminal ouvert : le joueur ne bouge pas, F2 le referme
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                terminalView.close();
+
+                if (session.hasterminalDialoguePending()) {
+                    talkTo(NpcId.TARA);
+                }
+
+                return;
+            }
+            
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                String command = terminalView.takeCommand();
+
+                if (!command.isBlank()) {
+                    String result = session.submitTerminalCommand(command);
+
+                    if (result != null) {
+                        terminalView.setOutput(result);
+                    }
+                }
+            }
+            return;
+        }
+
         if (mapView.isVisible()) {
             // carte ouverte : le joueur ne bouge pas, E la referme
             if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
@@ -192,6 +233,24 @@ public class GameController {
         }
     }
 
+    /**
+     * Gère les événements de saisie pendant le jeu du terminal.
+     */
+    @Override 
+    public boolean keyTyped(char character) {
+        // si le jeu n'est pas ouvert, on ne traite pas les touches
+        if (!terminalView.isVisible()) {
+            return false;
+        }
+        // le jeu est ouvert : on traite les touches
+        if (character == '\b') {
+            terminalView.backspace();   // touche pour Retour arrière
+        } else if (character >= 32 && character != 127) {
+            terminalView.type(character);
+        }
+        return true;
+    }
+
 
     /**
      * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
@@ -221,6 +280,18 @@ public class GameController {
         refreshClock();
 
         if (line == null) {
+
+            // le dialogue est terminé : on peut lancer le mini-jeu de Tara
+            if (id == NpcId.TARA) {
+                MiniGame terminal = session.openTerminal();
+
+                if (terminal != null) {
+                    dialogue.hide();
+                    terminalView.open(terminal.getPrompt());
+                    return;
+                }
+            }
+
             if (receivedCandy) {
                 dialogue.show("Objet", "Tu as reçu un bonbon dans ton inventaire.");
                 candyMessageVisible = true;
