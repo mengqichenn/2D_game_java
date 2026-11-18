@@ -230,7 +230,14 @@ public class GameManager {
      * @return true si le PNJ est présent
      */
     public boolean isNpcIn(NpcId id, RoomId room) {
-        return id != NpcId.TARA || taraRoom == room;
+        if (id == NpcId.TARA) {
+            return taraRoom == room;
+        }
+        
+        if (id == NpcId.ADRIEN) {
+            return room == RoomId.ADRIEN_OFFICE && director.isPresent();
+        }
+        return true;
     }
 
     /** @return true si le bonbon a déjà été ramassé */
@@ -346,6 +353,18 @@ public class GameManager {
 
         if (id == NpcId.TARA && terminalDialoguePending) {
             terminalDialoguePending =false;     // Toutes les répliques de Tara ont été lues.
+
+            if (tara.callDirector(director, clock.getMinutesElapsed())) {
+                // Tara appelle le directeur et la quête MasterKeyQuest est déclenchée.
+                for (Quest quest : questLog.getAvailable()){
+                    if (quest instanceof MasterKeyQuest){
+                        questLog.start(quest);
+                        break;
+                    }
+                }
+                npcLine = 1;    // Réglage de la prochaine réplique de Tara : la deuxième réplique dans lastLines dans callDirector()
+                return tara.getLastLines().get(0);  
+            }
         }
         
         npcLine = 0;
