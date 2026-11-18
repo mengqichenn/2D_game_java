@@ -7,7 +7,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Align;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.items.Item;
 
 /**
@@ -15,12 +15,12 @@ import com.epitech.nightescape.items.Item;
  * les objets du joueur (touche I pour l'ouvrir ou le fermer).
  *
  * <p>Elle ne modifie rien : elle lit l'inventaire dans le modèle
- * ({@link GameSession}) et le dessine.</p>
+ * ({@link GameManager}) et le dessine.</p>
  */
 public class InventoryView {
 
     /** Le modèle de la partie (on y lit l'inventaire du joueur). */
-    private final GameSession session;
+    private final GameManager session;
 
     /** Texture de 1 x 1 pixel bleu : le fond du panneau. */
     private final Texture background;
@@ -40,7 +40,7 @@ public class InventoryView {
     /**
      * @param session le modèle de la partie
      */
-    public InventoryView(GameSession session) {
+    public InventoryView(GameManager session) {
         this.session = session;
         background = makePixel(new Color(0.08f, 0.18f, 0.45f, 0.95f));
         border = makePixel(new Color(0.90f, 0.75f, 0.30f, 1f));
@@ -78,7 +78,7 @@ public class InventoryView {
         batch.draw(background, 560, 300, 800, 480);
         titleFont.draw(batch, "Inventaire", 560, 745, 800, Align.center, false);
 
-        java.util.List<Item> items = session.getHero().getInventory().getItems();
+        java.util.List<Item> items = session.getPlayer().getInventory().getItems();
         if (items.isEmpty()) {
             font.draw(batch, "Ton inventaire est vide.", 620, 660);
             return;

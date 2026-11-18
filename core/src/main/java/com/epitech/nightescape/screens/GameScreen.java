@@ -8,15 +8,16 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
  * gère la caméra et le changement de salle.
  *
  * <pre>
- * GameSession    (modèle)      les règles, sans libGDX
+ * GameManager    (modèle)      les règles, sans libGDX
  * RoomLayout     (données)     fond, obstacles, zones, sorties d'une salle
  * HubRoom...     (données)     une classe par salle
  * GameController (contrôleur)  clavier → modèle → dialogue / horloge
@@ -52,7 +53,7 @@ public class GameScreen implements Screen {
     private FitViewport viewport;
 
     /** Le modèle de la partie. */
-    private GameSession session;
+    private GameManager session;
 
     /** Le contrôleur (clavier). */
     private GameController controller;
@@ -73,6 +74,12 @@ public class GameScreen implements Screen {
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
 
+    /** Le jeu de terminal de Tara dans le hub. */
+    private TaraTerminalView terminalView;
+
+    /** La carte agrandie de la salle Tolkien. */
+    private MapZoomView mapView;
+
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
@@ -84,14 +91,17 @@ public class GameScreen implements Screen {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
-        session = new GameSession();
+        session = new GameManager();
         RoomLayout room = buildRoom(session.getCurrentRoom());
         player = new PlayerView(room.getCollisions());
         player.placeIn(room.getCollisions(), START_X, START_Y);
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView);
+        terminalView = new TaraTerminalView();
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, mapView);
+        Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
 
@@ -148,9 +158,21 @@ public class GameScreen implements Screen {
                 return HubRoom.create();
             case FOYER:
                 return FoyerRoom.create();
+            case CORRIDOR_4:
+                return Corridor4Room.create();
+            case CORRIDOR_5:
+                return Corridor5Room.create();
+            case TV_ROOM:
+                return TvRoom.create();
+            case TOLKIEN:
+                return TolkienRoom.create();
+            case MEETUP:
+                return MeetupRoom.create();
+            case ADRIEN_OFFICE:
+                return AdrienOfficeRoom.create();
             case OPEN_SPACE:
             default:
-                return OpenSpaceRoom.create();
+                return OpenSpaceRoom.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
         }
     }
 
@@ -161,8 +183,10 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         roomView.render(batch);
+        mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        terminalView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -197,11 +221,21 @@ public class GameScreen implements Screen {
     /** Rien à faire quand l'écran est caché. */
     @Override
     public void hide() {
+
+        // Quand l'écran est caché, on ne reçoit plus les événements clavier.
+        if (Gdx.input.getInputProcessor() == controller) {
+            Gdx.input.setInputProcessor(null);
+        }
     }
 
     /** Libère toutes les ressources de l'écran. */
     @Override
     public void dispose() {
+
+        if (Gdx.input.getInputProcessor() == controller) {
+            Gdx.input.setInputProcessor(null);
+        }
+        
         batch.dispose();
         shapes.dispose();
         roomView.dispose();
@@ -209,5 +243,7 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        terminalView.dispose();
+        mapView.dispose();
     }
 }

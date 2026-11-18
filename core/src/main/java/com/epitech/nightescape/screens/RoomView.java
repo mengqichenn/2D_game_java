@@ -2,25 +2,28 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
-import com.epitech.nightescape.game.GameSession;
+import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.items.MasterKey;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * La VUE d'une salle : elle dessine le fond, les objets, Bart, le joueur
+ * La VUE d'une salle : elle dessine le fond, les objets, les PNJ, le joueur
  * et l'image de premier plan, dans le bon ordre (profondeur).
  * Elle LIT le modèle, elle ne le modifie jamais.
  *
- * <p>Elle ne dessine que ce que la salle contient : pas de Bart ni de bonbon
- * si leur zone vaut null, pas d'image de premier plan si la salle n'en a pas.</p>
+ * <p>Elle ne dessine que ce que la salle contient : seulement les PNJ de la salle,
+ * pas de bonbon si sa zone vaut null, pas d'image de premier plan si la salle n'en a pas.</p>
  */
 public class RoomView {
 
     /** Le modèle (pour savoir si le bonbon est ramassé). */
-    private final GameSession session;
+    private final GameManager session;
 
     /** La salle à dessiner. */
     private final RoomLayout room;
@@ -31,11 +34,17 @@ public class RoomView {
     /** L'image de fond. */
     private final MapRenderer background;
 
-    /** Le sprite de Bart. */
-    private final Texture bartSprite;
+    /** Les images des PNJ (même ordre que les NpcSpot de la salle). */
+    private final List<Texture> npcTextures = new ArrayList<>();
 
     /** Le sprite du bonbon. */
     private final Texture candySprite;
+
+    /** Le sprite gu gâteau. */
+    private final Texture cakeSprite; 
+
+    /** Le sprite de la MasterKey. */
+    private final Texture masterKeySprite;
 
     /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
@@ -48,13 +57,17 @@ public class RoomView {
      * @param room    la salle à dessiner
      * @param player  le joueur à dessiner
      */
-    public RoomView(GameSession session, RoomLayout room, PlayerView player) {
+    public RoomView(GameManager session, RoomLayout room, PlayerView player) {
         this.session = session;
         this.room = room;
         this.player = player;
         background = new MapRenderer(room.getBackground());
-        bartSprite = new Texture(Gdx.files.internal("characters/npcs/bart.png"));
+        for (NpcSpot npc : room.getNpcs()) {
+            npcTextures.add(new Texture(Gdx.files.internal(npc.getSprite())));
+        }
         candySprite = new Texture(Gdx.files.internal("items/candy.png"));
+        masterKeySprite = new Texture(Gdx.files.internal("items/master_key.png"));
+        cakeSprite = new Texture(Gdx.files.internal("items/cake.png"));
         if (room.getForeground() != null) {
             pcOverlay = new Texture(Gdx.files.internal(room.getForeground()));
         } else {
@@ -73,9 +86,12 @@ public class RoomView {
     public void render(SpriteBatch batch) {
         background.render(batch);
         drawCandy(batch);
-        drawBartAndPlayer(batch);
+        drawMasterKey(batch);
+        drawNpcsAndPlayer(batch);
         drawDeskOverlay(batch);
         drawFrontLayers(batch);
+        drawCake(batch); 
+        
     }
 
     /**
@@ -85,6 +101,21 @@ public class RoomView {
      */
     public void renderDebug(ShapeRenderer shapes) {
         room.getCollisions().drawDebug(shapes);
+
+        for (NpcSpot npc : room.getNpcs()) {
+            // La zone où le joueur peut déclencher la conversation avec le PNJ
+            Rectangle zone = npc.getZone();
+            shapes.setColor(Color.YELLOW);
+            shapes.rect(zone.x, zone.y, zone.width, zone.height);
+
+            // L'aire de dessin du sprite PNJ (si elle est définie)
+            Rectangle drawBounds = npc.getDrawBounds();
+            if (drawBounds != null) {
+                shapes.setColor(Color.VIOLET);
+                shapes.rect(drawBounds.x, drawBounds.y, drawBounds.width, drawBounds.height);
+            }
+
+        }
     }
 
     /**
@@ -98,26 +129,104 @@ public class RoomView {
         }
     }
 
+    /** 
+     * Dessine le gâteau s'il y en a un dans la salle et qu'il n'est pas ramassé.
+     * 
+     * @param batch le pinceau libGDX
+     */
+    private void drawCake(SpriteBatch batch) {
+        Rectangle bounds = room.getCakeDrawBounds();
+        if (bounds != null && session.isCakeAvailable()) {
+            batch.draw(cakeSprite, bounds.x, bounds.y, bounds.width, bounds.height);
+        }
+    }
+        
+
     /**
-     * Dessine Bart et le joueur : le joueur passe derrière Bart s'il est
-     * plus haut que lui, devant sinon. Sans Bart, dessine juste le joueur.
+     * Dessine la MasterKey s'il y en a une dans la salle et qu'elle n'est pas ramassée.
+     * @param batch
+     */
+    private void drawMasterKey(SpriteBatch batch) {
+        Rectangle zone = room.getMasterKeyDrawBounds();
+
+        boolean hasKey = session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID);
+
+        if (zone != null && !hasKey) {
+            float width = 130; 
+            float height = width * masterKeySprite.getHeight() / masterKeySprite.getWidth();
+
+            batch.draw(masterKeySprite, zone.x + (zone.width - width) / 2f, zone.y + (zone.height - height) / 2f, width, height);
+        }
+    }
+
+
+    /**
+     * Dessine les PNJ et le joueur dans le bon ordre : d'abord les PNJ
+     * devant lesquels le joueur passe, puis le joueur, puis les PNJ
+     * derrière lesquels il est (ses pieds sont plus hauts que les leurs).
      *
      * @param batch le pinceau libGDX
      */
-    private void drawBartAndPlayer(SpriteBatch batch) {
-        Rectangle bartZone = room.getBartZone();
-        if (bartZone == null) {
-            player.render(batch);
+    private void drawNpcsAndPlayer(SpriteBatch batch) {
+        List<NpcSpot> npcs = room.getNpcs();
+        float playerY = player.getBounds().y;
+        for (int i = 0; i < npcs.size(); i++) {
+            if (isHere(npcs.get(i)) && playerY <= npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
+            }
+        }
+        player.render(batch, room.getPlayerScale());
+        for (int i = 0; i < npcs.size(); i++) {
+            if (isHere(npcs.get(i)) && playerY > npcs.get(i).getZone().y + RoomLayout.NPC_DEPTH_OFFSET) {
+                drawNpc(batch, npcTextures.get(i), npcs.get(i));
+            }
+        }
+    }
+
+    /**
+     * @param npc un PNJ de la salle
+     * @return vrai si le PNJ est dans la salle en ce moment (Tara se déplace)
+     */
+    private boolean isHere(NpcSpot npc) {
+        return session.isNpcIn(npc.getNpc(), session.getCurrentRoom());
+        
+    }
+
+    /**
+     * Dessine un PNJ debout dans sa zone : 300 pixels de haut, largeur
+     * proportionnelle à son image, centré dans la zone.
+     *
+     * @param batch   le pinceau libGDX
+     * @param texture l'image du PNJ
+     * @param npc     le PNJ à dessiner
+     */
+    private void drawNpc(SpriteBatch batch, Texture texture, NpcSpot npc) {
+        Rectangle drawBounds = npc.getDrawBounds();
+
+        // Aucun drawBounds défini, on dessine le PNJ dans sa zone
+        if (drawBounds == null) {
+            Rectangle zone = npc.getZone();
+            float height = 300;
+            float width = texture.getWidth() * height / texture.getHeight();
+            float x = zone.x + (zone.width - width) / 2;
+            batch.draw(texture, x, zone.y + 30, width, height);
             return;
+        } 
+
+        // Un drawBounds est défini, on dessine le PNJ dans cette zone
+        float ratio = (float) texture.getWidth() / texture.getHeight();
+        float width = drawBounds.width;
+        float height = width / ratio;
+
+        if (height > drawBounds.height) {
+            height = drawBounds.height;
+            width = height * ratio;
         }
-        boolean playerBehind = player.getBounds().y > bartZone.y + RoomLayout.BART_DEPTH_OFFSET;
-        if (playerBehind) {
-            player.render(batch);
-        }
-        batch.draw(bartSprite, bartZone.x + 17, bartZone.y + 30, 106, 300);
-        if (!playerBehind) {
-            player.render(batch);
-        }
+
+        float x = drawBounds.x + (drawBounds.width - width) / 2;
+        float y = drawBounds.y + (drawBounds.height - height) / 2;
+        batch.draw(texture, x, y, width, height);
+
     }
 
     /**
@@ -150,7 +259,9 @@ public class RoomView {
     /** Libère les images. */
     public void dispose() {
         background.dispose();
-        bartSprite.dispose();
+        for (Texture texture : npcTextures) {
+            texture.dispose();
+        }
         candySprite.dispose();
         if (pcOverlay != null) {
             pcOverlay.dispose();
@@ -158,5 +269,8 @@ public class RoomView {
         for (Texture texture : frontTextures) {
             texture.dispose();
         }
+        cakeSprite.dispose();
+        masterKeySprite.dispose();
+
     }
 }

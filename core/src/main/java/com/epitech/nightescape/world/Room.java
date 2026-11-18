@@ -18,7 +18,7 @@ public class Room implements ClockObserver {
     // Nom unique de la salle, par exemple "foyer" ou "corridor4"
     private final String id;
 
-    // Étage de la salle : 5, 4, 3 ou -1 pour le sous-sol
+    // Étage de la salle : 5, 4 ou -1 pour le sous-sol
     private final int floor;
 
     // Vrai si la salle est réservée
