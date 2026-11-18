@@ -58,6 +58,7 @@ public class GameManager {
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
+        this.settings = new Settings();
         restart();
     }
 
@@ -502,5 +503,10 @@ public class GameManager {
         questLog.complete(currentQuest);
 
         return currentQuest.isDone();
+    }
+
+    /** @return les réglages du jeu */
+    public Settings getSettings() {
+    return settings;
     }
 }

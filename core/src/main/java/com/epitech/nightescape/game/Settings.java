@@ -5,39 +5,62 @@ package com.epitech.nightescape.game;
  * Classe de logique pure : l'affichage lit ces valeurs, il ne les calcule pas.
  */
 public class Settings {
+    // Les volumes sont toujours entre 0 (silence) et 1 (maximum)
+    private static final float MIN_VOLUME = 0.0f;
+    private static final float MAX_VOLUME = 1.0f;
+    private static final float DEFAULT_VOLUME = 0.5f;
 
-    /** Volume de la musique (0.0 à 1.0). */
-    private float musicVolume;
+    /** Volume de la musique. */
+    private float musicVolume = DEFAULT_VOLUME;
 
-    /** Volume des effets sonores (0.0 à 1.0). */
-    private float effectsVolume;
+    /** Volume des effets sonores . */
+    private float effectsVolume = DEFAULT_VOLUME;
 
     /** Vrai si le son est coupé. */
-    private boolean muted;
+    private boolean muted = false;
 
     /** Vrai si le jeu est en plein écran. */
-    private boolean fullscreen;
+    private boolean fullscreen = false;
 
-    /**
-     * Règle le volume de la musique.
-     *
-     * @param volume le nouveau volume (0.0 à 1.0)
-     */
+    /** Règle le volume de la musique.*/
     public void setMusicVolume(float volume) {
-        // TODO : limiter volume entre 0 et 1, puis l'enregistrer
+       if (Float.isNaN(volume)) {
+            return;
+       }
+       musicVolume = Math.max(MIN_VOLUME, Math.min(MAX_VOLUME, volume));
     }
 
-    /**
-     * Coupe le son s'il est actif, le remet sinon.
-     */
+    /** Règle le volume des effets sonores.*/
+    public void setEffectsVolume(float volume) {
+        if (Float.isNaN(volume)) {
+            return;
+        }
+        effectsVolume = Math.max(MIN_VOLUME, Math.min(MAX_VOLUME, volume));
+    }
+
+    /** Coupe le son s'il est actif, le remet sinon.*/
     public void toggleMute() {
-        // TODO : inverser muted
+        muted = !muted;
     }
 
     /**
      * Active le plein écran s'il est désactivé, le désactive sinon.
      */
     public void toggleFullscreen() {
-        // TODO : inverser fullscreen
+        fullscreen = !fullscreen;
+    }
+    
+    public float getMusicVolume() {
+        return musicVolume;
+    }
+
+    public float getEffectsVolume() {
+        return effectsVolume;
+    }
+    public boolean isMuted() {
+        return muted;
+    }
+    public boolean isFullscreen() {
+        return fullscreen;
     }
 }
