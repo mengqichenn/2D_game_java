@@ -12,6 +12,8 @@ public class TaraTerminalView {
     private final Texture background;
     // Police pour le texte du terminal
     private final BitmapFont font;
+    private final BitmapFont commandFont;
+    
 
     // Indique si le terminal est ouvert ou non
     private boolean visible = false;
@@ -30,9 +32,11 @@ public class TaraTerminalView {
         font = new BitmapFont();
         font.getData().setScale(1.5f); // Ajustez la taille du texte
         font.setColor(Color.WHITE);
+        commandFont = new BitmapFont(Gdx.files.internal("fonts/terminal.fnt"));
+        commandFont.setColor(Color.WHITE);
     }
-
-
+ 
+ 
     /**
      * Ouvrir le terminal avec un prompt.
      * @param prompt
@@ -109,7 +113,10 @@ public class TaraTerminalView {
         batch.draw(background, 0, 0, 1920, 1080); // Dessine l'image de fond du terminal
 
         font.setColor(Color.WHITE);
-        font.draw(batch, output + input + "_", 470, 800, 860, Align.left, true);
+        // Commande saisie après l'invite (~/logistics$) dans l'image.
+        commandFont.draw(batch, input + "_", 1045, 850);
+        // Affiche le texte de sortie (prompt) dans l'image.
+        commandFont.draw(batch, output,470, 800, 860, Align.left, true);
 
         font.setColor(Color.YELLOW);
         font.draw(batch, "Entrée : envoyer | F2 : fermer", 470, 490);
@@ -117,6 +124,7 @@ public class TaraTerminalView {
 
     public void dispose() {
         background.dispose();
+        commandFont.dispose();
         font.dispose();
     }
 
