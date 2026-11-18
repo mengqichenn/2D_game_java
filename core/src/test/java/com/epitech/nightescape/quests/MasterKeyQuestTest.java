@@ -45,6 +45,9 @@ public class MasterKeyQuestTest {
     }
 
 
+    /**
+     * Test si la quête MasterKeyQuest est disponible après avoir complété la quête TerminalQuest et que Adrien est absent de son bureau
+     */
     @Test
     void availableWhenDirectorNotPresent() {
         Player player = new Player();
@@ -60,6 +63,10 @@ public class MasterKeyQuestTest {
         assertTrue(masterKeyQuest.isAvailable(player, clock));
     }
 
+
+    /**
+     * Test si la quête MasterKeyQuest est complétée correctement, donnant la Master Key au joueur et s'assurant qu'Adrien reste dans son bureau après son absence de 40 minutes.
+     */
     @Test
     void completingQuestGivesMasterKeyAndAdrienStaysInOffice() {
         Player player = new Player();
