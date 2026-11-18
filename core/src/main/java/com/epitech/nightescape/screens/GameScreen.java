@@ -74,6 +74,9 @@ public class GameScreen implements Screen {
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
 
+    /** Le jeu de terminal de Tara dans le hub. */
+    private TaraTerminalView terminalView;
+
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -95,8 +98,10 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
+        terminalView = new TaraTerminalView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, mapView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, mapView);
+        Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
 
@@ -181,6 +186,7 @@ public class GameScreen implements Screen {
         mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        terminalView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -215,11 +221,21 @@ public class GameScreen implements Screen {
     /** Rien à faire quand l'écran est caché. */
     @Override
     public void hide() {
+
+        // Quand l'écran est caché, on ne reçoit plus les événements clavier.
+        if (Gdx.input.getInputProcessor() == controller) {
+            Gdx.input.setInputProcessor(null);
+        }
     }
 
     /** Libère toutes les ressources de l'écran. */
     @Override
     public void dispose() {
+
+        if (Gdx.input.getInputProcessor() == controller) {
+            Gdx.input.setInputProcessor(null);
+        }
+        
         batch.dispose();
         shapes.dispose();
         roomView.dispose();
@@ -227,6 +243,7 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        terminalView.dispose();
         mapView.dispose();
     }
 }
