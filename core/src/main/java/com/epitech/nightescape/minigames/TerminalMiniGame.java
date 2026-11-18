@@ -78,7 +78,7 @@ public class TerminalMiniGame implements MiniGame {
         if (won) {
             return output + "\n" + "Livraison trouvée";
         }
-        return output + "\n" + "$ ";
+        return output;
     }
 
     @Override 

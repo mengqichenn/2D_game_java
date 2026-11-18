@@ -79,8 +79,15 @@ public class LogisticsNpc extends Npc {
 
     @Override
     public void interact(Player player) {
+        // Si les clés ont été révélées, Tara demande au joueur d'appeler le directeur pour qu'il quitte son bureau.
         if (keysRevealed) {
             askDirectorToLeave();
+            return;
+        }
+
+        // Si le mini-jeu de Tara a été commencé mais pas encore gagné, elle demande au joueur de réessayer.
+        if (terminalStarted && !terminal.isWon()) {
+            lastLines = List.of("Réessaye encore.");
             return;
         }
     
