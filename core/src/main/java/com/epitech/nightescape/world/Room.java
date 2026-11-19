@@ -1,7 +1,6 @@
 package com.epitech.nightescape.world;
 
 import com.epitech.nightescape.entities.Npc;
-import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.ClockObserver;
 import com.epitech.nightescape.items.Item;
 
@@ -90,14 +89,6 @@ public class Room implements ClockObserver {
     /** Donne les portes de la salle (liste en lecture seule). */
     public List<Door> getDoors() {
         return Collections.unmodifiableList(doors);
-    }
-
-    /**
-     * Fouille la salle et donne les objets trouvés.
-     * La salle ne change pas : pour prendre un objet, on appelle removeItem.
-     */
-    public List<Item> search(Player player) {
-        return new ArrayList<>(items);
     }
 
     /**
