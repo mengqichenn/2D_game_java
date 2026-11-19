@@ -80,6 +80,8 @@ public class GameScreen implements Screen {
     /** La fenêtre du mini-jeu du bug (PC du Meetup). */
     private CodeBugView codeBugView;
 
+    /** La vue de l'ordinateur dans la salle TV. */
+    private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -105,6 +107,9 @@ public class GameScreen implements Screen {
         codeBugView = new CodeBugView();
         mapView = new MapZoomView();
         controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, codeBugView, mapView);
+        tvRoomComputerView = new TvRoomComputerView();
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, tvRoomComputerView, mapView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -195,6 +200,7 @@ public class GameScreen implements Screen {
         inventoryView.render(batch);
         terminalView.render(batch);
         codeBugView.render(batch);
+        tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -253,6 +259,7 @@ public class GameScreen implements Screen {
         inventoryView.dispose();
         terminalView.dispose();
         codeBugView.dispose();
+        tvRoomComputerView.dispose();
         mapView.dispose();
     }
 }

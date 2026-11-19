@@ -32,11 +32,13 @@ public final class TvLayout {
         walls.add(1835, 470, 85, 90);
         walls.add(1860, 380, 60, 90);
         walls.add(1890, 0, 30, 380);
-        walls.add(325, 20, 500, 445);     // table de gauche : seulement le sol sous la table
-        walls.add(1075, 20, 505, 445);    // table de droite : seulement le sol sous la table
+        walls.add(325, 100, 500, 365);     // table de gauche : seulement le sol sous la table
+        walls.add(1075, 100, 505, 365);    // table de droite : seulement le sol sous la table
         // tables redessinées par-dessus le joueur quand il passe derrière
         room.addFrontLayer("rooms/tv_room_table_left.png", 460);
         room.addFrontLayer("rooms/tv_room_table_right.png", 460);
+
+        room.setComputerZone(new Rectangle(1190, 20, 280, 80));
 
         // porte de droite -> couloir de l'étage 5, devant la porte de droite
         room.addExit(new RoomExit(new Rectangle(1800, 360, 120, 220), RoomId.CORRIDOR_5, 1690, 470));
