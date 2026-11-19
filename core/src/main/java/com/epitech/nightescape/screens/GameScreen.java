@@ -106,10 +106,9 @@ public class GameScreen implements Screen {
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, codeBugView, mapView);
         tvRoomComputerView = new TvRoomComputerView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, tvRoomComputerView, mapView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, codeBugView, tvRoomComputerView, mapView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
