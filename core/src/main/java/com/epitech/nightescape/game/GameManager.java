@@ -15,6 +15,7 @@ import com.epitech.nightescape.items.LogFile;
 import com.epitech.nightescape.quests.*;        // toutes les 9 quêtes
 import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
+import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
 import java.util.EnumMap;
 import java.util.List;
@@ -514,7 +515,7 @@ public class GameManager {
         Quest currentQuest = questLog.getCurrent();
 
         if (room == null
-                || !"adrien_office".equals(room.getId())
+                || !room.allows(InteractionType.TAKE_MASTER_KEY)
                 || director.isPresent()
                 || !(currentQuest instanceof MasterKeyQuest)) {
             return false;

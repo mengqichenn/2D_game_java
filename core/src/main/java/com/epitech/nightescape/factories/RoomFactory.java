@@ -1,16 +1,27 @@
 package com.epitech.nightescape.factories;
 
-import com.epitech.nightescape.world.Room;
-import com.epitech.nightescape.world.Stairs;
-import com.epitech.nightescape.world.MeetupRoom;
-import com.epitech.nightescape.world.SecurityDoor;
-import com.epitech.nightescape.world.Door;
+import com.epitech.nightescape.world.AdrienOfficeRoom;
+import com.epitech.nightescape.world.BasementRoom;
 import com.epitech.nightescape.world.Building;
+import com.epitech.nightescape.world.Corridor4Room;
+import com.epitech.nightescape.world.Corridor5Room;
+import com.epitech.nightescape.world.Door;
+import com.epitech.nightescape.world.FoyerRoom;
+import com.epitech.nightescape.world.HubRoom;
+import com.epitech.nightescape.world.MeetupRoom;
+import com.epitech.nightescape.world.OpenSpaceRoom;
+import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.world.SecurityDoor;
+import com.epitech.nightescape.world.Stairs;
+import com.epitech.nightescape.world.TolkienRoom;
+import com.epitech.nightescape.world.TvRoom;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 
 /**
  * Fabrique permettant de créer les salles du bâtiment.
+ * Chaque salle est une sous-classe de {@link Room} : la fabrique crée la bonne
+ * classe, puis le reste du jeu manipule simplement des {@code Room}.
  */
 public class RoomFactory {
 
@@ -20,153 +31,76 @@ public class RoomFactory {
     public static Building createBuilding() {
         Building building = new Building();
 
-        // =====================================
-        // SALLE DE DEPART
-        // =====================================
+        // Les salles : chacune a sa propre classe
+        Room openSpace = new OpenSpaceRoom();
 
-        Room openSpace = new Room("open_space", 0, false);
+        Room corridor5 = new Corridor5Room();
+        Room adrienOffice = new AdrienOfficeRoom();
+        Room tvRoom = new TvRoom();
+        Room tolkien = new TolkienRoom();
 
-        // =====================================
-        // ETAGE 5
-        // =====================================
+        Room corridor4 = new Corridor4Room();
+        Room foyer = new FoyerRoom();
+        Room hub = new HubRoom();
 
-        Room corridor5 = new Room("corridor5", 5, false);
-        Room adrienOffice = new Room("adrien_office", 5, false);
-        Room tvRoom = new Room("tv_room", 5, true);
-        Room tolkien = new Room("tolkien", 5, true);
+        Room basement = new BasementRoom();
 
-        // =====================================
-        // ETAGE 4
-        // =====================================
-
-        Room corridor4 = new Room("corridor4", 4, false);
-        Room foyer = new Room("foyer", 4, false);
-        Room hub = new Room("hub", 4, true);
-
-        // =====================================
-        // SOUS-SOL
-        // =====================================
-
-        Room basement = new Room("basement", -1, true);
-
-        // =====================================
-        // PORTE DE SECURITE : SOUS-SOL
-        // =====================================
-
-        SecurityDoor securityDoor = new SecurityDoor(
-                "security_door",
-                basement
-        );
-
-        // L'accès au sous-sol se fait depuis le couloir 4.
+        // Porte de sécurité du sous-sol : l'accès se fait depuis le couloir 4.
+        SecurityDoor securityDoor = new SecurityDoor("security_door", basement);
         corridor4.addDoor(securityDoor);
 
-        // =====================================
-        // SALLE MEETUP
-        // =====================================
+        // Meetup prévient la porte du sous-sol à 23h (minute 240).
+        MeetupRoom meetupRoom = new MeetupRoom("meetup", 4, 240, securityDoor);
 
-        MeetupRoom meetupRoom = new MeetupRoom(
-                "meetup",
-                4,
-                false,
-                240,
-                securityDoor
-        );
+        connectFloor5(corridor5, adrienOffice, tvRoom, tolkien);
+        connectFloor4(corridor4, foyer, hub, meetupRoom);
 
-        // =====================================
-        // PORTES : ETAGE 5
-        // =====================================
-
-        connectRooms(
-                corridor5,
-                adrienOffice,
-                "door_corridor5_adrien",
-                "door_adrien_corridor5",
-                false,
-                null
-        );
-
-        connectRooms(
-                corridor5,
-                tvRoom,
-                "door_corridor5_tv",
-                "door_tv_corridor5",
-                true,
-                MasterKey.MASTER_KEY_ID
-        );
-
-        connectRooms(
-                corridor5,
-                tolkien,
-                "door_corridor5_tolkien",
-                "door_tolkien_corridor5",
-                true,
-                VolunteerBadge.VOLUNTEER_BADGE_ID
-        );
-
-        // =====================================
-        // PORTES : ETAGE 4
-        // =====================================
-
-        connectRooms(
-                corridor4,
-                foyer,
-                "door_corridor4_foyer",
-                "door_foyer_corridor4",
-                false,
-                null
-        );
-
-        connectRooms(
-                corridor4,
-                hub,
-                "door_corridor4_hub",
-                "door_hub_corridor4",
-                true,
-                VolunteerBadge.VOLUNTEER_BADGE_ID
-        );
-
-        connectRooms(
-                corridor4,
-                meetupRoom,
-                "door_corridor4_meetup",
-                "door_meetup_corridor4",
-                false,
-                null
-        );
-
-        // =====================================
-        // AJOUT DES SALLES AU BATIMENT
-        // =====================================
-
-        // Salle de départ
-        building.addRoom(openSpace);
-
-        // Etage 5
-        building.addRoom(corridor5);
-        building.addRoom(adrienOffice);
-        building.addRoom(tvRoom);
-        building.addRoom(tolkien);
-
-        // Etage 4
-        building.addRoom(corridor4);
-        building.addRoom(foyer);
-        building.addRoom(hub);
-        building.addRoom(meetupRoom);
-
-        // Sous-sol
-        building.addRoom(basement);
-
-        // =====================================
-        // ESCALIERS
-        // =====================================
+        addRooms(building, openSpace, corridor5, adrienOffice, tvRoom, tolkien,
+                corridor4, foyer, hub, meetupRoom, basement);
 
         // Liaison entre l'étage 5 et l'étage 4 uniquement.
-        building.addStairs(
-                new Stairs(5, 4, corridor5, corridor4)
-        );
+        building.addStairs(new Stairs(5, 4, corridor5, corridor4));
 
         return building;
+    }
+
+    /** Relie le couloir de l'étage 5 à ses salles. */
+    private static void connectFloor5(Room corridor5, Room adrienOffice,
+                                      Room tvRoom, Room tolkien) {
+        connectRooms(corridor5, adrienOffice,
+                "door_corridor5_adrien", "door_adrien_corridor5",
+                false, null);
+
+        connectRooms(corridor5, tvRoom,
+                "door_corridor5_tv", "door_tv_corridor5",
+                true, MasterKey.MASTER_KEY_ID);
+
+        connectRooms(corridor5, tolkien,
+                "door_corridor5_tolkien", "door_tolkien_corridor5",
+                true, VolunteerBadge.VOLUNTEER_BADGE_ID);
+    }
+
+    /** Relie le couloir de l'étage 4 à ses salles. */
+    private static void connectFloor4(Room corridor4, Room foyer,
+                                      Room hub, Room meetupRoom) {
+        connectRooms(corridor4, foyer,
+                "door_corridor4_foyer", "door_foyer_corridor4",
+                false, null);
+
+        connectRooms(corridor4, hub,
+                "door_corridor4_hub", "door_hub_corridor4",
+                true, VolunteerBadge.VOLUNTEER_BADGE_ID);
+
+        connectRooms(corridor4, meetupRoom,
+                "door_corridor4_meetup", "door_meetup_corridor4",
+                false, null);
+    }
+
+    /** Ajoute toutes les salles au bâtiment. */
+    private static void addRooms(Building building, Room... rooms) {
+        for (Room room : rooms) {
+            building.addRoom(room);
+        }
     }
 
     /**
