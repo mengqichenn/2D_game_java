@@ -13,11 +13,11 @@ class MeetupRoomTest {
     private final int gatherAt = TimeEvent.GATHERING.getMinute();
 
     private SecurityDoor newDoor() {
-        return new SecurityDoor("basement_door", new Room("basement", -1, true));
+        return new SecurityDoor("basement_door", new Room("basement", -1));
     }
 
     private MeetupRoom newMeetup(SecurityDoor door) {
-        MeetupRoom meetup = new MeetupRoom("meetup", 4, false, gatherAt);
+        MeetupRoom meetup = new MeetupRoom("meetup", 4, gatherAt);
         meetup.setSecurityDoor(door);
         return meetup;
     }
@@ -48,7 +48,7 @@ class MeetupRoomTest {
 
     @Test
     void worksWithoutADoor() {
-        MeetupRoom meetup = new MeetupRoom("meetup", 4, false, gatherAt);
+        MeetupRoom meetup = new MeetupRoom("meetup", 4, gatherAt);
         meetup.onTimeChanged(gatherAt);
         // pas d'erreur : rien à prévenir
     }

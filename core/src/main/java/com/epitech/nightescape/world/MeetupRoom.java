@@ -1,9 +1,11 @@
 package com.epitech.nightescape.world;
 
+import java.util.List;
+
 // La salle du rassemblement (Meetup, étage 4).
 // À l'heure du rassemblement (23h), elle prévient la porte du sous-sol
 // que le couloir n'est plus surveillé.
-public class MeetupRoom extends Room {
+public class MeetupRoom extends InteractiveRoom {
 
     // Minute du jeu à laquelle tout le monde se rassemble (240 = 23h)
     private final int gatherAt;
@@ -12,21 +14,27 @@ public class MeetupRoom extends Room {
     private SecurityDoor securityDoor;
 
     // Crée la salle de rassemblement, sans porte à prévenir pour l'instant
-    public MeetupRoom(String id, int floor, boolean restricted, int gatherAt) {
-        super(id, floor, restricted);
+    public MeetupRoom(String id, int floor, int gatherAt) {
+        super(id, floor);
         this.gatherAt = gatherAt;
     }
 
     // Crée la salle de rassemblement avec la porte du sous-sol à prévenir
-    public MeetupRoom(String id, int floor, boolean restricted, int gatherAt,
+    public MeetupRoom(String id, int floor, int gatherAt,
                       SecurityDoor securityDoor) {
-        this(id, floor, restricted, gatherAt);
+        this(id, floor, gatherAt);
         this.securityDoor = securityDoor;
     }
 
     // Donne à la salle la porte du sous-sol à prévenir
     public void setSecurityDoor(SecurityDoor securityDoor) {
         this.securityDoor = securityDoor;
+    }
+
+    // Ce que le joueur peut faire ici : parler à Thomas et Kylian
+    @Override
+    public List<InteractionType> getInteractions() {
+        return List.of(InteractionType.TALK);
     }
 
     // Appelée par l'horloge quand le temps avance.

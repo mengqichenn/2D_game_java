@@ -6,12 +6,12 @@ import com.epitech.nightescape.game.RoomId;
 /**
  * Les chiffres de la salle TV (salle Kernighan & Ritchie, étage 5) : obstacles et sortie.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code TvRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code TvLayout}, on appelle {@link #create()}.</p>
  */
-public final class TvRoom {
+public final class TvLayout {
 
-    /** Constructeur privé : pas d'objet {@code TvRoom}. */
-    private TvRoom() {
+    /** Constructeur privé : pas d'objet {@code TvLayout}. */
+    private TvLayout() {
     }
 
     /**

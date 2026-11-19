@@ -11,9 +11,11 @@ import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
 import com.epitech.nightescape.items.Cake;
 import com.epitech.nightescape.items.PasswordNote;
+import com.epitech.nightescape.items.LogFile;
 import com.epitech.nightescape.quests.*;        // toutes les 9 quêtes
 import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
+import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
 import java.util.EnumMap;
 import java.util.List;
@@ -539,15 +541,51 @@ public class GameManager {
         Quest currentQuest = questLog.getCurrent();
 
         if (room == null
-                || !"adrien_office".equals(room.getId())
+                || !room.allows(InteractionType.TAKE_MASTER_KEY)
                 || director.isPresent()
                 || !(currentQuest instanceof MasterKeyQuest)) {
             return false;
         }
 
+        // La quête MasterKeyQuest est terminée
         questLog.complete(currentQuest);
 
+        // La quête ActivityLogsQuest est déclenchée
+        for (Quest quest : questLog.getAvailable()) {
+            if (quest instanceof ActivityLogsQuest) {
+                questLog.start(quest);
+                break;
+            }
+        }
+
         return currentQuest.isDone();
+    }
+
+    /**
+     * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
+     * @return
+     */
+    public boolean canOpenActivityLogs(){
+        // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
+        return questLog.getCurrent() instanceof ActivityLogsQuest || player.getInventory().has("activity_logs");
+    }
+
+
+    /**
+     * Lecture des journaux d'activité (LogFile) termine la quête ActivityLogsQuest si elle est en cours.
+     * @return
+     */
+    public String readActivityLogs() {
+        if (!canOpenActivityLogs()) {
+            return null;
+        }
+
+        Quest currentQuest = questLog.getCurrent();
+        if (currentQuest instanceof ActivityLogsQuest) {
+            questLog.complete(currentQuest);
+        }
+
+        return new LogFile().read();
     }
 
     /** @return les réglages du jeu */
