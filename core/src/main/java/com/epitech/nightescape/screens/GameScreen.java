@@ -19,7 +19,7 @@ import com.epitech.nightescape.game.NpcId;
  * <pre>
  * GameManager    (modèle)      les règles, sans libGDX
  * RoomLayout     (données)     fond, obstacles, zones, sorties d'une salle
- * HubRoom...     (données)     une classe par salle
+ * HubLayout...     (données)     une classe par salle
  * GameController (contrôleur)  clavier → modèle → dialogue / horloge
  * RoomView       (vue)         dessin de la salle
  * </pre>
@@ -155,24 +155,24 @@ public class GameScreen implements Screen {
     private RoomLayout buildRoom(RoomId id) {
         switch (id) {
             case HUB:
-                return HubRoom.create();
+                return HubLayout.create();
             case FOYER:
-                return FoyerRoom.create();
+                return FoyerLayout.create();
             case CORRIDOR_4:
-                return Corridor4Room.create();
+                return Corridor4Layout.create();
             case CORRIDOR_5:
-                return Corridor5Room.create();
+                return Corridor5Layout.create();
             case TV_ROOM:
-                return TvRoom.create();
+                return TvLayout.create();
             case TOLKIEN:
-                return TolkienRoom.create();
+                return TolkienLayout.create();
             case MEETUP:
-                return MeetupRoom.create();
+                return MeetupLayout.create();
             case ADRIEN_OFFICE:
-                return AdrienOfficeRoom.create();
+                return AdrienOfficeLayout.create();
             case OPEN_SPACE:
             default:
-                return OpenSpaceRoom.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
+                return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
         }
     }
 

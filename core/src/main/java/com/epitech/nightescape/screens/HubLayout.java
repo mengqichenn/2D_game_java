@@ -7,12 +7,12 @@ import com.epitech.nightescape.game.RoomId;
 /**
  * Les chiffres du hub : obstacles, zones (porte, bonbon), image de premier plan et sorties.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code HubRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code HubLayout}, on appelle {@link #create()}.</p>
  */
-public final class HubRoom {
+public final class HubLayout {
 
-    /** Constructeur privé : pas d'objet {@code HubRoom}. */
-    private HubRoom() {
+    /** Constructeur privé : pas d'objet {@code HubLayout}. */
+    private HubLayout() {
     }
 
     /**

@@ -11,12 +11,12 @@ import java.util.function.BooleanSupplier;
 /**
  * Les chiffres de l'open space (salle de départ) : obstacles et sorties.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code OpenSpaceRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code OpenSpaceLayout}, on appelle {@link #create()}.</p>
  */
-public final class OpenSpaceRoom {
+public final class OpenSpaceLayout {
 
-    /** Constructeur privé : pas d'objet {@code OpenSpaceRoom}. */
-    private OpenSpaceRoom() {
+    /** Constructeur privé : pas d'objet {@code OpenSpaceLayout}. */
+    private OpenSpaceLayout() {
     }
 
     /**

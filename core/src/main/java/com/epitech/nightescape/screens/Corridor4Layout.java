@@ -7,12 +7,12 @@ import com.epitech.nightescape.game.RoomId;
  * Les chiffres du couloir de l'étage 4 : obstacles et sorties.
  * Il relie le Foyer (à gauche), l'open space (à droite) et l'escalier vers l'étage 5.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor4Room}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor4Layout}, on appelle {@link #create()}.</p>
  */
-public final class Corridor4Room {
+public final class Corridor4Layout {
 
-    /** Constructeur privé : pas d'objet {@code Corridor4Room}. */
-    private Corridor4Room() {
+    /** Constructeur privé : pas d'objet {@code Corridor4Layout}. */
+    private Corridor4Layout() {
     }
 
     /**

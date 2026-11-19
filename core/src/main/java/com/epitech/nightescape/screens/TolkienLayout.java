@@ -7,12 +7,12 @@ import com.epitech.nightescape.game.RoomId;
 /**
  * Les chiffres de la salle Tolkien (étage 5) : obstacles, table et sortie.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code TolkienRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code TolkienLayout}, on appelle {@link #create()}.</p>
  */
-public final class TolkienRoom {
+public final class TolkienLayout {
 
-    /** Constructeur privé : pas d'objet {@code TolkienRoom}. */
-    private TolkienRoom() {
+    /** Constructeur privé : pas d'objet {@code TolkienLayout}. */
+    private TolkienLayout() {
     }
 
     /**

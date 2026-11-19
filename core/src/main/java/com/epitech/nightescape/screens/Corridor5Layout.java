@@ -8,12 +8,12 @@ import com.epitech.nightescape.items.VolunteerBadge;
  * Les chiffres du couloir de l'étage 5 : obstacles et sorties.
  * Sorties : l'escalier vers l'étage 4, la salle TV et la salle Tolkien (porte à badge).
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor5Room}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor5Layout}, on appelle {@link #create()}.</p>
  */
-public final class Corridor5Room {
+public final class Corridor5Layout {
 
-    /** Constructeur privé : pas d'objet {@code Corridor5Room}. */
-    private Corridor5Room() {
+    /** Constructeur privé : pas d'objet {@code Corridor5Layout}. */
+    private Corridor5Layout() {
     }
 
     /**

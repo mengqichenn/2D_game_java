@@ -8,12 +8,12 @@ import com.epitech.nightescape.game.NpcId;
  * Les chiffres de la salle Meetup (étage 4) : obstacles et sorties.
  * Thomas et Kylian y sont ; tout le monde s'y rassemble à 23h.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code MeetupRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code MeetupLayout}, on appelle {@link #create()}.</p>
  */
-public final class MeetupRoom {
+public final class MeetupLayout {
 
-    /** Constructeur privé : pas d'objet {@code MeetupRoom}. */
-    private MeetupRoom() {
+    /** Constructeur privé : pas d'objet {@code MeetupLayout}. */
+    private MeetupLayout() {
     }
 
     /**

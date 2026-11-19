@@ -10,7 +10,7 @@ import java.util.List;
  * origine en bas à gauche).
  *
  * <p>Chaque salle est construite dans son propre fichier
- * ({@link HubRoom}, {@link OpenSpaceRoom}, {@link FoyerRoom}).</p>
+ * ({@link HubLayout}, {@link OpenSpaceLayout}, {@link FoyerLayout}).</p>
  */
 public class RoomLayout {
 
