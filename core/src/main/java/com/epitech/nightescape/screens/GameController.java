@@ -417,6 +417,11 @@ public class GameController extends InputAdapter{
      * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
      */
     private void pickUpMasterKey() {
+        if (session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID)){
+            dialogue.hide();
+            return;
+        }
+        
         if (session.tryRecoveryMasterKey()) {
             dialogue.show("Objet", "Tu as récupéré la clé principale.");
         } else if (session.isDirectorPresent()) {
