@@ -2,6 +2,7 @@ package com.epitech.nightescape.world;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.epitech.nightescape.entities.Player;
 import org.junit.jupiter.api.Test;
@@ -69,4 +70,12 @@ class StairsTest {
         stairs.use(player);
         assertSame(corridor4, player.getCurrentRoom());
     }
+
+    @Test
+    void returnsCorrectFloorNumbers() {
+    Stairs stairs = newStairs();
+
+    assertEquals(4, stairs.getFromFloor());
+    assertEquals(3, stairs.getToFloor());
+    }   
 }
