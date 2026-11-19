@@ -19,6 +19,30 @@ class GameManagerTest {
         session = new GameManager();
     }
 
+    /**
+     * Déplace le joueur vers le foyer où se trouve Bart.
+     */
+    private void goToBart() {
+        if (session.getCurrentRoom() != RoomId.FOYER) {
+            session.enterRoom(RoomId.FOYER);
+        }
+    }
+
+    /**
+     * Va jusqu'au bout d'une conversation avec Bart.
+     */
+    private void finishBartConversation() {
+        goToBart();
+
+        String line = session.talkToBart();
+
+        while (line != null) {
+            line = session.talkToBart();
+        }
+    }
+
+    // Tests du bonbon
+
     @Test
     void pickUpCandyAddsItToInventoryAndCostsOneMinute() {
         assertTrue(session.pickUpCandy());
@@ -30,44 +54,44 @@ class GameManagerTest {
     @Test
     void pickUpCandyTwiceDoesNothingTheSecondTime() {
         session.pickUpCandy();
+
         assertFalse(session.pickUpCandy());
         assertEquals(1, session.getClock().getMinutesElapsed());
     }
 
+    // Tests de Bart
+
     @Test
     void talkToBartWithoutCandyAsksForSomethingToEat() {
+        goToBart();
+
         String line = session.talkToBart();
+
         assertNotNull(line);
         assertFalse(session.getPlayer().getInventory().has("volunteer_badge"));
-        assertEquals(2, session.getClock().getMinutesElapsed());
-    }
-
-    /** Va jusqu'au bout d'une conversation avec Bart. */
-    private void finishBartConversation() {
-        String line = session.talkToBart();
-        while (line != null) {
-            line = session.talkToBart();
-        }
+        assertEquals(3, session.getClock().getMinutesElapsed());
     }
 
     @Test
     void dialogueEndsWithNullThenRestarts() {
+        finishBartConversation();
+
         String line = session.talkToBart();
 
-        while (line != null) {
-            line = session.talkToBart();
-        }
-
-        assertNull(line);
-        assertNotNull(session.talkToBart());
+        assertNotNull(line);
     }
 
     @Test
     void timeIsSpentOnlyOnceByConversation() {
+        goToBart();
+
         session.talkToBart();
         session.talkToBart();
-        assertEquals(2, session.getClock().getMinutesElapsed());
+
+        assertEquals(3, session.getClock().getMinutesElapsed());
     }
+
+    // Tests des salles
 
     @Test
     void gameStartsInTheOpenSpace() {
@@ -77,6 +101,7 @@ class GameManagerTest {
     @Test
     void enterRoomChangesRoomAndCostsOneMinute() {
         session.enterRoom(RoomId.HUB);
+
         assertEquals(RoomId.HUB, session.getCurrentRoom());
         assertEquals(1, session.getClock().getMinutesElapsed());
     }
@@ -84,9 +109,12 @@ class GameManagerTest {
     @Test
     void enterCorridor4UsesCorrectRoomId() {
         session.enterRoom(RoomId.CORRIDOR_4);
+
         assertEquals(RoomId.CORRIDOR_4, session.getCurrentRoom());
-        assertEquals("corridor4",
-                session.getPlayer().getCurrentRoom().getId());
+        assertEquals(
+                "corridor4",
+                session.getPlayer().getCurrentRoom().getId()
+        );
     }
 
     @Test
@@ -100,8 +128,17 @@ class GameManagerTest {
     }
 
     @Test
+    void bartCannotBeTalkedToOutsideTheFoyer() {
+        assertNull(session.talkToBart());
+        assertEquals(0, session.getClock().getMinutesElapsed());
+    }
+
+    // Tests de la carte
+
+    @Test
     void readMapGivesThePasswordNoteAndCostsFiveMinutes() {
         assertTrue(session.readMap());
+
         assertTrue(session.getPlayer().getInventory().has("password_note"));
         assertEquals(5, session.getClock().getMinutesElapsed());
     }
@@ -109,32 +146,51 @@ class GameManagerTest {
     @Test
     void readMapTwiceGivesTheNoteOnlyOnce() {
         session.readMap();
+
         assertFalse(session.readMap());
-        assertEquals(1, session.getPlayer().getInventory().getItems().size());
+
+        assertEquals(
+                1,
+                session.getPlayer().getInventory().getItems().size()
+        );
+
         assertEquals(5, session.getClock().getMinutesElapsed());
     }
+
+    // Tests de l'inventaire
 
     @Test
     void inventoryItemsAreReadOnly() {
         session.pickUpCandy();
-        assertEquals(1, session.getPlayer().getInventory().getItems().size());
 
-        assertThrows(UnsupportedOperationException.class,
-                () -> session.getPlayer().getInventory().getItems().clear());
+        assertEquals(
+                1,
+                session.getPlayer().getInventory().getItems().size()
+        );
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> session.getPlayer().getInventory().getItems().clear()
+        );
     }
+
+    // Test du redémarrage
 
     @Test
     void restartPutsEverythingBackToTheStart() {
         session.pickUpCandy();
+        goToBart();
         session.talkToBart();
-        session.enterRoom(RoomId.FOYER);
 
         session.restart();
 
         assertEquals(0, session.getClock().getMinutesElapsed());
         assertFalse(session.isCandyPickedUp());
         assertEquals(RoomId.OPEN_SPACE, session.getCurrentRoom());
-        assertTrue(session.getPlayer().getInventory().getItems().isEmpty());
+
+        assertTrue(
+                session.getPlayer().getInventory().getItems().isEmpty()
+        );
     }
 
     // Tests de Tara
@@ -147,6 +203,7 @@ class GameManagerTest {
     @Test
     void taraIsMetAfterTalkingToHer() {
         session.talkTo(NpcId.TARA);
+
         assertTrue(session.isTaraMet());
     }
 
@@ -154,6 +211,7 @@ class GameManagerTest {
     void taraIsNotMetAfterRestart() {
         session.talkTo(NpcId.TARA);
         session.restart();
+
         assertFalse(session.isTaraMet());
     }
 
@@ -170,7 +228,6 @@ class GameManagerTest {
     @Test
     void taraIsBackInTheOpenSpaceAfterARestart() {
         session.enterRoom(RoomId.CORRIDOR_4);
-
         session.restart();
 
         assertTrue(session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
@@ -188,6 +245,7 @@ class GameManagerTest {
     @Test
     void pickUpCakeAddsItToInventoryAndCostsOneMinute() {
         assertTrue(session.pickUpCake());
+
         assertTrue(session.isCakePickedUp());
         assertTrue(session.getPlayer().getInventory().has("cake"));
         assertEquals(1, session.getClock().getMinutesElapsed());
@@ -221,50 +279,91 @@ class GameManagerTest {
     @Test
     void talkToBartWithCakeGivesBadgeAndTakesCake() {
         session.pickUpCake();
+
+        // Première conversation : introduction
         finishBartConversation();
+
+        // Deuxième conversation : échange du gâteau contre le badge
         session.talkToBart();
 
         assertFalse(session.getPlayer().getInventory().has("cake"));
         assertTrue(session.getPlayer().getInventory().has("volunteer_badge"));
-        assertEquals(5, session.getClock().getMinutesElapsed());
+
+        assertEquals(6, session.getClock().getMinutesElapsed());
     }
 
     @Test
     void cakeIsNotAvailableAtTheStart() {
-    GameManager game = new GameManager();
-    assertFalse(game.isCakeAvailable());
+        assertFalse(session.isCakeAvailable());
     }
 
     @Test
     void cakeBecomesAvailableOnceTaraHasLeftTheOpenSpace() {
-    GameManager game = new GameManager();
-    game.enterRoom(RoomId.CORRIDOR_4);
-    assertTrue(game.isCakeAvailable());
+        session.enterRoom(RoomId.CORRIDOR_4);
+
+        assertTrue(session.isCakeAvailable());
     }
 
     @Test
     void cakeIsNoLongerAvailableOnceItIsPickedUp() {
-    GameManager game = new GameManager();
-    game.enterRoom(RoomId.CORRIDOR_4);
-    game.pickUpCake();
-    assertFalse(game.isCakeAvailable());
+        session.enterRoom(RoomId.CORRIDOR_4);
+        session.pickUpCake();
+
+        assertFalse(session.isCakeAvailable());
     }
 
     @Test
     void cakeIsHiddenAgainAfterARestart() {
-    GameManager game = new GameManager();
-    game.enterRoom(RoomId.CORRIDOR_4);
-    game.restart();
-    assertFalse(game.isCakeAvailable());
+        session.enterRoom(RoomId.CORRIDOR_4);
+        session.restart();
+
+        assertFalse(session.isCakeAvailable());
     }
+
+    // Tests des portes verrouillées
 
     @Test
     void lockedDoorOpensOnceBartHasGivenTheBadge() {
         session.pickUpCake();
+
         finishBartConversation();
         session.talkToBart();
 
         assertTrue(session.canEnter("volunteer_badge"));
     }
-}
 
+    // Tests de Hugo
+
+    @Test
+    void hugoIsNotPresentAtTheStart() {
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoAppearsWhenEnteringTheBasement() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+   @Test
+    void hugoStaysInTheBasementWhenPlayerLeaves() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+
+    session.enterRoom(RoomId.HUB);
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.HUB));
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoIsNotPresentAfterRestart() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    session.restart();
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+}

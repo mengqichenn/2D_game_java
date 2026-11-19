@@ -6,6 +6,7 @@ import com.epitech.nightescape.entities.LogisticsNpc;
 import com.epitech.nightescape.entities.Npc;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.entities.PrankNpc;
 import com.epitech.nightescape.factories.NpcFactory;
 import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
@@ -17,6 +18,8 @@ import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.entities.AntagonistNpc;
+
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -38,40 +41,44 @@ public class GameManager {
     private LogisticsNpc tara;
     private OrganizerNpc bart;
     private AdminNpc pascal;
+    private PrankNpc thomas_Kylian;
+    private AntagonistNpc hugo;
 
     private Map<NpcId, Npc> npcs;
 
     private Candy candy;
     private boolean candyPickedUp;
+
     private Cake cake;
     private boolean cakePickedUp;
+
     private boolean passwordNoteTaken;
 
     private NpcId talkingTo;
     private int npcLine;
+
     private boolean bartMet;
     private boolean taraMet;
+    private boolean bartTradePending;
 
-    private boolean bartTradePending = false; // Pour mémoriser l'échange de bonbon avec Bart contre le badge 
     private RoomId currentRoom;
     private RoomId taraRoom;
-    private boolean terminalDialoguePending = false; // Quand c'est vrai, le jeu du terminal est gangé mais reste encore les répliques de Tara à lire .
+
+    private boolean terminalDialoguePending;
 
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
-        this.settings = new Settings();
+        settings = new Settings();
         restart();
     }
 
-    /**
-     * Met à jour la partie.
-     *
-     * @param delta temps écoulé depuis la dernière image
-     */
+
+    /** Met à jour la partie. */
     public void update(float delta) {
         checkEnd();
     }
+
 
     /** Vérifie si le temps est écoulé. */
     public void checkEnd() {
@@ -80,48 +87,73 @@ public class GameManager {
         }
     }
 
+
     /** Relance une nouvelle partie à 19h00 dans l'open space. */
     public void restart() {
+
         clock = new GameClock();
         building = RoomFactory.createBuilding();
 
+        // Création des PNJ
         director = new DirectorNpc();
-
-        Room adrienOffice = building.getRoom("adrien_office");
-        if (adrienOffice != null) {
-            adrienOffice.addNpc(director);
-        }
 
         NpcFactory npcFactory = new NpcFactory(clock, director);
 
         tara = (LogisticsNpc) npcFactory.createNpc("tara");
+        bart = (OrganizerNpc) npcFactory.createNpc("bart");
+        thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
+        pascal = new AdminNpc();
+        hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
+
+        // Placement des PNJ dans les salles
+        Room adrienOffice = building.getRoom("adrien_office");
+        if (adrienOffice != null) {
+            adrienOffice.addNpc(director);
+        }
 
         Room openSpace = building.getRoom("open_space");
         if (openSpace != null) {
             openSpace.addNpc(tara);
         }
 
-        bart = (OrganizerNpc) npcFactory.createNpc("bart");
-
         Room foyer = building.getRoom("foyer");
         if (foyer != null) {
             foyer.addNpc(bart);
         }
 
-        pascal = new AdminNpc();
+        Room tolkien = building.getRoom("tolkien");
+        if (tolkien != null) {
+            tolkien.addNpc(pascal);
+        }
 
+        Room meetup = building.getRoom("meetup");
+        if (meetup != null) {
+            meetup.addNpc(thomas_Kylian);
+        }
+
+        Room basement = building.getRoom("basement");
+        if (basement != null) {
+        basement.addNpc(hugo);
+        }   
+
+        // Association des PNJ à leurs identifiants
         npcs = new EnumMap<>(NpcId.class);
+
         npcs.put(NpcId.BART, bart);
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
+        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.HUGO, hugo);
 
+        // Initialisation du joueur
         player = new Player();
         player.setCurrentRoom(openSpace);
 
         currentRoom = RoomId.OPEN_SPACE;
         taraRoom = RoomId.OPEN_SPACE;
 
+        // Enregistrement des salles comme observateurs de l'horloge
         for (Room room : building.getRoomsOfFloor(5)) {
             clock.addObserver(room);
         }
@@ -134,76 +166,88 @@ public class GameManager {
             clock.addObserver(room);
         }
 
+        // Enregistrement des PNJ comme observateurs
         clock.addObserver(director);
         clock.addObserver(tara);
         clock.addObserver(bart);
 
+        // Initialisation du journal des quêtes
         questLog = new QuestLog(player, clock, director);
 
+        // Initialisation des objets
         candy = null;
         candyPickedUp = false;
+
         cake = null;
         cakePickedUp = false;
+
         passwordNoteTaken = false;
 
+        // Réinitialisation des dialogues
         talkingTo = null;
         npcLine = 0;
+
         bartMet = false;
-        bartTradePending = false;
         taraMet = false;
+
+        bartTradePending = false;
         terminalDialoguePending = false;
 
         status = GameStatus.RUNNING;
     }
+
 
     /** @return le joueur */
     public Player getPlayer() {
         return player;
     }
 
+
     /** @return le bâtiment */
     public Building getBuilding() {
         return building;
     }
+
 
     /** @return l'horloge */
     public GameClock getClock() {
         return clock;
     }
 
-    /** @return la salle actuelle côté affichage */
+
+    /** @return la salle actuelle */
     public RoomId getCurrentRoom() {
         return currentRoom;
     }
+
 
     /** @return Tara */
     public LogisticsNpc getTara() {
         return tara;
     }
 
+
     /** @return l'état de la partie */
     public GameStatus getStatus() {
         return status;
     }
 
+
     /**
      * Vérifie si le joueur possède l'objet nécessaire pour entrer.
-     *
-     * @param requiredItemId identifiant de l'objet requis
-     * @return true si le joueur peut entrer
      */
     public boolean canEnter(String requiredItemId) {
         return requiredItemId == null
                 || player.getInventory().has(requiredItemId);
     }
 
+
     /**
      * Change la salle du joueur.
      * Entrer dans une salle coûte une minute.
-     *
-     * @param room salle de destination
      */
     public void enterRoom(RoomId room) {
+
         if (room == null) {
             return;
         }
@@ -214,10 +258,14 @@ public class GameManager {
             return;
         }
 
-        if (currentRoom == RoomId.OPEN_SPACE
-                && room != RoomId.OPEN_SPACE) {
+        // Tara quitte l'open space lorsque le joueur en sort.
+        if (currentRoom == RoomId.OPEN_SPACE&& room != RoomId.OPEN_SPACE) {
             taraRoom = RoomId.HUB;
         }
+
+        if (room == RoomId.BASEMENT && !hugo.isPresent()) {
+             hugo.arrive();
+}
 
         currentRoom = room;
         player.setCurrentRoom(destination);
@@ -225,57 +273,83 @@ public class GameManager {
         clock.spend(ActionCost.ENTER_ROOM);
     }
 
+
     /**
      * Vérifie si un PNJ se trouve dans une salle.
-     *
-     * @param id identifiant du PNJ
-     * @param room identifiant de la salle
-     * @return true si le PNJ est présent
      */
     public boolean isNpcIn(NpcId id, RoomId room) {
-        if (id == NpcId.TARA) {
-            return taraRoom == room;
+
+        if (id == null || room == null) {
+            return false;
         }
-        
-        if (id == NpcId.ADRIEN) {
-            return room == RoomId.ADRIEN_OFFICE && director.isPresent();
+
+        switch (id) {
+
+            case TARA:
+                return taraRoom == room;
+
+            case ADRIEN:
+                return room == RoomId.ADRIEN_OFFICE
+                        && director.isPresent();
+
+            case BART:
+                return room == RoomId.FOYER;
+
+            case PASCAL:
+                return room == RoomId.TOLKIEN;
+
+            case THOMAS_KYLIAN:
+                return room == RoomId.MEETUP;
+
+            case HUGO:
+                 return room == RoomId.BASEMENT && hugo.isPresent();
+
+            default:
+                return false;
+
         }
-        return true;
     }
+
 
     /** @return true si le bonbon a déjà été ramassé */
     public boolean isCandyPickedUp() {
         return candyPickedUp;
     }
 
-    /** @return vrai si le joueur a déjà parlé à Tara */
+
+    /** @return true si le joueur a déjà parlé à Tara */
     public boolean isTaraMet() {
         return taraMet;
     }
 
-    /** @return vrai si Adrien est présent */
+
+    /** @return true si Adrien est présent */
     public boolean isDirectorPresent() {
         return director.isPresent();
     }
 
-    /** @return vrai si le gâteau a déjà été ramassé */
+
+    /** @return true si le gâteau a déjà été ramassé */
     public boolean isCakePickedUp() {
         return cakePickedUp;
     }
 
-    /** 
-     * @return vrai si le gâteau et visible et ramassable : Tara a quitté l'open space et le gâteau n'a pas encore été pris
+
+    /**
+     * Vérifie si le gâteau est visible et ramassable.
+     * Le gâteau devient disponible lorsque Tara quitte l'open space.
      */
     public boolean isCakeAvailable() {
-        return !cakePickedUp && !isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE);
+        return !cakePickedUp
+                && !isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE);
     }
+
 
     /**
      * Ramasse le bonbon.
-     *
-     * @return true si le bonbon vient d'être ramassé
      */
     public boolean pickUpCandy() {
+
         if (candyPickedUp) {
             return false;
         }
@@ -289,12 +363,14 @@ public class GameManager {
         return true;
     }
 
+
     /**
-     * Le joueur ramasse le gâteau de l'open space.
-     *
-     * @return true si le gâteau vient d'être ramassé
+     * Ramasse le gâteau.
+     * La disponibilité doit être vérifiée par le contrôleur ou la vue
+     * avec isCakeAvailable().
      */
     public boolean pickUpCake() {
+
         if (cakePickedUp) {
             return false;
         }
@@ -308,22 +384,24 @@ public class GameManager {
         return true;
     }
 
+
     /**
      * Lit la carte de la salle Tolkien et récupère le post-it.
-     *
-     * @return true si le post-it vient d'être récupéré
      */
     public boolean readMap() {
+
         if (passwordNoteTaken) {
             return false;
         }
 
         passwordNoteTaken = true;
+
         player.getInventory().add(new PasswordNote());
         clock.spend(ActionCost.SEARCH);
 
         return true;
     }
+
 
     /**
      * Le joueur parle à un PNJ.
@@ -332,20 +410,37 @@ public class GameManager {
      * @return la prochaine réplique ou null
      */
     public String talkTo(NpcId id) {
+
+        // Vérification de l'identifiant et de l'existence du PNJ
+        if (id == null || npcs == null || npcs.get(id) == null) {
+            return null;
+        }
+
+        // Le PNJ doit être dans la salle actuelle
+        if (!isNpcIn(id, currentRoom)) {
+            return null;
+        }
+
         if (npcLine == 0 || talkingTo != id) {
             startConversation(id);
         }
 
         List<String> lines = npcs.get(id).getLastLines();
 
+        if (lines == null) {
+            return null;
+        }
+
+        // Lecture des répliques
         if (npcLine < lines.size()) {
             String line = lines.get(npcLine);
             npcLine++;
             return line;
         }
 
-
+        // Fin de l'échange entre Bart et le joueur
         if (id == NpcId.BART && bartTradePending) {
+
             Quest currentQuest = questLog.getCurrent();
 
             if (currentQuest instanceof VolunteerBadgeQuest) {
@@ -354,40 +449,47 @@ public class GameManager {
             }
         }
 
+        // Fin du dialogue de Tara après la réussite du terminal
         if (id == NpcId.TARA && terminalDialoguePending) {
-            terminalDialoguePending =false;     // Toutes les répliques de Tara ont été lues.
+
+            terminalDialoguePending = false;
 
             if (tara.callDirector(director, clock.getMinutesElapsed())) {
-                // Tara appelle le directeur et la quête MasterKeyQuest est déclenchée.
-                for (Quest quest : questLog.getAvailable()){
-                    if (quest instanceof MasterKeyQuest){
+
+                // Démarrage de la quête MasterKeyQuest
+                for (Quest quest : questLog.getAvailable()) {
+
+                    if (quest instanceof MasterKeyQuest) {
                         questLog.start(quest);
                         break;
                     }
                 }
-                npcLine = 1;    // Réglage de la prochaine réplique de Tara : la deuxième réplique dans lastLines dans callDirector()
-                return tara.getLastLines().get(0);  
+
+                // La prochaine réplique sera la deuxième réplique de Tara
+                npcLine = 1;
+
+                return tara.getLastLines().get(0);
             }
         }
-        
+
         npcLine = 0;
         return null;
     }
 
+
     /**
      * Démarre une conversation.
-     *
-     * @param id identifiant du PNJ
      */
     private void startConversation(NpcId id) {
+
         talkingTo = id;
         npcLine = 0;
 
-        // Parler à Bart dans l'open space déclenche la quête du badge (VolunteerBadgeQuest).
-
-        // Bart échange le gâteau contre le badge.
+        // Première rencontre avec Bart : démarrage de la quête du badge
         if (id == NpcId.BART && !bartMet) {
+
             for (Quest quest : questLog.getAvailable()) {
+
                 if (quest instanceof VolunteerBadgeQuest) {
                     questLog.start(quest);
                     break;
@@ -395,9 +497,11 @@ public class GameManager {
             }
         }
 
-        // Parler à Tara dans le hub déclenche la quête du terminal (TerminalQuest) si le joueur rentre dans le hub avec son badge.
+        // Rencontre avec Tara dans le hub : démarrage de la quête du terminal
         if (id == NpcId.TARA && currentRoom == RoomId.HUB) {
-            for (Quest quest : questLog.getAvailable()){
+
+            for (Quest quest : questLog.getAvailable()) {
+
                 if (quest instanceof TerminalQuest) {
                     questLog.start(quest);
                     break;
@@ -405,17 +509,24 @@ public class GameManager {
             }
         }
 
+        // Si les dialogues sont en attente, on les conserve
         if (id == NpcId.TARA && terminalDialoguePending) {
-            // Le jeu est terminé : 
-            // on conserve les répliques de Tara.
-        }else if (id == NpcId.BART && bartTradePending) {
-            // L'échange est déjà fait : 
-            // on conserve les répliques de Bart.
-        } else if (id == NpcId.BART && bartMet && questLog.getCurrent() instanceof VolunteerBadgeQuest && player.getInventory().has("cake")) {
+            // On conserve les répliques de Tara.
+
+        } else if (id == NpcId.BART && bartTradePending) {
+            // On conserve les répliques de Bart.
+
+        } else if (id == NpcId.BART
+                && bartMet
+                && questLog.getCurrent() instanceof VolunteerBadgeQuest
+                && player.getInventory().has("cake")) {
+
+            // Bart échange le gâteau contre le badge
             if (bart.trade(cake, player) != null) {
                 player.getInventory().remove(cake);
                 bartTradePending = true;
             }
+
         } else {
             npcs.get(id).interact(player);
         }
@@ -431,35 +542,41 @@ public class GameManager {
         clock.spend(ActionCost.TALK);
     }
 
-    /**
-     * Raccourci pour parler à Bart.
-     *
-     * @return la réplique de Bart
-     */
+
+    /** Raccourci pour parler à Bart. */
     public String talkToBart() {
         return talkTo(NpcId.BART);
     }
 
+
     /**
-     * @param id identifiant du PNJ
-     * @return nom du PNJ
+     * Retourne le nom du PNJ.
      */
     public String getNpcName(NpcId id) {
+
+        if (id == null || npcs == null || npcs.get(id) == null) {
+            return null;
+        }
+
         return npcs.get(id).getName();
     }
 
+
     /**
-     * L'accès au mini-jeu du terminal uniquement quand la quête TerminalQuest est en cours, que le joueur est dans le hub et qu'il parle à Tara.
-     * @return
+     * Ouvre le mini-jeu du terminal.
      */
     public MiniGame openTerminal() {
-        if (currentRoom != RoomId.HUB || talkingTo != NpcId.TARA || npcLine != 0 || !(questLog.getCurrent() instanceof TerminalQuest)) {
+
+        if (currentRoom != RoomId.HUB
+                || talkingTo != NpcId.TARA
+                || npcLine != 0
+                || !(questLog.getCurrent() instanceof TerminalQuest)) {
             return null;
         }
 
         MiniGame terminal = tara.startTerminal();
 
-        if (terminal.isFinished()) {
+        if (terminal == null || terminal.isFinished()) {
             return null;
         }
 
@@ -468,49 +585,53 @@ public class GameManager {
 
 
     /**
-     * Soumet une commande au mini-jeu du terminal uniquement quand la quête TerminalQuest est en cours, que le joueur est dans le hub et qu'il parle à Tara.
-     * @param command
-     * @return le prompt suivant, ou null si le mini-jeu est terminé ou si les conditions ne sont pas remplies
+     * Soumet une commande au mini-jeu du terminal.
      */
     public String submitTerminalCommand(String command) {
 
         Quest currentQuest = questLog.getCurrent();
 
-        if (currentRoom != RoomId.HUB || !(currentQuest instanceof TerminalQuest)){
+        if (currentRoom != RoomId.HUB
+                || talkingTo != NpcId.TARA
+                || !(currentQuest instanceof TerminalQuest)
+                || terminalDialoguePending) {
             return null;
         }
-        
+
         MiniGame terminal = tara.startTerminal();
 
-        // Une fois gagné, le résultat final est conservé
+        if (terminal == null) {
+            return null;
+        }
+
+        // Soumission de la commande uniquement si le jeu n'est pas terminé
         if (!terminal.isFinished()) {
             tara.submitTerminalAnswer(command);
         }
 
-        if (terminal.isWon()) {
-            questLog.complete(currentQuest);    // Le jeu gangé, la quête TerminalQuest est terminée
+        // La quête est complétée une seule fois après la victoire
+        if (terminal.isWon() && !terminalDialoguePending) {
+            questLog.complete(currentQuest);
             terminalDialoguePending = true;
         }
+
         return terminal.getPrompt();
     }
 
 
     /**
-     * Vérifie si le dialogue du terminal est terminé.
-     *
-     * @return vrai si le dialogue du terminal est en attente, faux sinon
+     * Vérifie si le dialogue du terminal est en attente.
      */
     public boolean hasterminalDialoguePending() {
         return terminalDialoguePending;
-
     }
+
 
     /**
      * Tente de récupérer la MasterKey dans le bureau d'Adrien.
-     *
-     * @return true si la quête est terminée
      */
     public boolean tryRecoveryMasterKey() {
+
         Room room = player.getCurrentRoom();
         Quest currentQuest = questLog.getCurrent();
 
@@ -570,6 +691,6 @@ public class GameManager {
 
     /** @return les réglages du jeu */
     public Settings getSettings() {
-    return settings;
+        return settings;
     }
 }
