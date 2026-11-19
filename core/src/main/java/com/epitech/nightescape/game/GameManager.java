@@ -11,9 +11,8 @@ import com.epitech.nightescape.factories.RoomFactory;
 import com.epitech.nightescape.items.Candy;
 import com.epitech.nightescape.items.Cake;
 import com.epitech.nightescape.items.PasswordNote;
-import com.epitech.nightescape.quests.MasterKeyQuest;
-import com.epitech.nightescape.quests.Quest;
-import com.epitech.nightescape.quests.QuestLog;
+import com.epitech.nightescape.quests.*;        // toutes les 9 quêtes
+import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.Room;
 import java.util.EnumMap;
@@ -51,11 +50,15 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
 
+    private boolean bartTradePending = false; // Pour mémoriser l'échange de bonbon avec Bart contre le badge 
     private RoomId currentRoom;
     private RoomId taraRoom;
+    private boolean terminalDialoguePending = false; // Quand c'est vrai, le jeu du terminal est gangé mais reste encore les répliques de Tara à lire .
+
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
+        this.settings = new Settings();
         restart();
     }
 
@@ -144,7 +147,9 @@ public class GameManager {
         talkingTo = null;
         npcLine = 0;
         bartMet = false;
+        bartTradePending = false;
         taraMet = false;
+        terminalDialoguePending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -226,7 +231,14 @@ public class GameManager {
      * @return true si le PNJ est présent
      */
     public boolean isNpcIn(NpcId id, RoomId room) {
-        return id != NpcId.TARA || taraRoom == room;
+        if (id == NpcId.TARA) {
+            return taraRoom == room;
+        }
+        
+        if (id == NpcId.ADRIEN) {
+            return room == RoomId.ADRIEN_OFFICE && director.isPresent();
+        }
+        return true;
     }
 
     /** @return true si le bonbon a déjà été ramassé */
@@ -356,6 +368,32 @@ public class GameManager {
             return line;
         }
 
+
+        if (id == NpcId.BART && bartTradePending) {
+            Quest currentQuest = questLog.getCurrent();
+
+            if (currentQuest instanceof VolunteerBadgeQuest) {
+                questLog.complete(currentQuest);
+                bartTradePending = false;
+            }
+        }
+
+        if (id == NpcId.TARA && terminalDialoguePending) {
+            terminalDialoguePending =false;     // Toutes les répliques de Tara ont été lues.
+
+            if (tara.callDirector(director, clock.getMinutesElapsed())) {
+                // Tara appelle le directeur et la quête MasterKeyQuest est déclenchée.
+                for (Quest quest : questLog.getAvailable()){
+                    if (quest instanceof MasterKeyQuest){
+                        questLog.start(quest);
+                        break;
+                    }
+                }
+                npcLine = 1;    // Réglage de la prochaine réplique de Tara : la deuxième réplique dans lastLines dans callDirector()
+                return tara.getLastLines().get(0);  
+            }
+        }
+        
         npcLine = 0;
         return null;
     }
@@ -369,13 +407,43 @@ public class GameManager {
         talkingTo = id;
         npcLine = 0;
 
+        // Parler à Bart dans l'open space déclenche la quête du badge (VolunteerBadgeQuest).
+
         // Bart échange le gâteau contre le badge.
-        if (id == NpcId.BART && bartMet && player.getInventory().has("cake")) {
-            bart.trade(cake, player);
-            player.getInventory().remove(cake);
+        if (id == NpcId.BART && !bartMet) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof VolunteerBadgeQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        // Parler à Tara dans le hub déclenche la quête du terminal (TerminalQuest) si le joueur rentre dans le hub avec son badge.
+        if (id == NpcId.TARA && currentRoom == RoomId.HUB) {
+            for (Quest quest : questLog.getAvailable()){
+                if (quest instanceof TerminalQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        if (id == NpcId.TARA && terminalDialoguePending) {
+            // Le jeu est terminé : 
+            // on conserve les répliques de Tara.
+        }else if (id == NpcId.BART && bartTradePending) {
+            // L'échange est déjà fait : 
+            // on conserve les répliques de Bart.
+        } else if (id == NpcId.BART && bartMet && questLog.getCurrent() instanceof VolunteerBadgeQuest && player.getInventory().has("cake")) {
+            if (bart.trade(cake, player) != null) {
+                player.getInventory().remove(cake);
+                bartTradePending = true;
+            }
         } else {
             npcs.get(id).interact(player);
         }
+
         if (id == NpcId.BART) {
             bartMet = true;
         }
@@ -405,6 +473,63 @@ public class GameManager {
     }
 
     /**
+     * L'accès au mini-jeu du terminal uniquement quand la quête TerminalQuest est en cours, que le joueur est dans le hub et qu'il parle à Tara.
+     * @return
+     */
+    public MiniGame openTerminal() {
+        if (currentRoom != RoomId.HUB || talkingTo != NpcId.TARA || npcLine != 0 || !(questLog.getCurrent() instanceof TerminalQuest)) {
+            return null;
+        }
+
+        MiniGame terminal = tara.startTerminal();
+
+        if (terminal.isFinished()) {
+            return null;
+        }
+
+        return terminal;
+    }
+
+
+    /**
+     * Soumet une commande au mini-jeu du terminal uniquement quand la quête TerminalQuest est en cours, que le joueur est dans le hub et qu'il parle à Tara.
+     * @param command
+     * @return le prompt suivant, ou null si le mini-jeu est terminé ou si les conditions ne sont pas remplies
+     */
+    public String submitTerminalCommand(String command) {
+
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentRoom != RoomId.HUB || !(currentQuest instanceof TerminalQuest)){
+            return null;
+        }
+        
+        MiniGame terminal = tara.startTerminal();
+
+        // Une fois gagné, le résultat final est conservé
+        if (!terminal.isFinished()) {
+            tara.submitTerminalAnswer(command);
+        }
+
+        if (terminal.isWon()) {
+            questLog.complete(currentQuest);    // Le jeu gangé, la quête TerminalQuest est terminée
+            terminalDialoguePending = true;
+        }
+        return terminal.getPrompt();
+    }
+
+
+    /**
+     * Vérifie si le dialogue du terminal est terminé.
+     *
+     * @return vrai si le dialogue du terminal est en attente, faux sinon
+     */
+    public boolean hasterminalDialoguePending() {
+        return terminalDialoguePending;
+
+    }
+
+    /**
      * Tente de récupérer la MasterKey dans le bureau d'Adrien.
      *
      * @return true si la quête est terminée
@@ -423,5 +548,10 @@ public class GameManager {
         questLog.complete(currentQuest);
 
         return currentQuest.isDone();
+    }
+
+    /** @return les réglages du jeu */
+    public Settings getSettings() {
+    return settings;
     }
 }

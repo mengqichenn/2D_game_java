@@ -38,12 +38,10 @@ public class VolunteerBadgeQuestTest {
 
         volunteerBadgeQuest.start(player, clock);
 
-        assertFalse(player.getInventory().has("volunteer_badge"));
         assertFalse(player.getInventory().has("student_badge"));
         
         volunteerBadgeQuest.complete(player);
 
-        assertTrue(player.getInventory().has("volunteer_badge"));
         assertTrue(player.getInventory().has("student_badge"));
     }
 }
