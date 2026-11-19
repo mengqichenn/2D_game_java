@@ -366,4 +366,23 @@ class GameManagerTest {
 
     assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
     }
+
+    // Tests du rappel
+
+    @Test
+    void reminderNotifierIsRegistredAtGameStart() {
+        assertNotNull(session.getReminderNotifier());
+        assertTrue(session.getReminderNotifier().getNotifications().isEmpty());
+    }
+
+    @Test
+    void reminderNotifierIsResetAfterRestart() {
+        ReminderNotifier oldNotifier = session.getReminderNotifier();
+
+        session.restart();
+
+        assertNotNull(session.getReminderNotifier());
+        assertTrue(session.getReminderNotifier().getNotifications().isEmpty());
+        assertNotNull(oldNotifier);
+    }
 }

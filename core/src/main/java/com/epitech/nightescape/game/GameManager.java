@@ -66,6 +66,8 @@ public class GameManager {
 
     private boolean terminalDialoguePending;
 
+    private ReminderNotifier reminderNotifier;
+
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
@@ -93,6 +95,9 @@ public class GameManager {
 
         clock = new GameClock();
         building = RoomFactory.createBuilding();
+
+        reminderNotifier = new ReminderNotifier();
+        clock.addObserver(reminderNotifier);
 
         // Création des PNJ
         director = new DirectorNpc();
@@ -686,5 +691,14 @@ public class GameManager {
     /** @return les réglages du jeu */
     public Settings getSettings() {
         return settings;
+    }
+
+    /**
+    * Retourne le gestionnaire des notifications de rappel.
+    *
+    * @return le ReminderNotifier associé à l'horloge du jeu
+    */
+    public ReminderNotifier getReminderNotifier() {
+    return reminderNotifier;
     }
 }
