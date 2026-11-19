@@ -4,10 +4,12 @@ import java.util.List;
 import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.world.SecurityDoor;
 
+
 public class AdminNpc extends Npc {
 
     private List<String> lastLines = List.of();
     private boolean accountLocked = true;
+    public static final String SECRET_WORD = "MORDOR";
 
     public AdminNpc() {
         name = "Pascal";
@@ -21,10 +23,16 @@ public class AdminNpc extends Npc {
         );
     }
 
-    public boolean restoreAccount(PasswordNote note) {
+    public boolean restoreAccount(PasswordNote note, String answer) {
         if (note == null) {
             lastLines = List.of(
                 "Tu n'as pas la procédure ? Je peux rien faire sans malheureusement. Dis-moi quand tu trouves. "
+            );
+            return false;
+        }
+        if (answer == null || !SECRET_WORD.equalsIgnoreCase(answer.trim())) {
+            lastLines = List.of(
+                "Hmm, ce n'est pas ça ... Relis bien l'énigme du post-it."
             );
             return false;
         }
@@ -45,16 +53,33 @@ public class AdminNpc extends Npc {
         return true;
     }
 
+    /**
+    * Dit si le compte de Pascal est encore bloqué.
+    *
+    * @return vrai tant que le bon mot n'a pas été donné
+    */
+    public boolean isAccountLocked() {
+    return accountLocked;
+    }
+
 
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+    * Pascal parle au joueur. Tant que son compte est bloqué, il redit son intro.
+    * Une fois débloqué, on garde sa réplique de remerciement.
+    *
+    * @param player le joueur qui lui parle
+    */
     @Override
     public void interact(Player player) {
-        lastLines = dialogue;
+        if (accountLocked) {
+            lastLines = dialogue;
+        }
     }
-
+    
     @Override
     public void update(float delta) {
     }

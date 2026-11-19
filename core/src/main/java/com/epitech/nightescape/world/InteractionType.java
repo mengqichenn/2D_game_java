@@ -25,5 +25,9 @@ public enum InteractionType {
     USE_TERMINAL,
 
     /** Lire les journaux d'activité sur le PC (salle TV). */
-    READ_ACTIVITY_LOGS
+    READ_ACTIVITY_LOGS,
+
+    /** Jouer au mini-jeu du bug sur le PC de la régie (Meetup). */
+    USE_MEETUP_PC
 }
+

@@ -1,6 +1,7 @@
 package com.epitech.nightescape.game;
 
 import com.epitech.nightescape.entities.AdminNpc;
+import com.epitech.nightescape.entities.AntagonistNpc;
 import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.LogisticsNpc;
 import com.epitech.nightescape.entities.Npc;
@@ -18,6 +19,8 @@ import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.world.Door;
+import com.epitech.nightescape.world.SecurityDoor;
 import com.epitech.nightescape.entities.AntagonistNpc;
 
 import java.util.EnumMap;
@@ -41,6 +44,7 @@ public class GameManager {
     private LogisticsNpc tara;
     private OrganizerNpc bart;
     private AdminNpc pascal;
+    /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
     private PrankNpc thomas_Kylian;
     private AntagonistNpc hugo;
 
@@ -65,6 +69,9 @@ public class GameManager {
     private RoomId taraRoom;
 
     private boolean terminalDialoguePending;
+
+    /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
+    private boolean bugDialoguePending = false;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -143,8 +150,11 @@ public class GameManager {
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
-        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
         npcs.put(NpcId.HUGO, hugo);
+        // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
+        npcs.put(NpcId.THOMAS, thomas_Kylian);
+        npcs.put(NpcId.KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
 
         // Initialisation du joueur
         player = new Player();
@@ -192,6 +202,7 @@ public class GameManager {
 
         bartTradePending = false;
         terminalDialoguePending = false;
+        bugDialoguePending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -269,6 +280,9 @@ public class GameManager {
 
         currentRoom = room;
         player.setCurrentRoom(destination);
+        if (room == RoomId.BASEMENT) {
+            hugo.arrive();
+        }
 
         clock.spend(ActionCost.ENTER_ROOM);
     }
@@ -298,6 +312,8 @@ public class GameManager {
             case PASCAL:
                 return room == RoomId.TOLKIEN;
 
+            case THOMAS:
+            case KYLIAN:
             case THOMAS_KYLIAN:
                 return room == RoomId.MEETUP;
 
@@ -404,6 +420,59 @@ public class GameManager {
 
 
     /**
+     * Le joueur tape un mot devant Pascal
+     * 
+     * @param word le mot tapé
+     * @return vrai si le compte de Pascal est restauré
+     */
+    public boolean tryRestorePascalAccount(String word) {
+        PasswordNote note = null; 
+        if (player.getInventory().has("password_note")) {
+            note = new PasswordNote();
+        }
+        clock.spend(ActionCost.USE_ITEM);
+        return pascal.restoreAccount(note, word);
+    }
+
+    /**
+     * Donne la dernière réplique de Pascal.
+     *
+     * @return ses dernières lignes, jointes en un seul texte
+     */
+    public String getPascalReply() {
+        return String.join(" ", pascal.getLastLines());
+    }
+
+    /**
+    * Dit si le compte de Pascal est encore bloqué.
+    *
+    * @return vrai tant que le joueur n'a pas donné le bon mot
+    */
+    public boolean isPascalAccountLocked() {
+        return pascal.isAccountLocked();
+    }
+
+    /**
+     * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
+     * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
+     * 
+     * @return vrai si la porte du sous-sol s'ouvre pour le joueur
+     */
+    public boolean canEnterBasement() {
+        for (Door door : building.getRoom("corridor4").getDoors()) {
+            if (door instanceof SecurityDoor) {
+                return door.canPass(player);
+            }
+        }
+        return false;
+    }
+
+
+
+
+
+
+    /**
      * Le joueur parle à un PNJ.
      *
      * @param id identifiant du PNJ
@@ -472,6 +541,10 @@ public class GameManager {
             }
         }
 
+        if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
+            bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
+        }
+
         npcLine = 0;
         return null;
     }
@@ -503,6 +576,16 @@ public class GameManager {
             for (Quest quest : questLog.getAvailable()) {
 
                 if (quest instanceof TerminalQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        // Parler à Thomas ou Kylian déclenche la quête de la diversion (DiversionQuest).
+        if (id == NpcId.THOMAS || id == NpcId.KYLIAN) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof DiversionQuest) {
                     questLog.start(quest);
                     break;
                 }
@@ -626,6 +709,73 @@ public class GameManager {
         return terminalDialoguePending;
     }
 
+
+    /**
+     * Ouvre le mini-jeu du bug, seulement si le joueur est devant le PC du Meetup
+     * (la salle autorise USE_MEETUP_PC), que la quête DiversionQuest est en cours
+     * et que le bug n'est pas déjà réparé.
+     *
+     * @return le mini-jeu, ou null si les conditions ne sont pas remplies
+     */
+    public MiniGame openBugGame() {
+        Room room = player.getCurrentRoom();
+
+        if (room == null || !room.allows(InteractionType.USE_MEETUP_PC)) {
+            return null;
+        }
+        if (!(questLog.getCurrent() instanceof DiversionQuest)) {
+            return null;
+        }
+
+        MiniGame bugGame = thomas_Kylian.startBugGame();
+
+        if (bugGame.isFinished()) {
+            return null;
+        }
+
+        return bugGame;
+    }
+
+    /**
+     * Envoie une réponse au mini-jeu du bug.
+     *
+     * <p>Quand le bug est réparé, la quête DiversionQuest est terminée (le joueur reçoit
+     * le DiagnosticFile), le temps du mini-jeu est dépensé et Thomas et Kylian ont
+     * encore des répliques à dire.</p>
+     *
+     * @param answer la réponse du joueur
+     * @return le texte suivant à afficher, ou null si les conditions ne sont pas remplies
+     */
+    public String submitBugAnswer(String answer) {
+        Quest currentQuest = questLog.getCurrent();
+
+        if (!(currentQuest instanceof DiversionQuest)) {
+            return null;
+        }
+
+        MiniGame bugGame = thomas_Kylian.startBugGame();
+
+        if (!bugGame.isFinished()) {
+            bugGame.submit(answer);
+
+            if (bugGame.isWon()) {
+                questLog.complete(currentQuest);    // récompense : le DiagnosticFile
+                clock.spend(ActionCost.CODE_BUG);   // 10 minutes
+                bugDialoguePending = true;          // Thomas et Kylian le disent
+            }
+        }
+
+        return bugGame.getPrompt();
+    }
+
+    /**
+     * Vérifie si Thomas et Kylian ont encore des répliques à dire après le bug.
+     *
+     * @return vrai si le bug est réparé et que leur dialogue n'est pas fini
+     */
+    public boolean hasBugDialoguePending() {
+        return bugDialoguePending;
+    }
 
     /**
      * Tente de récupérer la MasterKey dans le bureau d'Adrien.

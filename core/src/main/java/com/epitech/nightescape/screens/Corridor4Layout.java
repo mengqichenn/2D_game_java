@@ -45,6 +45,8 @@ public final class Corridor4Layout {
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_5, 770, 440));
         // double porte MEET UP -> salle Meetup, à l'arrivée devant sa double porte de gauche
         room.addExit(new RoomExit(new Rectangle(1470, 500, 260, 60), RoomId.MEETUP, 170, 470));
+        // ascenseur de gauche -> sous-sol, à l'arrivée devant l'ascenseur du sous-sol
+        room.addExit(new RoomExit(new Rectangle(200, 500, 140, 60), RoomId.BASEMENT, 1690, 440));
         return room;
     }
 }

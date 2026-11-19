@@ -1,0 +1,43 @@
+package com.epitech.nightescape.screens;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.epitech.nightescape.game.NpcId;
+import com.epitech.nightescape.game.RoomId;
+
+/**
+ * Le sous-sol : la salle technique où Hugo retient Pon.
+ * Cette classe ne contient que des données d'affichage (image, obstacles, sortie).
+ * La règle d'accès est dans le modèle : {@code GameManager.canEnterBasement()}.
+ */
+public class BasementLayout {
+
+    /**
+     * Construit la salle du sous-sol.
+     *
+     * @return la description de la salle (fond, obstacles, sortie)
+     */
+    public static RoomLayout create() {
+        RoomLayout room = new RoomLayout("rooms/basement.png");
+
+        CollisionLayer walls = room.getCollisions();
+        walls.add(0, 530, 1920, 550);      // mur du fond (serveurs, ascenseur)
+        walls.add(80, 480, 590, 60);       // devant la cellule de Pon
+        walls.add(215, 130, 560, 160);     // bureau de Hugo (devant seulement)
+        walls.add(380, 40, 190, 130);      // chaise de Hugo
+        walls.add(1250, 160, 280, 200);    // les caisses (devant seulement)
+
+        // ascenseur (à droite) : retour au couloir 4
+        room.addExit(new RoomExit(new Rectangle(1560, 450, 260, 80), RoomId.CORRIDOR_4, 270, 450));
+        room.addFrontLayer("rooms/basement_desk.png", 290);
+        room.addFrontLayer("rooms/basement_boxes.png", 360);
+        // Hugo, près du système central
+        walls.add(975, 410, 90, 40);        // le corps de Hugo
+        room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(930, 320, 180, 190),
+        "characters/npcs/hugo_sans_sourire.png",
+        new Rectangle(910, 400, 230, 360)));   // rectangle de dessin : Hugo plus grand
+
+        room.setPlayerScale(1.15f);   // joueur un peu plus grand ici
+
+        return room;
+    }
+}

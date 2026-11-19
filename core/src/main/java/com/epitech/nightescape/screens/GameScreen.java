@@ -77,6 +77,9 @@ public class GameScreen implements Screen {
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
 
+    /** La fenêtre du mini-jeu du bug (PC du Meetup). */
+    private CodeBugView codeBugView;
+
     /** La vue de l'ordinateur dans la salle TV. */
     private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
@@ -101,6 +104,9 @@ public class GameScreen implements Screen {
         hud = new HudClock();
         inventoryView = new InventoryView(session);
         terminalView = new TaraTerminalView();
+        codeBugView = new CodeBugView();
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, codeBugView, mapView);
         tvRoomComputerView = new TvRoomComputerView();
         mapView = new MapZoomView();
         controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, tvRoomComputerView, mapView);
@@ -116,6 +122,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         handleGlobalKeys();
+        session.update(delta);          // le modèle vérifie si la partie est finie
         controller.update(delta);
         RoomExit exit = controller.takePendingExit();
         if (exit != null) {
@@ -173,6 +180,8 @@ public class GameScreen implements Screen {
                 return MeetupLayout.create();
             case ADRIEN_OFFICE:
                 return AdrienOfficeLayout.create();
+            case BASEMENT:
+                return BasementLayout.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
@@ -190,6 +199,7 @@ public class GameScreen implements Screen {
         dialogue.render(batch);
         inventoryView.render(batch);
         terminalView.render(batch);
+        codeBugView.render(batch);
         tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
@@ -248,6 +258,7 @@ public class GameScreen implements Screen {
         hud.dispose();
         inventoryView.dispose();
         terminalView.dispose();
+        codeBugView.dispose();
         tvRoomComputerView.dispose();
         mapView.dispose();
     }
