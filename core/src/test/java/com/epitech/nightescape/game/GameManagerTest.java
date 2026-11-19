@@ -331,4 +331,39 @@ class GameManagerTest {
 
         assertTrue(session.canEnter("volunteer_badge"));
     }
+
+    // Tests de Hugo
+
+    @Test
+    void hugoIsNotPresentAtTheStart() {
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoAppearsWhenEnteringTheBasement() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+   @Test
+    void hugoStaysInTheBasementWhenPlayerLeaves() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+
+    session.enterRoom(RoomId.HUB);
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.HUB));
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoIsNotPresentAfterRestart() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    session.restart();
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
 }

@@ -18,6 +18,7 @@ import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.entities.AntagonistNpc;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -41,6 +42,7 @@ public class GameManager {
     private OrganizerNpc bart;
     private AdminNpc pascal;
     private PrankNpc thomas_Kylian;
+    private AntagonistNpc hugo;
 
     private Map<NpcId, Npc> npcs;
 
@@ -101,6 +103,7 @@ public class GameManager {
         bart = (OrganizerNpc) npcFactory.createNpc("bart");
         thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
         pascal = new AdminNpc();
+        hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
 
         // Placement des PNJ dans les salles
         Room adrienOffice = building.getRoom("adrien_office");
@@ -128,6 +131,11 @@ public class GameManager {
             meetup.addNpc(thomas_Kylian);
         }
 
+        Room basement = building.getRoom("basement");
+        if (basement != null) {
+        basement.addNpc(hugo);
+        }   
+
         // Association des PNJ à leurs identifiants
         npcs = new EnumMap<>(NpcId.class);
 
@@ -136,6 +144,7 @@ public class GameManager {
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
         npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.HUGO, hugo);
 
         // Initialisation du joueur
         player = new Player();
@@ -250,10 +259,13 @@ public class GameManager {
         }
 
         // Tara quitte l'open space lorsque le joueur en sort.
-        if (currentRoom == RoomId.OPEN_SPACE
-                && room != RoomId.OPEN_SPACE) {
+        if (currentRoom == RoomId.OPEN_SPACE&& room != RoomId.OPEN_SPACE) {
             taraRoom = RoomId.HUB;
         }
+
+        if (room == RoomId.BASEMENT && !hugo.isPresent()) {
+             hugo.arrive();
+}
 
         currentRoom = room;
         player.setCurrentRoom(destination);
@@ -289,8 +301,12 @@ public class GameManager {
             case THOMAS_KYLIAN:
                 return room == RoomId.MEETUP;
 
+            case HUGO:
+                 return room == RoomId.BASEMENT && hugo.isPresent();
+
             default:
                 return false;
+
         }
     }
 
