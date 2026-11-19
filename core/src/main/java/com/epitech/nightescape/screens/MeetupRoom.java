@@ -2,6 +2,7 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
 
 /**
  * Les chiffres de la salle Meetup (étage 4) : obstacles et sorties.
@@ -28,7 +29,6 @@ public final class MeetupRoom {
         walls.add(0, 540, 110, 40);
         walls.add(0, 500, 80, 40);
         walls.add(0, 460, 50, 40);
-        walls.add(1310, 555, 190, 20);      // pied du pupitre EPITECH
         // mur de droite en biais (perspective)
         walls.add(1845, 540, 75, 40);
         walls.add(1870, 500, 50, 40);
@@ -39,9 +39,15 @@ public final class MeetupRoom {
         walls.add(625, 360, 1295, 50);
         walls.add(600, 300, 1320, 60);
         walls.add(570, 170, 1350, 130);
+        walls.add(1525, 0, 395, 200); // régie (ordinateur, micros) et tabouret
+        walls.add(1115, 530, 70, 35); // pieds de Thomas
+        walls.add(1215, 530, 70, 35); // pieds de Kylian
         // chaises redessinées par-dessus le joueur quand il passe derrière (ses pieds au-dessus de 460)
         room.addFrontLayer("rooms/meetup_room_chairs.png", 460);
-        walls.add(1525, 0, 395, 200);       // régie (ordinateur, micros) et tabouret
+
+
+        room.addNpc(new NpcSpot(NpcId.THOMAS, new Rectangle(1050, 500, 200, 130), "characters/npcs/thomas.png",new Rectangle(1050, 530, 200, 270)));
+        room.addNpc(new NpcSpot(NpcId.KYLIAN, new Rectangle(1150, 500, 200, 130), "characters/npcs/kylian.png"));
 
         // double porte de gauche -> couloir de l'étage 4, à l'arrivée devant la porte MEET UP
         room.addExit(new RoomExit(new Rectangle(0, 420, 140, 160), RoomId.CORRIDOR_4, 1600, 450));

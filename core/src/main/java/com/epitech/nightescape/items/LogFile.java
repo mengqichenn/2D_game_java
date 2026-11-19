@@ -9,15 +9,22 @@ public class LogFile extends Document {
             "activity_logs",
             "Journaux d'activité",
             "Des journaux d'activité d'un PC laissé dans la salle Kernighan & Ritchie, qui pourraient contenir des informations utiles sur ce qui s'est passé.",
-            "Journal d'activité — poste audiovisuel \n"
+            "Journal d'activité — poste audiovisuel — salle MEET UP\n"
+                + "Projet : contrôleur des accès\n"
+                + "Participants : Pon, Thomas, Kylian\n"
+                + "\n"
+                + "Hier, 22:45 — Thomas : test des enceintes terminé.\n"
+                + "Hier, 22:48 — Kylian : connexion au système validée.\n"
                 + "Hier, 22:57 — Session ouverte : compte pon.\n"
                 + "Hier, 23:00 — Dernier commit de Pon : « screen debug ».\n"
                 + "Hier, 23:02 — Erreur critique : contrôleur des accès redémarré.\n"
                 + "Hier, 23:04 — Connexion au système depuis la zone -1.\n"
-                + "Hier, 23:05 — Message reçu du compte pon : « AIDEZ-MOI, JE SUIS BLOQUÉ. »\n"
-                + "[COMMENTAIRE] \n"
-                + "// IF SOMETHING GOES WRONG, CHECK THE BASEMENT.\n"
-                + "// HUGO KNOWS WHAT HAPPENED."
+                + "Hier, 23:05 — Message reçu du compte pon :\n"
+                + "« AIDEZ-MOI, JE SUIS BLOQUÉ. »\n"
+                + "\n"
+                + "Note de Pon :\n"
+                + "« Thomas et Kylian reprennent les tests demain en salle Meetup.\n"
+                + "Leur accès fonctionne encore. Le mien est surveillé par Hugo. »"
         );
 
     }
