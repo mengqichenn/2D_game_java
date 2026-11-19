@@ -83,7 +83,6 @@ public class RoomFactory {
                 "door_corridor5_adrien",
                 "door_adrien_corridor5",
                 false,
-                false,
                 null
         );
 
@@ -93,7 +92,6 @@ public class RoomFactory {
                 "door_corridor5_tv",
                 "door_tv_corridor5",
                 true,
-                false,
                 MasterKey.MASTER_KEY_ID
         );
 
@@ -103,7 +101,6 @@ public class RoomFactory {
                 "door_corridor5_tolkien",
                 "door_tolkien_corridor5",
                 true,
-                false,
                 VolunteerBadge.VOLUNTEER_BADGE_ID
         );
 
@@ -117,7 +114,6 @@ public class RoomFactory {
                 "door_corridor4_foyer",
                 "door_foyer_corridor4",
                 false,
-                false,
                 null
         );
 
@@ -127,7 +123,6 @@ public class RoomFactory {
                 "door_corridor4_hub",
                 "door_hub_corridor4",
                 true,
-                false,
                 VolunteerBadge.VOLUNTEER_BADGE_ID
         );
 
@@ -136,7 +131,6 @@ public class RoomFactory {
                 meetupRoom,
                 "door_corridor4_meetup",
                 "door_meetup_corridor4",
-                false,
                 false,
                 null
         );
@@ -184,7 +178,6 @@ public class RoomFactory {
             String doorIdA,
             String doorIdB,
             boolean locked,
-            boolean systemLocked,
             String requiredItemId
     ) {
 
@@ -192,7 +185,7 @@ public class RoomFactory {
                 doorIdA,
                 roomB,
                 locked,
-                systemLocked,
+                false,   // jamais verrouillée par le système
                 requiredItemId
         );
 
@@ -200,7 +193,7 @@ public class RoomFactory {
                 doorIdB,
                 roomA,
                 locked,
-                systemLocked,
+                false,   // jamais verrouillée par le système
                 requiredItemId
         );
 
