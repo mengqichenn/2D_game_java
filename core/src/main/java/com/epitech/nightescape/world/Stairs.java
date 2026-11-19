@@ -34,4 +34,11 @@ public class Stairs {
             player.setCurrentRoom(fromCorridor);
         }
     }
+    public int getFromFloor() {
+    return fromFloor;
+    }
+
+    public int getToFloor() {
+    return toFloor;
+    }
 }

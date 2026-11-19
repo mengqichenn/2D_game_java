@@ -6,6 +6,7 @@ import com.epitech.nightescape.game.GameClock;
 import com.epitech.nightescape.entities.LogisticsNpc;
 import com.epitech.nightescape.entities.OrganizerNpc;
 import com.epitech.nightescape.entities.AdminNpc;
+import com.epitech.nightescape.entities.PrankNpc;
 
 /**
  * Fabrique simple des PNJ : crée un PNJ à partir de son identifiant
@@ -36,8 +37,11 @@ public class NpcFactory {
             return new OrganizerNpc();
         case "pascal":
             return new AdminNpc();
+        case "thomas_kylian":
+             return new PrankNpc();
         default:
             throw new IllegalArgumentException("Unknown NPC : " + id);
+    
       }
     }
 

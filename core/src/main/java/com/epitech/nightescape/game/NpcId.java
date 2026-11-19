@@ -12,5 +12,6 @@ public enum NpcId {
     THOMAS,
     KYLIAN,
     HUGO,
-    PON
+    PON,
+    THOMAS_KYLIAN
 }
