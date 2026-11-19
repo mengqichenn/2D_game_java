@@ -31,11 +31,12 @@ public class MeetupRoom extends InteractiveRoom {
         this.securityDoor = securityDoor;
     }
 
-    // Ce que le joueur peut faire ici : parler à Thomas et Kylian
+    // Ce que le joueur peut faire ici : parler à Thomas et Kylian, jouer au bug sur le PC
     @Override
     public List<InteractionType> getInteractions() {
-        return List.of(InteractionType.TALK);
+        return List.of(InteractionType.TALK, InteractionType.USE_MEETUP_PC);
     }
+    
 
     // Appelée par l'horloge quand le temps avance.
     // Quand l'heure du rassemblement est atteinte, le couloir n'est plus surveillé.

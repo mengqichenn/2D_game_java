@@ -44,6 +44,8 @@ public final class MeetupLayout {
         walls.add(1215, 530, 70, 35); // pieds de Kylian
         // chaises redessinées par-dessus le joueur quand il passe derrière (ses pieds au-dessus de 460)
         room.addFrontLayer("rooms/meetup_room_chairs.png", 460);
+        // PC de la régie : on s'y met à gauche du tabouret, sous la dernière rangée de chaises
+        room.setBugPcZone(new Rectangle(1380, 0, 145, 175));
 
 
         room.addNpc(new NpcSpot(NpcId.THOMAS, new Rectangle(1050, 500, 200, 130), "characters/npcs/thomas.png",new Rectangle(1050, 530, 200, 270)));
