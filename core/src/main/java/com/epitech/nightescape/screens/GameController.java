@@ -43,7 +43,10 @@ public class GameController extends InputAdapter{
     private final InventoryView inventory;
 
     /** Le jeu de terminal de Tara dans le hub. */
-    private TaraTerminalView terminalView;
+    private final TaraTerminalView terminalView;
+
+    /** L'écran de l'ordinateur de la salle TV. */
+    private final TvRoomComputerView tvRoomComputerView;
 
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
@@ -70,6 +73,7 @@ public class GameController extends InputAdapter{
                           HudClock hud, 
                           InventoryView inventory,
                           TaraTerminalView terminalView,
+                          TvRoomComputerView tvRoomComputerView,
                           MapZoomView mapView) {
         this.session = session;
         this.room = room;
@@ -78,6 +82,7 @@ public class GameController extends InputAdapter{
         this.hud = hud;
         this.inventory = inventory;
         this.terminalView = terminalView;
+        this.tvRoomComputerView = tvRoomComputerView;
         this.mapView = mapView;
     }
 
@@ -87,6 +92,23 @@ public class GameController extends InputAdapter{
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+
+
+        if (tvRoomComputerView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                tvRoomComputerView.close();
+                return;
+            }
+
+            if (!tvRoomComputerView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                String logs = session.readActivityLogs();
+                
+                if (logs != null) {
+                    tvRoomComputerView.showLogs(logs);
+                }
+            }
+            return;
+        }
 
         // Les touches qui seront utilisées pour le jeu de terminal.
         if (terminalView.isVisible()) {
@@ -193,6 +215,21 @@ public class GameController extends InputAdapter{
             pickUpMasterKey();
             return true;
         }
+
+        if (isIn(room.getComputerZone())) {
+            if (session.canOpenActivityLogs()){
+                dialogue.hide();
+
+                if (inventory.isVisible()) {
+                    inventory.toggle();  // ferme l'inventaire si ouvert
+                }
+                tvRoomComputerView.open();
+            } else {
+                dialogue.show("Ordinateur", "Il n'y a rien d'intéressant ici.");
+            }
+            return true;
+        }
+
         return false;
     }
 

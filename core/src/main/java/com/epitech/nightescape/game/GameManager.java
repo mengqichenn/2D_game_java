@@ -540,8 +540,14 @@ public class GameManager {
      * @return
      */
     public boolean canOpenActivityLogs(){
-        // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
-        return questLog.getCurrent() instanceof ActivityLogsQuest || player.getInventory().has("activity_logs");
+        Room room = player.getCurrentRoom();
+
+        return room != null
+                // Le joueur peut ouvrir les journaux d'activité si la salle permet l'interaction READ_ACTIVITY_LOGS
+                && room.allows(InteractionType.READ_ACTIVITY_LOGS)
+                // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
+                && (questLog.getCurrent() instanceof ActivityLogsQuest 
+                    || player.getInventory().has("activity_logs"));
     }
 
 

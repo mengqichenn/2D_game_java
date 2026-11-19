@@ -77,6 +77,8 @@ public class GameScreen implements Screen {
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
 
+    /** La vue de l'ordinateur dans la salle TV. */
+    private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -99,8 +101,9 @@ public class GameScreen implements Screen {
         hud = new HudClock();
         inventoryView = new InventoryView(session);
         terminalView = new TaraTerminalView();
+        tvRoomComputerView = new TvRoomComputerView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, mapView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, tvRoomComputerView, mapView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -187,6 +190,7 @@ public class GameScreen implements Screen {
         dialogue.render(batch);
         inventoryView.render(batch);
         terminalView.render(batch);
+        tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -244,6 +248,7 @@ public class GameScreen implements Screen {
         hud.dispose();
         inventoryView.dispose();
         terminalView.dispose();
+        tvRoomComputerView.dispose();
         mapView.dispose();
     }
 }

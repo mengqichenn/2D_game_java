@@ -53,6 +53,9 @@ public class RoomLayout {
     /** Zone où se trouve la clé MasterKey, sur le bureau d'Adrien. */
     private Rectangle masterKeyZone;
 
+    /** Zone où se trouve l'ordinateur dans TvRoom, ou null. */
+    private Rectangle computerZone;
+
     /** Les meubles devant lesquels le joueur peut passer derrière (tables du Foyer). */
     private final List<FrontLayer> frontLayers = new ArrayList<>();
 
@@ -120,6 +123,15 @@ public class RoomLayout {
     /** @param zone la zone où se trouve la clé MasterKey */
     public void setMasterKeyZone(Rectangle zone) {
         this.masterKeyZone = zone;
+    }
+
+
+    /**
+     * Définit la zone où se trouve l'ordinateur dans la salle TvRoom.
+     * @param zone la zone où se trouve l'ordinateur
+     */
+    public void setComputerZone(Rectangle zone) {
+        this.computerZone = zone;
     }
 
 
@@ -204,6 +216,14 @@ public class RoomLayout {
         return masterKeyZone;
     }
 
+    /**
+     * @return la zone où se trouve l'ordinateur dans la salle TvRoom, ou null si la salle n'en a pas
+     */
+    public Rectangle getComputerZone() {
+        return computerZone;
+    }
+
+    
     /** @return l'échelle du joueur dans cette salle (1 = taille normale) */
     public float getPlayerScale() {
         return playerScale;
