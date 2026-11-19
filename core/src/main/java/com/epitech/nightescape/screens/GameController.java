@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputAdapter;   // pour gérer les entrées clavier pend
 
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.NpcId;
+import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 import com.epitech.nightescape.minigames.MiniGame;
@@ -45,6 +46,9 @@ public class GameController extends InputAdapter{
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
 
+    /** La fenêtre du mini-jeu du bug de Thomas et Kylian (PC du Meetup). */
+    private final CodeBugView codeBugView;
+
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
 
@@ -54,6 +58,12 @@ public class GameController extends InputAdapter{
     /** Indique si le message sur le bonbon est visible. */
     private boolean candyMessageVisible = false;
 
+    /** Vrai pendant que le joueur tape le mot pour Pascal. */
+    private boolean typing = false;
+
+    /** Le mot tapé jusqu'ici (lettres en majuscules).  */
+    private String typedWord = "";
+
     /**
      * @param session   le modèle de la partie
      * @param room      la salle courante (zones d'interaction)
@@ -61,6 +71,7 @@ public class GameController extends InputAdapter{
      * @param dialogue  la boîte de dialogue à mettre à jour
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
+     * @param codeBugView la fenêtre du mini-jeu du bug (PC du Meetup)
      * @param mapView   la carte agrandie de la salle Tolkien
      */
     public GameController(GameManager session,  
@@ -70,6 +81,7 @@ public class GameController extends InputAdapter{
                           HudClock hud, 
                           InventoryView inventory,
                           TaraTerminalView terminalView,
+                          CodeBugView codeBugView,
                           MapZoomView mapView) {
         this.session = session;
         this.room = room;
@@ -78,6 +90,7 @@ public class GameController extends InputAdapter{
         this.hud = hud;
         this.inventory = inventory;
         this.terminalView = terminalView;
+        this.codeBugView = codeBugView;
         this.mapView = mapView;
     }
 
@@ -87,6 +100,37 @@ public class GameController extends InputAdapter{
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+        // Saisie du mot pour Pascal : les touches servent à écrire, pas à bouger
+        if (typing) {
+            handleTyping();
+            return;
+        }
+
+        // Mini-jeu du bug : le joueur ne bouge pas, F2 le referme, Entrée envoie la réponse.
+        if (codeBugView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                codeBugView.close();
+                return;
+            }
+
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                String answer = codeBugView.takeAnswer();
+
+                if (!answer.isBlank()) {
+                    String result = session.submitBugAnswer(answer);
+                    refreshClock();
+
+                    if (session.hasBugDialoguePending()) {
+                        // Bug réparé : Thomas et Kylian donnent le fichier de diagnostic.
+                        codeBugView.close();
+                        talkTo(NpcId.THOMAS);
+                    } else if (result != null) {
+                        codeBugView.setOutput(result);
+                    }
+                }
+            }
+            return;
+        }
 
         // Les touches qui seront utilisées pour le jeu de terminal.
         if (terminalView.isVisible()) {
@@ -120,6 +164,7 @@ public class GameController extends InputAdapter{
             // carte ouverte : le joueur ne bouge pas, E la referme
             if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
                 mapView.close();
+                dialogue.hide();
             }
             return;
         }
@@ -144,16 +189,49 @@ public class GameController extends InputAdapter{
     }
 
     /**
+    * Gère la validation du mot devant Pascal.
+    * Les lettres arrivent par {@link #keyTyped(char)} ; ici, on ne gère que ENTRÉE
+    * (envoyer le mot au modèle) et l'affichage du mot en cours.
+    */
+    private void handleTyping() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+            boolean restored = session.tryRestorePascalAccount(typedWord);
+            refreshClock();
+            typing = false;
+            typedWord = "";
+            if (restored) {
+                // bon mot : les remerciements de Pascal s'affichent réplique par réplique
+                talkTo(NpcId.PASCAL);
+            } else {
+                // mauvais mot : une seule réplique
+                dialogue.show(session.getNpcName(NpcId.PASCAL), session.getPascalReply());
+            }
+            return;
+        }
+        dialogue.show(session.getNpcName(NpcId.PASCAL), "Alors, tu as trouvé ? Mot : " + typedWord + "_");
+    }
+   
+    /**
      * Le joueur appuie sur E : il agit selon la zone où il se trouve.
      * Une sortie passe avant tout le reste.
      *
      * @return vrai si le joueur a fait une action, faux s'il n'est dans aucune zone
      */
     private boolean act() {
+        // Après le bug, Thomas et Kylian parlent même si le joueur est loin d'eux (au PC).
+        if (session.hasBugDialoguePending()) {
+            talkTo(NpcId.THOMAS);
+            return true;
+        }
+
         RoomExit exit = findExit();
         if (exit != null) {
             if (!session.isTaraMet()) {
                 dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
+            if (exit.getTargetRoom() == RoomId.BASEMENT && !session.canEnterBasement()) {
+                dialogue.show("Ascenseur", "Accès refusé. Il te manque des autorisations.");
                 return true;
             }
             if (session.canEnter(exit.getRequiredItemId())) {
@@ -163,6 +241,7 @@ public class GameController extends InputAdapter{
             }
             return true;
         }
+
         if (isIn(room.getDoorZone())) {
             dialogue.show("Porte", "Elle est verrouillée.");
             return true;
@@ -191,6 +270,10 @@ public class GameController extends InputAdapter{
         }
         if (isIn(room.getMasterKeyZone())) {
             pickUpMasterKey();
+            return true;
+        }
+        if (isIn(room.getBugPcZone())) {
+            openBugGame();
             return true;
         }
         return false;
@@ -234,23 +317,64 @@ public class GameController extends InputAdapter{
     }
 
     /**
-     * Gère les événements de saisie pendant le jeu du terminal.
-     */
-    @Override 
+    * Reçoit chaque caractère réellement tapé (marche sur AZERTY comme sur QWERTY).
+    * Deux usages : le mot pour Pascal, puis le terminal de Tara.
+    *
+    * @param character le caractère tapé
+    * @return vrai si le caractère a été utilisé
+    */
+    @Override
     public boolean keyTyped(char character) {
-        // si le jeu n'est pas ouvert, on ne traite pas les touches
-        if (!terminalView.isVisible()) {
-            return false;
-        }
-        // le jeu est ouvert : on traite les touches
-        if (character == '\b') {
-            terminalView.backspace();   // touche pour Retour arrière
-        } else if (character >= 32 && character != 127) {
-            terminalView.type(character);
+        // saisie du mot pour Pascal
+        if (typing) {
+            if (character == '\b') {
+                if (!typedWord.isEmpty()) {
+                typedWord = typedWord.substring(0, typedWord.length() - 1);
+            }
+        } else if (Character.isLetter(character)) {
+            typedWord = typedWord + Character.toUpperCase(character);
         }
         return true;
     }
 
+    // mini-jeu du bug ouvert : les touches vont à sa fenêtre
+    if (codeBugView.isVisible()) {
+        if (character == '\b') {
+            codeBugView.backspace();
+        } else if (character >= 32 && character != 127) {
+            codeBugView.type(character);
+        }
+        return true;
+    }
+
+    // si le terminal n'est pas ouvert, on ne traite pas les touches
+    if (!terminalView.isVisible()) {
+        return false;
+    }
+    // le terminal est ouvert : on traite les touches
+    if (character == '\b') {
+        terminalView.backspace();
+    } else if (character >= 32 && character != 127) {
+        terminalView.type(character);
+    }
+    return true;
+}
+
+
+    /**
+     * Action « utiliser le PC du Meetup » : le modèle décide si le mini-jeu du bug s'ouvre,
+     * le contrôleur affiche la fenêtre ou un message.
+     */
+    private void openBugGame() {
+        MiniGame bugGame = session.openBugGame();
+
+        if (bugGame != null) {
+            dialogue.hide();
+            codeBugView.open("PC de Thomas et Kylian", bugGame.getPrompt());
+        } else {
+            dialogue.show("PC", "Le PC de Thomas et Kylian. Rien à faire ici pour l'instant.");
+        }
+    }
 
     /**
      * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
@@ -271,6 +395,15 @@ public class GameController extends InputAdapter{
      * @param id le PNJ à qui le joueur parle
      */
     private void talkTo(NpcId id) {
+        // Pascal : si le joueur a déjà le post-it, on saute son speech et on demande le mot
+        if (id == NpcId.PASCAL && session.isPascalAccountLocked()
+                && session.getPlayer().getInventory().has("password_note")) {
+            typing = true;
+            typedWord = "";
+            dialogue.show(session.getNpcName(NpcId.PASCAL), "Alors, tu as trouvé ? Mot : _");
+            return;
+        }
+
         boolean hadCandy = session.getPlayer().getInventory().has("candy");
 
         String line = session.talkTo(id);

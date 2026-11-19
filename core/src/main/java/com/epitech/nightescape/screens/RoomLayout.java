@@ -44,6 +44,9 @@ public class RoomLayout {
     /** Zone devant la carte à agrandir (salle Tolkien), ou null. */
     private Rectangle mapZone;
 
+    /** Zone devant le PC du Meetup (mini-jeu du bug), ou null. */
+    private Rectangle bugPcZone;
+
     /** Image dessinée par-dessus le joueur, ou null. */
     private String foreground;
 
@@ -104,6 +107,15 @@ public class RoomLayout {
     /** @param zone la zone devant la carte à agrandir */
     public void setMapZone(Rectangle zone) {
         this.mapZone = zone;
+    }
+
+    /**
+     * Définit la zone devant le PC du Meetup, où le joueur lance le mini-jeu du bug.
+     *
+     * @param zone la zone d'interaction
+     */
+    public void setBugPcZone(Rectangle zone) {
+        this.bugPcZone = zone;
     }
 
     /** @param path image dessinée par-dessus le joueur (ex. le bureau PC du hub) */
@@ -186,6 +198,11 @@ public class RoomLayout {
     /** @return la zone devant la carte à agrandir, ou null si la salle n'en a pas */
     public Rectangle getMapZone() {
         return mapZone;
+    }
+
+    /** @return la zone devant le PC du Meetup (mini-jeu du bug), ou null si la salle n'en a pas */
+    public Rectangle getBugPcZone() {
+        return bugPcZone;
     }
 
     /** @return les PNJ de la salle (liste vide s'il n'y en a pas) */

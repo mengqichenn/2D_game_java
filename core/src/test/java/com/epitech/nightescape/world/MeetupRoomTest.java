@@ -66,4 +66,18 @@ class MeetupRoomTest {
         clock.advance(1);
         assertFalse(door.isCorridorWatched());
     }
+
+    @Test
+    void meetupAllowsTheBugGamePc() {
+        MeetupRoom meetup = new MeetupRoom("meetup", 4, gatherAt);
+
+        assertTrue(meetup.allows(InteractionType.USE_MEETUP_PC));
+    }
+
+    @Test
+    void otherRoomsDoNotAllowTheBugGamePc() {
+        Room other = new Room("other", 4);
+
+        assertFalse(other.allows(InteractionType.USE_MEETUP_PC));
+    }
 }
