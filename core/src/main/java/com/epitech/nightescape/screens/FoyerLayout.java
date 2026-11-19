@@ -7,12 +7,12 @@ import com.epitech.nightescape.game.RoomId;
 /**
  * Les chiffres du Foyer : obstacles, tables, Bart et sorties.
  *
- * <p>Classe utilitaire : on ne crée pas d'objet {@code FoyerRoom}, on appelle {@link #create()}.</p>
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code FoyerLayout}, on appelle {@link #create()}.</p>
  */
-public final class FoyerRoom {
+public final class FoyerLayout {
 
-    /** Constructeur privé : pas d'objet {@code FoyerRoom}. */
-    private FoyerRoom() {
+    /** Constructeur privé : pas d'objet {@code FoyerLayout}. */
+    private FoyerLayout() {
     }
 
     /**
