@@ -22,18 +22,49 @@ public final class TvLayout {
     public static RoomLayout create() {
         RoomLayout room = new RoomLayout("rooms/tv_room.png");
         CollisionLayer walls = room.getCollisions();
-        walls.add(0, 575, 1920, 505);     // mur du fond (fenêtres, écran TV, tableau, plante)
-        walls.add(0, 520, 138, 55);       // mur de gauche, en escalier (perspective)
+        
+        // mur du fond (fenêtres, écran TV, tableau, plante)
+        walls.add(0, 575, 1920, 505);
+
+        // mur de gauche, en escalier (perspective)
+        walls.add(0, 520, 138, 55);       
         walls.add(0, 440, 115, 80);
         walls.add(0, 360, 80, 80);
         walls.add(0, 280, 45, 80);
         walls.add(0, 0, 12, 280);
-        walls.add(1800, 560, 120, 20);    // mur de droite, en escalier (perspective)
+
+        // mur de droite, en escalier (perspective)
+        walls.add(1800, 560, 120, 20);    
         walls.add(1835, 470, 85, 90);
         walls.add(1860, 380, 60, 90);
         walls.add(1890, 0, 30, 380);
-        walls.add(325, 100, 500, 365);     // table de gauche : seulement le sol sous la table
-        walls.add(1075, 100, 505, 365);    // table de droite : seulement le sol sous la table
+
+        // table de gauche et chaises : forme plus étroite vers le fond.
+            // côté gauche
+        walls.add(325, 350, 65, 115);
+        walls.add(355, 200, 35, 150);
+        walls.add(390, 100, 30, 100);
+            // côté droite
+        walls.add(720, 350, 105, 115);
+        walls.add(685, 200, 35, 150);
+        walls.add(655, 100, 30, 100);
+            // pieds des chaises de la table de gauche
+        walls.add(430, 60, 105, 40);      
+        walls.add(585, 60, 105, 40);
+
+        // table de droite et chaises : forme plus étroite vers le fond.
+            //côté gauche
+        walls.add(1075, 350, 65, 115);
+        walls.add(1110, 200, 35, 150);
+        walls.add(1145, 100, 30, 100);
+            // côté droite
+        walls.add(1450, 350, 130, 115);
+        walls.add(1485, 200, 95, 150);
+        walls.add(1515, 100, 65, 100);
+            // pieds des chaises de la table de droite
+        walls.add(1190, 60, 105, 40);       
+        walls.add(1345, 60, 105, 40);
+
         // tables redessinées par-dessus le joueur quand il passe derrière
         room.addFrontLayer("rooms/tv_room_table_left.png", 460);
         room.addFrontLayer("rooms/tv_room_table_right.png", 460);
