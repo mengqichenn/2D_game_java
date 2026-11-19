@@ -1,9 +1,7 @@
 package com.epitech.nightescape.world;
 
 import com.epitech.nightescape.entities.Npc;
-import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.ClockObserver;
-import com.epitech.nightescape.items.Item;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +9,7 @@ import java.util.List;
 
 /**
  * Une salle ou un couloir du bâtiment.
- * Elle contient des PNJ, des objets et des portes.
+ * Elle contient des PNJ et des portes.
  */
 public class Room implements ClockObserver {
 
@@ -21,19 +19,14 @@ public class Room implements ClockObserver {
     // Étage de la salle : 5, 4 ou -1 pour le sous-sol
     private final int floor;
 
-    // Vrai si la salle est réservée
-    private final boolean restricted;
-
     // Ce qu'il y a dans la salle
     private final List<Npc> npcs = new ArrayList<>();
-    private final List<Item> items = new ArrayList<>();
     private final List<Door> doors = new ArrayList<>();
 
-    /** Crée une salle avec son identifiant, son étage et son accès. */
-    public Room(String id, int floor, boolean restricted) {
+    /** Crée une salle avec son identifiant et son étage. */
+    public Room(String id, int floor) {
         this.id = id;
         this.floor = floor;
-        this.restricted = restricted;
     }
 
     /** Donne l'identifiant de la salle. */
@@ -46,21 +39,17 @@ public class Room implements ClockObserver {
         return floor;
     }
 
-    /** Dit si la salle est réservée. */
-    public boolean isRestricted() {
-        return restricted;
+    /**
+     * Donne ce que le joueur peut faire dans cette salle.
+     * Par défaut rien : les salles interactives redéfinissent cette méthode.
+     */
+    public List<InteractionType> getInteractions() {
+        return List.of();
     }
 
-    /** Pose un objet dans la salle. */
-    public void addItem(Item item) {
-        if (item != null) {
-            items.add(item);
-        }
-    }
-
-    /** Retire un objet de la salle (quand le joueur le ramasse). */
-    public boolean removeItem(Item item) {
-        return items.remove(item);
+    /** Dit si le joueur peut faire cette action dans cette salle. */
+    public boolean allows(InteractionType type) {
+        return getInteractions().contains(type);
     }
 
     /** Ajoute un PNJ dans la salle. */
@@ -77,11 +66,6 @@ public class Room implements ClockObserver {
         }
     }
 
-    /** Donne les objets de la salle (liste en lecture seule). */
-    public List<Item> getItems() {
-        return Collections.unmodifiableList(items);
-    }
-
     /** Donne les PNJ de la salle (liste en lecture seule). */
     public List<Npc> getNpcs() {
         return Collections.unmodifiableList(npcs);
@@ -90,14 +74,6 @@ public class Room implements ClockObserver {
     /** Donne les portes de la salle (liste en lecture seule). */
     public List<Door> getDoors() {
         return Collections.unmodifiableList(doors);
-    }
-
-    /**
-     * Fouille la salle et donne les objets trouvés.
-     * La salle ne change pas : pour prendre un objet, on appelle removeItem.
-     */
-    public List<Item> search(Player player) {
-        return new ArrayList<>(items);
     }
 
     /**

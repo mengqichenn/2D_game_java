@@ -4,7 +4,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
 
-public class AdrienOfficeRoom {
+public class AdrienOfficeLayout {
 
     public static RoomLayout create() {
         RoomLayout room = new RoomLayout("rooms/adrien_office.png");
