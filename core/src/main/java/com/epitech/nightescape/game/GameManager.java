@@ -1,6 +1,7 @@
 package com.epitech.nightescape.game;
 
 import com.epitech.nightescape.entities.AdminNpc;
+import com.epitech.nightescape.entities.AntagonistNpc;
 import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.LogisticsNpc;
 import com.epitech.nightescape.entities.Npc;
@@ -18,6 +19,8 @@ import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.world.Building;
 import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
+import com.epitech.nightescape.world.Door;
+import com.epitech.nightescape.world.SecurityDoor;
 import com.epitech.nightescape.entities.AntagonistNpc;
 
 import java.util.EnumMap;
@@ -41,6 +44,7 @@ public class GameManager {
     private LogisticsNpc tara;
     private OrganizerNpc bart;
     private AdminNpc pascal;
+    /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
     private PrankNpc thomas_Kylian;
     private AntagonistNpc hugo;
 
@@ -60,13 +64,20 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+    private boolean ponBadgePending;
+
+    private boolean directorMet = false;
 
     private RoomId currentRoom;
     private RoomId taraRoom;
 
     private boolean terminalDialoguePending;
-
     private ReminderNotifier reminderNotifier;
+    /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
+    private boolean bugDialoguePending = false;
+
+    /** Vrai quand l'easter egg de Hugo doit s'afficher (une seule fois, à la fin du dialogue de Thomas et Kylian). */
+    private boolean easterEggPending = false;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -148,8 +159,11 @@ public class GameManager {
         npcs.put(NpcId.PASCAL, pascal);
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
-        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
         npcs.put(NpcId.HUGO, hugo);
+        // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
+        npcs.put(NpcId.THOMAS, thomas_Kylian);
+        npcs.put(NpcId.KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
 
         // Initialisation du joueur
         player = new Player();
@@ -194,9 +208,13 @@ public class GameManager {
 
         bartMet = false;
         taraMet = false;
+        directorMet = false;
 
         bartTradePending = false;
+        ponBadgePending = false;
         terminalDialoguePending = false;
+        bugDialoguePending = false;
+        easterEggPending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -274,9 +292,39 @@ public class GameManager {
 
         currentRoom = room;
         player.setCurrentRoom(destination);
+        if (room == RoomId.BASEMENT) {
+            hugo.arrive();
+        }
 
         clock.spend(ActionCost.ENTER_ROOM);
+        updateBasementQuest(room);
     }
+
+    /**
+    * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
+    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * entre au sous-sol.
+    *
+    * @param room la salle que le joueur vient d'atteindre
+    */
+    private void updateBasementQuest(RoomId room) {
+        // Démarrage
+        for (Quest quest : questLog.getAvailable()) {
+            if (quest instanceof BasementAccessQuest) {
+                questLog.start(quest);
+                break;
+            }
+        }
+
+        // Fin : le joueur est arrivé au sous-sol
+        Quest currentQuest = questLog.getCurrent();
+
+        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+            questLog.complete(currentQuest);
+        }
+    }
+
+    
 
 
     /**
@@ -303,6 +351,8 @@ public class GameManager {
             case PASCAL:
                 return room == RoomId.TOLKIEN;
 
+            case THOMAS:
+            case KYLIAN:
             case THOMAS_KYLIAN:
                 return room == RoomId.MEETUP;
 
@@ -327,6 +377,10 @@ public class GameManager {
         return taraMet;
     }
 
+    /** @return true si le joueur a déjà vu Adrien */
+    public boolean isDirectorMet() {
+        return directorMet;
+    }
 
     /** @return true si Adrien est présent */
     public boolean isDirectorPresent() {
@@ -409,6 +463,97 @@ public class GameManager {
 
 
     /**
+     * Le joueur tape un mot devant Pascal
+     * 
+     * @param word le mot tapé
+     * @return vrai si le compte de Pascal est restauré
+     */
+    public boolean tryRestorePascalAccount(String word) {
+        PasswordNote note = null; 
+        if (player.getInventory().has("password_note")) {
+            note = new PasswordNote();
+        }
+        clock.spend(ActionCost.USE_ITEM);
+        boolean restored = pascal.restoreAccount(note, word);
+
+        if (restored) {
+        // La quête 6 est terminée
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentQuest instanceof PascalAccountQuest) {
+        questLog.complete(currentQuest);
+        }
+
+        // Pascal lève le verrou administratif de la porte du sous-sol
+        SecurityDoor door = findBasementDoor();
+
+        if (door != null) {
+            pascal.unlockBasement(door);
+        }
+    }
+
+    return restored;
+    }
+
+    /**
+    * Dit si le joueur peut donner le mot à Pascal : compte bloqué, post-it en main
+    * et quête 6 en cours.
+    *
+    * @return vrai si la saisie du mot est permise
+    */
+    public boolean canGiveWordToPascal() {
+        return pascal.isAccountLocked()
+                && player.getInventory().has("password_note")
+                && questLog.getCurrent() instanceof PascalAccountQuest;
+    }
+
+    /**
+     * Donne la dernière réplique de Pascal.
+     *
+     * @return ses dernières lignes, jointes en un seul texte
+     */
+    public String getPascalReply() {
+        return String.join(" ", pascal.getLastLines());
+    }
+
+    /**
+    * Dit si le compte de Pascal est encore bloqué.
+    *
+    * @return vrai tant que le joueur n'a pas donné le bon mot
+    */
+    public boolean isPascalAccountLocked() {
+        return pascal.isAccountLocked();
+    }
+
+    /**
+    * Cherche la porte de sécurité du sous-sol dans le couloir de l'étage 4.
+    *
+    * @return la porte, ou null si elle n'existe pas
+    */
+    private SecurityDoor findBasementDoor() {
+        for (Door door : building.getRoom("corridor4").getDoors()) {
+            if (door instanceof SecurityDoor) {
+                return (SecurityDoor) door;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
+     * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
+     * 
+     * @return vrai si la porte du sous-sol s'ouvre pour le joueur
+     */
+    public boolean canEnterBasement() {
+        SecurityDoor door = findBasementDoor();
+        return door != null && door.canPass(player);
+    }
+
+
+
+
+    /**
      * Le joueur parle à un PNJ.
      *
      * @param id identifiant du PNJ
@@ -477,7 +622,17 @@ public class GameManager {
             }
         }
 
+        if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
+            bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
+            easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
+        }
+
         npcLine = 0;
+
+        if (id == NpcId.ADRIEN) {
+            directorMet = true;
+        }
+
         return null;
     }
 
@@ -514,6 +669,26 @@ public class GameManager {
             }
         }
 
+        // Parler à Thomas ou Kylian déclenche la quête de la diversion (DiversionQuest).
+        if (id == NpcId.THOMAS || id == NpcId.KYLIAN) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof DiversionQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        // Parler à Pascal démarre la quête 6 (compte de Pascal), si elle est disponible. 
+        if (id == NpcId.PASCAL) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof PascalAccountQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
         // Si les dialogues sont en attente, on les conserve
         if (id == NpcId.TARA && terminalDialoguePending) {
             // On conserve les répliques de Tara.
@@ -530,6 +705,7 @@ public class GameManager {
             if (bart.trade(cake, player) != null) {
                 player.getInventory().remove(cake);
                 bartTradePending = true;
+                ponBadgePending = true;
             }
 
         } else {
@@ -633,6 +809,85 @@ public class GameManager {
 
 
     /**
+     * Ouvre le mini-jeu du bug, seulement si le joueur est devant le PC du Meetup
+     * (la salle autorise USE_MEETUP_PC), que la quête DiversionQuest est en cours
+     * et que le bug n'est pas déjà réparé.
+     *
+     * @return le mini-jeu, ou null si les conditions ne sont pas remplies
+     */
+    public MiniGame openBugGame() {
+        Room room = player.getCurrentRoom();
+
+        if (room == null || !room.allows(InteractionType.USE_MEETUP_PC)) {
+            return null;
+        }
+        if (!(questLog.getCurrent() instanceof DiversionQuest)) {
+            return null;
+        }
+
+        MiniGame bugGame = thomas_Kylian.startBugGame();
+
+        if (bugGame.isFinished()) {
+            return null;
+        }
+
+        return bugGame;
+    }
+
+    /**
+     * Envoie une réponse au mini-jeu du bug.
+     *
+     * <p>Quand le bug est réparé, la quête DiversionQuest est terminée (le joueur reçoit
+     * le DiagnosticFile), le temps du mini-jeu est dépensé et Thomas et Kylian ont
+     * encore des répliques à dire.</p>
+     *
+     * @param answer la réponse du joueur
+     * @return le texte suivant à afficher, ou null si les conditions ne sont pas remplies
+     */
+    public String submitBugAnswer(String answer) {
+        Quest currentQuest = questLog.getCurrent();
+
+        if (!(currentQuest instanceof DiversionQuest)) {
+            return null;
+        }
+
+        MiniGame bugGame = thomas_Kylian.startBugGame();
+
+        if (!bugGame.isFinished()) {
+            bugGame.submit(answer);
+
+            if (bugGame.isWon()) {
+                questLog.complete(currentQuest);    // récompense : le DiagnosticFile
+                clock.spend(ActionCost.CODE_BUG);   // 10 minutes
+                bugDialoguePending = true;          // Thomas et Kylian le disent
+            }
+        }
+
+        return bugGame.getPrompt();
+    }
+
+    /**
+     * Vérifie si Thomas et Kylian ont encore des répliques à dire après le bug.
+     *
+     * @return vrai si le bug est réparé et que leur dialogue n'est pas fini
+     */
+    public boolean hasBugDialoguePending() {
+        return bugDialoguePending;
+    }
+
+    /**
+    * Indique si l'easter egg de Hugo doit s'afficher maintenant.
+    * Le drapeau est remis à faux après lecture : l'easter egg ne s'affiche qu'une fois.
+    *
+    * @return vrai si Thomas et Kylian viennent de finir leur dialogue après le bug
+    */
+    public boolean consumeEasterEggPending() {
+        boolean pending = easterEggPending;
+        easterEggPending = false;
+        return pending;
+    }
+
+    /**
      * Tente de récupérer la MasterKey dans le bureau d'Adrien.
      */
     public boolean tryRecoveryMasterKey() {
@@ -662,18 +917,38 @@ public class GameManager {
     }
 
     /**
+     * Indique si le badge de Pon doit s'afficher à la fin du dialogue avec Bart.
+     * Le drapeau est remis à faux après lecture : l'affichage ne se fait qu'une fois.
+     *
+     * @return vrai si Bart vient de parler de Pon et que le badge n'a pas encore été montré
+     */
+    public boolean consumePonBadgePending() {
+        boolean pending = ponBadgePending;
+        ponBadgePending = false;
+        return pending;
+    }
+
+    /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
-     * @return
+     *
+     * @return vrai si la salle permet la lecture et que la quête est en cours ou le document déjà obtenu
      */
     public boolean canOpenActivityLogs(){
-        // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
-        return questLog.getCurrent() instanceof ActivityLogsQuest || player.getInventory().has("activity_logs");
+        Room room = player.getCurrentRoom();
+
+        return room != null
+                // Le joueur peut ouvrir les journaux d'activité si la salle permet l'interaction READ_ACTIVITY_LOGS
+                && room.allows(InteractionType.READ_ACTIVITY_LOGS)
+                // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
+                && (questLog.getCurrent() instanceof ActivityLogsQuest 
+                    || player.getInventory().has("activity_logs"));
     }
 
 
     /**
      * Lecture des journaux d'activité (LogFile) termine la quête ActivityLogsQuest si elle est en cours.
-     * @return
+     *
+     * @return le texte des journaux, ou null si le joueur ne peut pas les lire
      */
     public String readActivityLogs() {
         if (!canOpenActivityLogs()) {

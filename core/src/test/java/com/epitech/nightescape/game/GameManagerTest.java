@@ -332,6 +332,29 @@ class GameManagerTest {
         assertTrue(session.canEnter("volunteer_badge"));
     }
 
+    @Test
+    void pascalAccountIsNotRestoredWithoutTheNote() {
+        GameManager session = new GameManager();
+
+        assertFalse(session.tryRestorePascalAccount("MORDOR"));
+    }
+
+    @Test
+    void pascalAccountIsRestoredWithTheNoteAndTheRightWord() {
+        GameManager session = new GameManager();
+        session.readMap();
+
+        assertTrue(session.tryRestorePascalAccount("MORDOR"));
+    }
+
+    @Test
+    void pascalAccountStaysLockedWithAWrongWord() {
+        GameManager session = new GameManager();
+        session.readMap();
+
+        assertFalse(session.tryRestorePascalAccount("Gondor"));
+    }
+
     // Tests de Hugo
 
     @Test
@@ -384,5 +407,70 @@ class GameManagerTest {
         assertNotNull(session.getReminderNotifier());
         assertTrue(session.getReminderNotifier().getNotifications().isEmpty());
         assertNotNull(oldNotifier);
+    }
+
+    // Tests du mini-jeu du bug (Thomas et Kylian, PC du Meetup)
+
+    @Test
+    void thomasAndKylianAreInTheMeetup() {
+        assertTrue(session.isNpcIn(NpcId.THOMAS, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.KYLIAN, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.THOMAS_KYLIAN, RoomId.MEETUP));
+    }
+
+    @Test
+    void thomasAndKylianAreNotInTheOpenSpace() {
+        assertFalse(session.isNpcIn(NpcId.THOMAS, RoomId.OPEN_SPACE));
+        assertFalse(session.isNpcIn(NpcId.KYLIAN, RoomId.OPEN_SPACE));
+    }
+
+    @Test
+    void thomasCanBeTalkedToInTheMeetup() {
+        session.enterRoom(RoomId.MEETUP);
+
+        assertNotNull(session.talkTo(NpcId.THOMAS));
+    }
+
+    @Test
+    void thomasCannotBeTalkedToOutsideTheMeetup() {
+        assertNull(session.talkTo(NpcId.THOMAS));
+    }
+
+    @Test
+    void bugGameStaysClosedWhenQuestFiveIsNotInProgress() {
+        session.enterRoom(RoomId.MEETUP);
+
+        assertNull(session.openBugGame());
+    }
+
+    @Test
+    void bugAnswerIsRefusedWhenQuestFiveIsNotInProgress() {
+        session.enterRoom(RoomId.MEETUP);
+
+        assertNull(session.submitBugAnswer("2"));
+        assertFalse(session.hasBugDialoguePending());
+    }
+
+    @Test
+    void noBugDialogueIsPendingAtTheStart() {
+        assertFalse(session.hasBugDialoguePending());
+    }
+
+    @Test
+    void noEasterEggIsPendingAtTheStart() {
+        assertFalse(session.consumeEasterEggPending());
+    }
+
+    @Test
+    void easterEggDoesNotStartWithoutRepairingTheBug() {
+        session.enterRoom(RoomId.MEETUP);
+
+        String line = session.talkTo(NpcId.THOMAS);
+
+        while (line != null) {
+            line = session.talkTo(NpcId.THOMAS);
+        }
+
+        assertFalse(session.consumeEasterEggPending());
     }
 }

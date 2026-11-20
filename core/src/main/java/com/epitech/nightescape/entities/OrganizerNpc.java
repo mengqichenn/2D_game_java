@@ -34,7 +34,7 @@ public class OrganizerNpc extends Npc {
             "Surtout prends en soin !",
             "Et si tu trouves d'autres gâteaux, n'hésite pas à me les ramener, je pourrais peut-être t'aider.",
 
-            "D'ailleurs on attend encore Pon, on a retrouvé son badge dans les couloirs mais on ne l'a pas vu depuis quelques jours. Si tu le vois tu pourras me faire signe ?"
+            "D'ailleurs on attend encore Pon, on a retrouvé son badge dans les couloirs mais on ne l'a pas vu depuis quelques jours. Si tu le vois, n'hésite pas à me faire signe."
         );
         return badge;
     }
@@ -54,7 +54,11 @@ public class OrganizerNpc extends Npc {
 
     @Override
     public void interact(Player player) {
-        lastLines = dialogue;
+        if (player.getInventory().has("student_badge")) {
+            lastLines = List.of("Tu as des nouvelles de Pon ?");
+        } else {
+            lastLines = dialogue;
+        }
     }
 
     @Override

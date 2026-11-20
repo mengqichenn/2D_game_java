@@ -70,6 +70,14 @@ public class GameScreen implements Screen {
     /** L'horloge en haut à gauche. */
     private HudClock hud;
 
+    /** La vue du badge de PON. */
+    private PonBadgeView ponBadgeView;
+
+    /** Vue de l'easter egg : affiche Hugo à la fin de la quête de Thomas et Kylian. */
+    private EasterEggView easterEggView;
+
+    /** Son « hihi » de Michael Jackson, joué en boucle dans le Meetup une fois l'easter egg de Hugo déclenché. */
+    private MeetupSound meetupSound;
 
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
@@ -77,6 +85,11 @@ public class GameScreen implements Screen {
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
 
+    /** La fenêtre du mini-jeu du bug (PC du Meetup). */
+    private CodeBugView codeBugView;
+
+    /** La vue de l'ordinateur dans la salle TV. */
+    private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -98,9 +111,15 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
+        ponBadgeView = new PonBadgeView();
+        easterEggView = new EasterEggView();
+        meetupSound = new MeetupSound();
         terminalView = new TaraTerminalView();
+        codeBugView = new CodeBugView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, mapView);
+        tvRoomComputerView = new TvRoomComputerView();
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, mapView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -113,12 +132,27 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         handleGlobalKeys();
+        session.update(delta);          // le modèle vérifie si la partie est finie
         controller.update(delta);
+        // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
+        meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
         RoomExit exit = controller.takePendingExit();
         if (exit != null) {
             changeRoom(exit);
         }
         draw();
+    }
+
+    /**
+     * Donne le volume de la musique choisi dans les réglages du modèle.
+     *
+     * @return le volume (0 si le son est coupé)
+     */
+    private float soundVolume() {
+        if (session.getSettings().isMuted()) {
+            return 0f;
+        }
+        return session.getSettings().getMusicVolume();
     }
 
     /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */
@@ -169,7 +203,11 @@ public class GameScreen implements Screen {
             case MEETUP:
                 return MeetupLayout.create();
             case ADRIEN_OFFICE:
-                return AdrienOfficeLayout.create();
+                return AdrienOfficeLayout.create(
+                    () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
+                );
+            case BASEMENT:
+                return BasementLayout.create();
             case OPEN_SPACE:
             default:
                 return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
@@ -186,7 +224,14 @@ public class GameScreen implements Screen {
         mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        ponBadgeView.render(batch);
+        // Hugo est sur la télé du Meetup : on ne le dessine que dans cette salle.
+        if (session.getCurrentRoom() == RoomId.MEETUP) {
+            easterEggView.render(batch);
+        }
         terminalView.render(batch);
+        codeBugView.render(batch);
+        tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -218,9 +263,10 @@ public class GameScreen implements Screen {
     public void resume() {
     }
 
-    /** Rien à faire quand l'écran est caché. */
+    /** Coupe le son et arrête de recevoir les touches quand l'écran est caché. */
     @Override
     public void hide() {
+        meetupSound.update(false, 0f);
 
         // Quand l'écran est caché, on ne reçoit plus les événements clavier.
         if (Gdx.input.getInputProcessor() == controller) {
@@ -243,7 +289,12 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        ponBadgeView.dispose();
+        easterEggView.dispose();
+        meetupSound.dispose();
         terminalView.dispose();
+        codeBugView.dispose();
+        tvRoomComputerView.dispose();
         mapView.dispose();
     }
 }
