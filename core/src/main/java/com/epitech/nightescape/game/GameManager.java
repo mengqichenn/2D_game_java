@@ -64,6 +64,7 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+    private boolean ponBadgePending;
 
     private boolean directorMet = false;
 
@@ -204,6 +205,7 @@ public class GameManager {
         directorMet = false;
 
         bartTradePending = false;
+        ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
 
@@ -695,6 +697,7 @@ public class GameManager {
             if (bart.trade(cake, player) != null) {
                 player.getInventory().remove(cake);
                 bartTradePending = true;
+                ponBadgePending = true;
             }
 
         } else {
@@ -894,8 +897,21 @@ public class GameManager {
     }
 
     /**
+     * Indique si le badge de Pon doit s'afficher à la fin du dialogue avec Bart.
+     * Le drapeau est remis à faux après lecture : l'affichage ne se fait qu'une fois.
+     *
+     * @return vrai si Bart vient de parler de Pon et que le badge n'a pas encore été montré
+     */
+    public boolean consumePonBadgePending() {
+        boolean pending = ponBadgePending;
+        ponBadgePending = false;
+        return pending;
+    }
+
+    /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
-     * @return
+     *
+     * @return vrai si la salle permet la lecture et que la quête est en cours ou le document déjà obtenu
      */
     public boolean canOpenActivityLogs(){
         Room room = player.getCurrentRoom();
@@ -911,7 +927,8 @@ public class GameManager {
 
     /**
      * Lecture des journaux d'activité (LogFile) termine la quête ActivityLogsQuest si elle est en cours.
-     * @return
+     *
+     * @return le texte des journaux, ou null si le joueur ne peut pas les lire
      */
     public String readActivityLogs() {
         if (!canOpenActivityLogs()) {
