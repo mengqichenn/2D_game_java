@@ -45,6 +45,9 @@ public class GameController extends InputAdapter{
 
     /** La vue du badge de PON. */
     private final PonBadgeView ponBadgeView;
+    
+    /** La vue de l'easter egg de Hugo. */
+    private final EasterEggView easterEggView;
 
     /** Indique si le badge de PON est en attente d'être affiché. */
 
@@ -83,6 +86,7 @@ public class GameController extends InputAdapter{
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
      * @param ponBadgeView la vue du badge de PON
+     * @param easterEggView la vue de l'easter egg de Hugo
      * @param codeBugView la fenêtre du mini-jeu du bug (PC du Meetup)
      * @param mapView   la carte agrandie de la salle Tolkien
      */
@@ -93,6 +97,7 @@ public class GameController extends InputAdapter{
                           HudClock hud, 
                           InventoryView inventory,
                           PonBadgeView ponBadgeView,
+                          EasterEggView easterEggView,
                           TaraTerminalView terminalView,
                           CodeBugView codeBugView,
                           TvRoomComputerView tvRoomComputerView,
@@ -104,6 +109,7 @@ public class GameController extends InputAdapter{
         this.hud = hud;
         this.inventory = inventory;
         this.ponBadgeView = ponBadgeView;
+        this.easterEggView = easterEggView;
         this.terminalView = terminalView;
         this.codeBugView = codeBugView;
         this.tvRoomComputerView = tvRoomComputerView;
@@ -496,6 +502,13 @@ public class GameController extends InputAdapter{
             if (id == NpcId.BART && session.consumePonBadgePending()) {
                 dialogue.hide();
                 ponBadgeView.open();
+                return;
+            }
+
+            // le dialogue de Thomas et Kylian est terminé, on affiche l'easter egg de Hugo
+            if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && session.consumeEasterEggPending()) {
+                dialogue.hide();
+                easterEggView.open();
                 return;
             }
 
