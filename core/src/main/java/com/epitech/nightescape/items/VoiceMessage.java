@@ -10,8 +10,14 @@ public class VoiceMessage extends Document {
             "voice_message",
             "Message vocal",
             "Message vocal enregistré par Pon, qui pourrait contenir des informations importantes sur ce qui s'est passé.",
-            "CONTENT DE MESSAGE VOCAL"      
-            // ====!!! à remplacer par le contenu réel du message vocal si nécessaire !!!====
+            "Message vocal — destinataires : Tara et l’équipe\n\n"
+                + "C’est Pon. J’ai trouvé l’historique des modifications sur le PC d’Hugo. "
+                + "Son compte a changé les règles d’accès juste avant le blocage… "
+                + "et il a essayé d’effacer les traces.\n"
+                + "Je copie le rapport pour vous l’envoyer. Il faut que vous le voyiez avant qu’il—\n\n"
+                + "[bruit de porte]\n"
+                + "Oh non… Hugo est revenu ! Il sait que j’ai trouvé le fichier. Je dois—\n"
+                + "[fin de l’enregistrement]"
         );
     }
 
