@@ -363,8 +363,25 @@ class GameManagerTest {
     }
 
     @Test
-    void hugoAppearsWhenEnteringTheBasement() {
+    void hugoDoesNotAppearWhenEnteringTheBasement() {
     session.enterRoom(RoomId.BASEMENT);
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoAppearsWhenHeArrives() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    session.hugoArrives();
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoArrivingTwiceChangesNothing() {
+    session.hugoArrives();
+    session.hugoArrives();
 
     assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
     }
@@ -372,6 +389,7 @@ class GameManagerTest {
    @Test
     void hugoStaysInTheBasementWhenPlayerLeaves() {
     session.enterRoom(RoomId.BASEMENT);
+    session.hugoArrives();
 
     assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
 
@@ -384,6 +402,7 @@ class GameManagerTest {
     @Test
     void hugoIsNotPresentAfterRestart() {
     session.enterRoom(RoomId.BASEMENT);
+    session.hugoArrives();
 
     session.restart();
 

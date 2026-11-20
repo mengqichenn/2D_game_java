@@ -283,18 +283,22 @@ public class GameManager {
             taraRoom = RoomId.HUB;
         }
 
-        if (room == RoomId.BASEMENT && !hugo.isPresent()) {
-             hugo.arrive();
-}
-
         currentRoom = room;
         player.setCurrentRoom(destination);
-        if (room == RoomId.BASEMENT) {
-            hugo.arrive();
-        }
 
         clock.spend(ActionCost.ENTER_ROOM);
         updateBasementQuest(room);
+    }
+
+    /**
+     * Fait arriver Hugo au sous-sol. Il n'est pas là quand le joueur entre : il
+     * arrive pendant que le joueur découvre les preuves (message vocal de Pon).
+     * Sans effet s'il est déjà arrivé.
+     */
+    public void hugoArrives() {
+        if (!hugo.isPresent()) {
+            hugo.arrive();
+        }
     }
 
     /**
