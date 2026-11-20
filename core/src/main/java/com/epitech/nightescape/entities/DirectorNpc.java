@@ -17,7 +17,7 @@ public class DirectorNpc extends Npc{
         present = true;
         dialogue = List.of(
             "Bonsoir ! Tu es bien là pour l'organisation de la soirée ?",
-            "Parfait je te note présent.",
+            "Parfait je te note présente.",
             "Tu peux aller voir Bart pour récupérer ton badge. Il devrait être dans le foyer.",
             "Bon courage, et encore merci !"
         );
@@ -33,7 +33,7 @@ public class DirectorNpc extends Npc{
             lastLines = dialogue;
         } else {
             lastLines = List.of (
-                "Tu es déjà venu, je n'ai plus rien à te donner !"
+                "Tu es déjà venue, je n'ai plus rien à te donner !"
             );
         }
     }

@@ -70,6 +70,8 @@ public class GameScreen implements Screen {
     /** L'horloge en haut à gauche. */
     private HudClock hud;
 
+    /** La vue du badge de PON. */
+    private PonBadgeView ponBadgeView;
 
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
@@ -80,6 +82,8 @@ public class GameScreen implements Screen {
     /** La fenêtre du mini-jeu du bug (PC du Meetup). */
     private CodeBugView codeBugView;
 
+    /** La vue de l'ordinateur dans la salle TV. */
+    private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -101,10 +105,13 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
+        ponBadgeView = new PonBadgeView();
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, terminalView, codeBugView, mapView);
+        tvRoomComputerView = new TvRoomComputerView();
+        mapView = new MapZoomView();
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, terminalView, codeBugView, tvRoomComputerView, mapView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -174,7 +181,9 @@ public class GameScreen implements Screen {
             case MEETUP:
                 return MeetupLayout.create();
             case ADRIEN_OFFICE:
-                return AdrienOfficeLayout.create();
+                return AdrienOfficeLayout.create(
+                    () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
+                );
             case BASEMENT:
                 return BasementLayout.create();
             case OPEN_SPACE:
@@ -193,8 +202,10 @@ public class GameScreen implements Screen {
         mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        ponBadgeView.render(batch);
         terminalView.render(batch);
         codeBugView.render(batch);
+        tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -251,8 +262,10 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        ponBadgeView.dispose();
         terminalView.dispose();
         codeBugView.dispose();
+        tvRoomComputerView.dispose();
         mapView.dispose();
     }
 }

@@ -43,8 +43,17 @@ public class GameController extends InputAdapter{
     /** Le panneau de l'inventaire (touche I). */
     private final InventoryView inventory;
 
+    /** La vue du badge de PON. */
+    private final PonBadgeView ponBadgeView;
+
+    /** Indique si le badge de PON est en attente d'être affiché. */
+    private boolean ponBadgePending = false;
+
     /** Le jeu de terminal de Tara dans le hub. */
-    private TaraTerminalView terminalView;
+    private final TaraTerminalView terminalView;
+
+    /** L'écran de l'ordinateur de la salle TV. */
+    private final TvRoomComputerView tvRoomComputerView;
 
     /** La fenêtre du mini-jeu du bug de Thomas et Kylian (PC du Meetup). */
     private final CodeBugView codeBugView;
@@ -57,6 +66,9 @@ public class GameController extends InputAdapter{
 
     /** Indique si le message sur le bonbon est visible. */
     private boolean candyMessageVisible = false;
+
+    /** Indique si le message (inventaire)sur le badge de PON est visible. */
+    private boolean badgeMessageVisible = false;
 
     /** Vrai pendant que le joueur tape le mot pour Pascal. */
     private boolean typing = false;
@@ -71,6 +83,7 @@ public class GameController extends InputAdapter{
      * @param dialogue  la boîte de dialogue à mettre à jour
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
+     * @param ponBadgeView la vue du badge de PON
      * @param codeBugView la fenêtre du mini-jeu du bug (PC du Meetup)
      * @param mapView   la carte agrandie de la salle Tolkien
      */
@@ -80,8 +93,10 @@ public class GameController extends InputAdapter{
                           DialogueBox dialogue, 
                           HudClock hud, 
                           InventoryView inventory,
+                          PonBadgeView ponBadgeView,
                           TaraTerminalView terminalView,
                           CodeBugView codeBugView,
+                          TvRoomComputerView tvRoomComputerView,
                           MapZoomView mapView) {
         this.session = session;
         this.room = room;
@@ -89,8 +104,10 @@ public class GameController extends InputAdapter{
         this.dialogue = dialogue;
         this.hud = hud;
         this.inventory = inventory;
+        this.ponBadgeView = ponBadgeView;
         this.terminalView = terminalView;
         this.codeBugView = codeBugView;
+        this.tvRoomComputerView = tvRoomComputerView;
         this.mapView = mapView;
     }
 
@@ -103,6 +120,16 @@ public class GameController extends InputAdapter{
         // Saisie du mot pour Pascal : les touches servent à écrire, pas à bouger
         if (typing) {
             handleTyping();
+            return;
+        }
+
+        // Badge de Pon : F2 le ferme
+        if (ponBadgeView.isVisible()){
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                ponBadgeView.close();
+                dialogue.show("Objet", "Tu as reçu ton badge et le badge de Pon dans ton inventaire.");
+                badgeMessageVisible = true;
+            }
             return;
         }
 
@@ -127,6 +154,23 @@ public class GameController extends InputAdapter{
                     } else if (result != null) {
                         codeBugView.setOutput(result);
                     }
+                }
+            }
+            return;
+        }
+
+
+        if (tvRoomComputerView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                tvRoomComputerView.close();
+                return;
+            }
+
+            if (!tvRoomComputerView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                String logs = session.readActivityLogs();
+                
+                if (logs != null) {
+                    tvRoomComputerView.showLogs(logs);
                 }
             }
             return;
@@ -183,6 +227,13 @@ public class GameController extends InputAdapter{
             return;
         }
 
+        // E appuyé : si le message sur le badge de Pon (objet reçu dans l'inventaire) est visible, on ferme le dialogue
+        if (badgeMessageVisible) {
+            dialogue.hide();
+            badgeMessageVisible = false;
+            return;
+        }
+
         if (!act()) {
             dialogue.hide();
         }
@@ -228,6 +279,16 @@ public class GameController extends InputAdapter{
         if (exit != null) {
             if (!session.isTaraMet()) {
                 dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
+
+            // Vérouillage de Foyer et MeetUp si le joueur n'a pas rencontré Adrien
+            if (exit.getTargetRoom() == RoomId.FOYER && !session.isDirectorMet()) {
+                dialogue.show("Accès limité", "Tu devrais d’abord aller te présenter à Adrien.");
+                return true;
+            }
+            if (exit.getTargetRoom() == RoomId.MEETUP && !session.isDirectorMet()) {
+                dialogue.show("Accès limité", "Tu devrais d’abord aller te présenter à Adrien.");
                 return true;
             }
             if (exit.getTargetRoom() == RoomId.BASEMENT && !session.canEnterBasement()) {
@@ -276,6 +337,21 @@ public class GameController extends InputAdapter{
             openBugGame();
             return true;
         }
+
+        if (isIn(room.getComputerZone())) {
+            if (session.canOpenActivityLogs()){
+                dialogue.hide();
+
+                if (inventory.isVisible()) {
+                    inventory.toggle();  // ferme l'inventaire si ouvert
+                }
+                tvRoomComputerView.open();
+            } else {
+                dialogue.show("Ordinateur", "Il n'y a rien d'intéressant ici.");
+            }
+            return true;
+        }
+
         return false;
     }
 
@@ -380,6 +456,11 @@ public class GameController extends InputAdapter{
      * Action « récupérer la clé principale » : le modèle décide, le contrôleur affiche.
      */
     private void pickUpMasterKey() {
+        if (session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID)){
+            dialogue.hide();
+            return;
+        }
+
         if (session.tryRecoveryMasterKey()) {
             dialogue.show("Objet", "Tu as récupéré la clé principale.");
         } else if (session.isDirectorPresent()) {
@@ -407,11 +488,23 @@ public class GameController extends InputAdapter{
 
         String line = session.talkTo(id);
 
+        // Quand Bart sort la réplique sur Pon, on met le badge de Pon en attente d'affichage.
+        if (id == NpcId.BART && line != null && line.contains("on a retrouvé son badge dans les couloirs")) {
+            ponBadgePending = true;
+        }
+
         boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
 
         refreshClock();
 
         if (line == null) {
+            // le dialogue avec Bart est terminé, on affiche le badge de Pon
+            if (id == NpcId.BART && ponBadgePending) {
+                ponBadgePending = false;
+                dialogue.hide();
+                ponBadgeView.open();
+                return;
+            }
 
             // le dialogue est terminé : on peut lancer le mini-jeu de Tara
             if (id == NpcId.TARA) {

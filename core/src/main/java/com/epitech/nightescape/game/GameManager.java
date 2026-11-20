@@ -65,6 +65,8 @@ public class GameManager {
     private boolean taraMet;
     private boolean bartTradePending;
 
+    private boolean directorMet = false;
+
     private RoomId currentRoom;
     private RoomId taraRoom;
 
@@ -199,6 +201,7 @@ public class GameManager {
 
         bartMet = false;
         taraMet = false;
+        directorMet = false;
 
         bartTradePending = false;
         terminalDialoguePending = false;
@@ -365,6 +368,10 @@ public class GameManager {
         return taraMet;
     }
 
+    /** @return true si le joueur a déjà vu Adrien */
+    public boolean isDirectorMet() {
+        return directorMet;
+    }
 
     /** @return true si Adrien est présent */
     public boolean isDirectorPresent() {
@@ -611,6 +618,11 @@ public class GameManager {
         }
 
         npcLine = 0;
+
+        if (id == NpcId.ADRIEN) {
+            directorMet = true;
+        }
+
         return null;
     }
 
@@ -886,8 +898,14 @@ public class GameManager {
      * @return
      */
     public boolean canOpenActivityLogs(){
-        // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
-        return questLog.getCurrent() instanceof ActivityLogsQuest || player.getInventory().has("activity_logs");
+        Room room = player.getCurrentRoom();
+
+        return room != null
+                // Le joueur peut ouvrir les journaux d'activité si la salle permet l'interaction READ_ACTIVITY_LOGS
+                && room.allows(InteractionType.READ_ACTIVITY_LOGS)
+                // Le joueur peut ouvrir les journaux d'activité si la quête ActivityLogsQuest est en cours ou si le joueur possède déjà le document LogFile.
+                && (questLog.getCurrent() instanceof ActivityLogsQuest 
+                    || player.getInventory().has("activity_logs"));
     }
 
 

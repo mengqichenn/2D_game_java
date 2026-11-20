@@ -8,7 +8,7 @@ import com.epitech.nightescape.entities.Player;
 public class StudentBadge extends Item {
     
     public StudentBadge() {
-        super("student_badge", "Badge étudiant", "Badge d'un étudiant mystèrieusement disparu, il vous donne des informations sur Pon.");
+        super("student_badge", "Badge de Pon", "Badge d'un étudiant mystèrieusement disparu, il vous donne des informations sur Pon.");
     }
 
     @Override
