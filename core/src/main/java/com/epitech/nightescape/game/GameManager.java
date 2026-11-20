@@ -543,8 +543,7 @@ public class GameManager {
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */
     public boolean canEnterBasement() {
-        SecurityDoor door = findBasementDoor();
-        return door != null && door.canPass(player);
+        return true;    // TEMPORAIREMENT le temps de developpement
     }
 
 

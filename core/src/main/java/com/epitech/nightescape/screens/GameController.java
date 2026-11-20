@@ -11,6 +11,13 @@ import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 import com.epitech.nightescape.minigames.MiniGame;
+import com.epitech.nightescape.items.Document;
+import com.epitech.nightescape.items.ProjectCopy;
+import com.epitech.nightescape.items.ErrorFile;
+import com.epitech.nightescape.items.PonNotes;
+import com.epitech.nightescape.items.VoiceMessage;
+
+import java.util.List;
 
 /**
  * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameManager})
@@ -63,6 +70,17 @@ public class GameController extends InputAdapter{
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
 
+    /** La vue du bureau de l'ordinateur dans le sous-sol. */
+    private final BasementDesktopView basementDesktopView;
+
+    private final List<Document> basementDocuments = List.of(
+        new ProjectCopy(),
+        new ErrorFile(),
+        new PonNotes(),
+        new VoiceMessage()
+    );
+    private int selectedBasementDocument = -1;
+
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
 
@@ -99,8 +117,9 @@ public class GameController extends InputAdapter{
                           PonBadgeView ponBadgeView,
                           EasterEggView easterEggView,
                           TaraTerminalView terminalView,
-                          CodeBugView codeBugView,
+                          CodeBugView codeBugView, 
                           TvRoomComputerView tvRoomComputerView,
+                          BasementDesktopView basementDesktopView,
                           MapZoomView mapView) {
         this.session = session;
         this.room = room;
@@ -113,6 +132,7 @@ public class GameController extends InputAdapter{
         this.terminalView = terminalView;
         this.codeBugView = codeBugView;
         this.tvRoomComputerView = tvRoomComputerView;
+        this.basementDesktopView = basementDesktopView;
         this.mapView = mapView;
     }
 
@@ -164,6 +184,29 @@ public class GameController extends InputAdapter{
             return;
         }
 
+
+        if (basementDesktopView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                basementDesktopView.close();
+                return;
+            }
+            // La touche E ouvre le premier document
+            if (!basementDesktopView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                selectedBasementDocument = 0;
+                showSelectedBasementDocument();
+                return;
+            }
+
+            if (basementDesktopView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.A)) {
+                selectedBasementDocument = 
+                    (selectedBasementDocument - 1 + basementDocuments.size()) % basementDocuments.size();
+                showSelectedBasementDocument();
+            } else if (basementDesktopView.isReading() &&Gdx.input.isKeyJustPressed(Input.Keys.D)){
+                selectedBasementDocument = (selectedBasementDocument + 1) % basementDocuments.size();
+                showSelectedBasementDocument();
+            }
+            return;
+        }
 
         if (tvRoomComputerView.isVisible()) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
@@ -344,12 +387,16 @@ public class GameController extends InputAdapter{
         }
 
         if (isIn(room.getComputerZone())) {
-            if (session.canOpenActivityLogs()){
-                dialogue.hide();
+            dialogue.hide();
 
-                if (inventory.isVisible()) {
+            if (inventory.isVisible()) {
                     inventory.toggle();  // ferme l'inventaire si ouvert
-                }
+            }
+
+            if (session.getCurrentRoom() == RoomId.BASEMENT) {
+                selectedBasementDocument = -1;
+                basementDesktopView.open();
+            } else if (session.getCurrentRoom() == RoomId.TV_ROOM && session.canOpenActivityLogs()) {
                 tvRoomComputerView.open();
             } else {
                 dialogue.show("Ordinateur", "Il n'y a rien d'intéressant ici.");
@@ -549,6 +596,19 @@ public class GameController extends InputAdapter{
         }
         return "Elle est verrouillée.";
     }
+
+    private void showSelectedBasementDocument() {
+        Document document = basementDocuments.get(selectedBasementDocument);
+        basementDesktopView.showDocument(document.getName(), document.read());
+
+        if (document instanceof VoiceMessage) {
+            basementDesktopView.playVoiceMessage(
+                ((VoiceMessage) document).getAudioPath()
+            );
+        } else {
+            basementDesktopView.stopVoiceMessage();
+        }
+}
 
     /** Recopie l'heure du modèle vers l'affichage. */
     private void refreshClock() {
