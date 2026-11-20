@@ -2,6 +2,7 @@ package com.epitech.nightescape.world;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.epitech.nightescape.entities.Player;
 import org.junit.jupiter.api.Test;
@@ -10,9 +11,9 @@ import org.junit.jupiter.api.Test;
 class StairsTest {
 
     // Deux couloirs reliés par l'escalier, et une salle qui n'en fait pas partie
-    private final Room corridor4 = new Room("corridor4", 4, false);
-    private final Room corridor3 = new Room("corridor3", 3, false);
-    private final Room foyer = new Room("foyer", 4, false);
+    private final Room corridor4 = new Room("corridor4", 4);
+    private final Room corridor3 = new Room("corridor3", 3);
+    private final Room foyer = new Room("foyer", 4);
 
     private Stairs newStairs() {
         return new Stairs(4, 3, corridor4, corridor3);
@@ -69,4 +70,12 @@ class StairsTest {
         stairs.use(player);
         assertSame(corridor4, player.getCurrentRoom());
     }
+
+    @Test
+    void returnsCorrectFloorNumbers() {
+    Stairs stairs = newStairs();
+
+    assertEquals(4, stairs.getFromFloor());
+    assertEquals(3, stairs.getToFloor());
+    }   
 }

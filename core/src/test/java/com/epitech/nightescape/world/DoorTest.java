@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /** Tests de {@link Door}. */
 class DoorTest {
 
-    private final Room target = new Room("tv_room", 5, true);
+    private final Room target = new Room("tv_room", 5);
 
     // Un joueur qui a la clé principale dans son inventaire
     private Player playerWithMasterKey() {

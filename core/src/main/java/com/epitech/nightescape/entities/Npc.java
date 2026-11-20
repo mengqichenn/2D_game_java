@@ -5,7 +5,6 @@ import java.util.List;
 import com.epitech.nightescape.commands.Command;
 import com.epitech.nightescape.game.ClockObserver;
 import com.epitech.nightescape.quests.Quest;
-import com.epitech.nightescape.world.Room;
 
 /** NPC présent dans une salle */
 public abstract class Npc extends Character implements ClockObserver {
@@ -20,11 +19,6 @@ public abstract class Npc extends Character implements ClockObserver {
 
     /** Les répliques à afficher après la dernière interaction (une par entrée). */
     public abstract List<String> getLastLines();
-
-    /** Déplacement NPC dans autre salle */
-    public void moveTo(Room room) {
-        // TODO jour 3
-    }
 
     /** Indique si NPC présent */
     public boolean isPresent() {
@@ -41,9 +35,13 @@ public abstract class Npc extends Character implements ClockObserver {
         return dialogue;
     }
 
-    /** Gestion time pour DirectorNpc */
+    /**
+     * Appelée par l'horloge quand le temps avance.
+     * Par défaut un PNJ ne réagit pas au temps : seul DirectorNpc redéfinit cette méthode.
+     */
     @Override
     public void onTimeChanged(int minutes) {
-        // TODO jour 5
+        //rien ici
     }
+
 }

@@ -9,7 +9,7 @@ public class LogFileTest {
     void logFileReturnsCorrectContent() {
         LogFile logFile = new LogFile();
 
-        assertTrue(logFile.read().contains("HUGO KNOWS WHAT HAPPENED"));
+        assertTrue(logFile.read().contains("AIDEZ-MOI"));
     }
     
 }

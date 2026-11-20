@@ -27,7 +27,7 @@ public class LogisticsNpc extends Npc {
         present = true;
         dialogue = List.of(
             "Salut ! Tu viens d'arriver ?",
-            "Vas te présenter au directeur ! Il faut qu'il te note présente."
+            "Vas te présenter au directeur au 5ème étage ! Il faut qu'il te note présente."
         );
     }
 
@@ -56,9 +56,9 @@ public class LogisticsNpc extends Npc {
 
         keysRevealed = true;
         lastLines = List.of(
-            "Merci pour le terminal ! Il me manque plus que les documents de livraison...",
-            "Ils sont dans le bureau d'Adrien, au 5ème. Ils doivent être à côté des clés de secours.",
-            "Comme je peux pas bouger du Hub, ça te dérangerait d'aller me les chercher ?"
+            "Merci pour le terminal ! Il ne me manque plus que les documents de livraison...",
+            "Ils sont dans le bureau d'Adrien, au 5ème. Ils doivent être à côté de son PC.",
+            "Comme je ne peux pas bouger du Hub, ça te dérangerait d'aller me les chercher ?"
         );
     }
 

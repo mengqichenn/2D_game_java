@@ -6,18 +6,22 @@ import com.epitech.nightescape.world.Room;
 /** Player controlé */
 public class Player extends Character {
 
-    private Gender gender;
     private Inventory inventory = new Inventory();
     private Room currentRoom;
 
-    /** Deplace player dans la direction donnée. */
-    public void move(Direction direction) {
-        // TODO jour 2
-    }
-
-    /** Interaction player-PNJ */
+    /**
+     * Fait parler le joueur à un PNJ.
+     * Ne fait rien s'il n'y a personne devant le joueur,
+     * ou si le PNJ n'est pas encore présent dans la salle.
+     */
     public void interact(Npc target) {
-        // TODO jour 2
+        if (target == null) {
+            return;
+        }
+        if (!target.isPresent()) {
+            return;
+        }
+        target.interact(this);
     }
 
     /** Inventaire player */
@@ -37,6 +41,6 @@ public class Player extends Character {
 
     @Override
     public void update(float delta) {
-        // TODO jour 2
+        // rien à faire ici : c'est PlayerView qui déplace et dessine le joueur
     }
 }

@@ -8,6 +8,10 @@ public enum NpcId {
     BART,
     PASCAL,
     TARA,
-    ADRIEN
-
+    ADRIEN,
+    THOMAS,
+    KYLIAN,
+    HUGO,
+    PON,
+    THOMAS_KYLIAN
 }

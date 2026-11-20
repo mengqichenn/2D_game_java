@@ -4,9 +4,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
 
-public class AdrienOfficeRoom {
+import java.util.function.BooleanSupplier;  // collision conditionnelle
 
-    public static RoomLayout create() {
+public class AdrienOfficeLayout {
+
+    public static RoomLayout create(BooleanSupplier adrienIsHere) {
         RoomLayout room = new RoomLayout("rooms/adrien_office.png");
         room.setPlayerScale(1.3f); // la joueuse est 1.3 fois plus grande que dans les autres salles
 
@@ -15,7 +17,7 @@ public class AdrienOfficeRoom {
         walls.add(746, 230, 730, 140);     // bureau d'Adrien, pieds compris
         walls.add(650, 225, 155, 145);      // chaise
         walls.add(0, 0, 20, 370);        // mur gauche
-        walls.add(1000, 100, 140, 80);     // pieds d'Adrien
+        walls.addIf(adrienIsHere, 1000, 100, 140, 80);     // pieds d'Adrien
         walls.add(100, 345, 100, 68);     // base du ventilateur;
         walls.add(545, 370, 350, 60);     // base de l'étagère
         // collisions devant la porte de sortie

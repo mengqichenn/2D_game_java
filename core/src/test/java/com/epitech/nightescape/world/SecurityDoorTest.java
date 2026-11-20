@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 /** Tests de {@link SecurityDoor}. */
 class SecurityDoorTest {
 
-    private final Room basement = new Room("basement", -1, true);
+    private final Room basement = new Room("basement", -1);
 
     // Un joueur qui a les 4 objets, sauf celui à la position "skipped" (-1 = aucun)
     private Player playerWithItemsExcept(int skipped) {
