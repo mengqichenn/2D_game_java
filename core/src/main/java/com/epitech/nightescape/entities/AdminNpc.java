@@ -54,12 +54,12 @@ public class AdminNpc extends Npc {
     }
 
     /**
-    * Dit si le compte de Pascal est encore bloqué.
-    *
-    * @return vrai tant que le bon mot n'a pas été donné
-    */
+     * Dit si le compte de Pascal est encore bloqué.
+     *
+     * @return vrai tant que le bon mot n'a pas été donné
+     */
     public boolean isAccountLocked() {
-    return accountLocked;
+        return accountLocked;
     }
 
 
@@ -68,11 +68,11 @@ public class AdminNpc extends Npc {
     }
 
     /**
-    * Pascal parle au joueur. Tant que son compte est bloqué, il redit son intro.
-    * Une fois débloqué, on garde sa réplique de remerciement.
-    *
-    * @param player le joueur qui lui parle
-    */
+     * Pascal parle au joueur. Tant que son compte est bloqué, il redit son intro.
+     * Une fois débloqué, on garde sa réplique de remerciement.
+     *
+     * @param player le joueur qui lui parle
+     */
     @Override
     public void interact(Player player) {
         if (accountLocked) {
@@ -82,6 +82,7 @@ public class AdminNpc extends Npc {
     
     @Override
     public void update(float delta) {
+        // Pascal ne bouge pas de la salle Tolkien
     }
     
 }

@@ -34,6 +34,13 @@ public class AdminNpcTest {
     }
 
     @Test
+    public void refuseWithoutWord() {
+        AdminNpc pascal = new AdminNpc();
+
+        assertFalse(pascal.restoreAccount(new PasswordNote(), null));
+    }
+
+    @Test
     public void wordIsAcceptedWhateverTheCaseOrSpaces() {
         AdminNpc pascal = new AdminNpc();
 
