@@ -984,6 +984,7 @@ public class GameManager {
                 if (game.isWon()) {
                     questLog.complete(currentQuest);
                     hugo.confess();
+                    freePon();
                     status = GameStatus.VICTORY;
                 } else {
                     status = GameStatus.GAME_OVER;
@@ -1042,6 +1043,17 @@ public class GameManager {
         pon.free();
         }
     }
+
+
+    /**
+     * Indique si Pon a été libéré (après la victoire à la défense finale).
+     *
+     * @return vrai si Pon est libre
+     */
+    public boolean isPonFreed() {
+        return pon.isFreed();
+    }
+    
     /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
      *
