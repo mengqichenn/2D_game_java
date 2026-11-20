@@ -473,4 +473,37 @@ class GameManagerTest {
 
         assertFalse(session.consumeEasterEggPending());
     }
+
+    // Tests de Pon
+
+    @Test
+    void ponIsPresentInTheBasementAtTheStart() {
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    }   
+
+    @Test
+    void ponIsNotPresentOutsideTheBasement() {
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.OPEN_SPACE));
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.HUB));
+    }
+
+    @Test
+    void ponRemainsInTheBasementWhenPlayerLeaves() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+
+    session.enterRoom(RoomId.HUB);
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.HUB));
+    }
+
+    @Test
+    void ponIsPresentAgainAfterRestart() {
+    session.restart();
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    }
+
 }

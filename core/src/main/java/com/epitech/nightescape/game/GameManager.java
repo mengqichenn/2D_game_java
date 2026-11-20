@@ -21,7 +21,7 @@ import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
 import com.epitech.nightescape.world.Door;
 import com.epitech.nightescape.world.SecurityDoor;
-import com.epitech.nightescape.entities.AntagonistNpc;
+import com.epitech.nightescape.entities.CaptiveNpc;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -47,6 +47,7 @@ public class GameManager {
     /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
     private PrankNpc thomas_Kylian;
     private AntagonistNpc hugo;
+    private CaptiveNpc pon;
 
     private Map<NpcId, Npc> npcs;
 
@@ -120,6 +121,7 @@ public class GameManager {
         thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
         pascal = new AdminNpc();
         hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
+        pon = (CaptiveNpc) npcFactory.createNpc("pon");
 
         // Placement des PNJ dans les salles
         Room adrienOffice = building.getRoom("adrien_office");
@@ -150,7 +152,8 @@ public class GameManager {
         Room basement = building.getRoom("basement");
         if (basement != null) {
         basement.addNpc(hugo);
-        }   
+        basement.addNpc(pon);   
+        }  
 
         // Association des PNJ à leurs identifiants
         npcs = new EnumMap<>(NpcId.class);
@@ -160,6 +163,7 @@ public class GameManager {
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
         npcs.put(NpcId.HUGO, hugo);
+        npcs.put(NpcId.PON, pon);
         // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
         npcs.put(NpcId.THOMAS, thomas_Kylian);
         npcs.put(NpcId.KYLIAN, thomas_Kylian);
@@ -358,6 +362,9 @@ public class GameManager {
 
             case HUGO:
                  return room == RoomId.BASEMENT && hugo.isPresent();
+
+            case PON:
+                 return room == RoomId.BASEMENT && pon.isPresent();
 
             default:
                 return false;
@@ -927,7 +934,15 @@ public class GameManager {
         ponBadgePending = false;
         return pending;
     }
-
+    
+    /**
+    * Libère Pon après la réussite de la défense finale.
+    */
+    private void freePon() {
+    if (pon != null && !pon.isFreed()) {
+        pon.free();
+        }
+    }
     /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
      *
