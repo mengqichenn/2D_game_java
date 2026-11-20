@@ -95,6 +95,10 @@ public class GameScreen implements Screen {
 
     /** La vue de l'ordinateur dans la salle TV. */
     private TvRoomComputerView tvRoomComputerView;
+
+    /** La vue de l'ordinateur dans le sous-sol. */
+    private BasementDesktopView basementDesktopView;
+
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
@@ -132,10 +136,10 @@ public class GameScreen implements Screen {
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
         finalDefenseView = new FinalDefenseView();
-        mapView = new MapZoomView();
         tvRoomComputerView = new TvRoomComputerView();
+        basementDesktopView = new BasementDesktopView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, mapView, finalDefenseView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView, finalDefenseView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -253,6 +257,7 @@ public class GameScreen implements Screen {
         codeBugView.render(batch);
         finalDefenseView.render(batch);
         tvRoomComputerView.render(batch);
+        basementDesktopView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -317,6 +322,7 @@ public class GameScreen implements Screen {
         codeBugView.dispose();
         finalDefenseView.dispose();
         tvRoomComputerView.dispose();
+        basementDesktopView.dispose();
         mapView.dispose();
     }
 }
