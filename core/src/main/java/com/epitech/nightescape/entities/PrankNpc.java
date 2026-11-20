@@ -41,7 +41,7 @@ public class PrankNpc extends Npc {
                 "Kylian : Enfin ! Merci.",
                 "Thomas : On va enfin pouvoir se concentrer sur TinyMB !",
                 "Kylian : Oui et Pon va pouvoir se concentrer sur ce qu'il faisait aussi.",
-                "Thomas : C'est vrai on va pouvoir arrêter de l'embêter, en plus Hugo avait l'air de le surveiller le pauvre.",
+                "Thomas : C'est vrai on va pouvoir arrêter de l'embêter, en plus Hugo avait l'air de le surveiller, le pauvre.",
                 "Kylian : Et encore ! Ça fait deux jours qu'on ne l'a pas vu, il doit être concentré sur son travail.",
                 "Thomas : D'ailleurs faut qu'on lance le diapo. Et quoi de mieux que d'afficher Hugo..."
             );

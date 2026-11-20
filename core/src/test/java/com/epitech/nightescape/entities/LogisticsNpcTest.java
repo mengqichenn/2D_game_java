@@ -36,7 +36,7 @@ public class LogisticsNpcTest {
 
         assertTrue(terminal.isWon());
 
-        assertTrue(tara.getLastLines().contains("Merci pour le terminal ! Il me manque plus que les documents de livraison..."));
+        assertTrue(tara.getLastLines().contains("Merci pour le terminal ! Il ne me manque plus que les documents de livraison..."));
         tara.interact(player);
 
         assertFalse(adrien.isPresent());
@@ -75,7 +75,7 @@ public class LogisticsNpcTest {
         tara.submitTerminalAnswer("cat suivis.csv");
         tara.submitTerminalAnswer("grep LIV-4521;ARRIVEE;19:10");
 
-        assertTrue(tara.getLastLines().contains("Merci pour le terminal ! Il me manque plus que les documents de livraison..."));
+        assertTrue(tara.getLastLines().contains("Merci pour le terminal ! Il ne me manque plus que les documents de livraison..."));
         tara.interact(player);  //Premier appel à Adrien, devrait le faire partir
 
         assertFalse(adrien.isPresent());

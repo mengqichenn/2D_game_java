@@ -54,7 +54,11 @@ public class OrganizerNpc extends Npc {
 
     @Override
     public void interact(Player player) {
-        lastLines = dialogue;
+        if (player.getInventory().has("student_badge")) {
+            lastLines = List.of("Tu as des nouvelles de Pon ?");
+        } else {
+            lastLines = dialogue;
+        }
     }
 
     @Override
