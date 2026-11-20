@@ -14,10 +14,12 @@ public class BasementLayout {
     /**
      * Construit la salle du sous-sol.
      *
+     * @param ponFreed vrai si Pon a été libéré : il est alors dessiné hors de sa cellule
      * @return la description de la salle (fond, obstacles, sortie)
      */
-    public static RoomLayout create() {
-        RoomLayout room = new RoomLayout("rooms/basement.png");
+    public static RoomLayout create(boolean ponFreed) {
+        // Pon libéré : la cellule est ouverte et le cadenas cassé
+        RoomLayout room = new RoomLayout(ponFreed ? "rooms/basement_open.png" : "rooms/basement.png");
 
         CollisionLayer walls = room.getCollisions();
         walls.add(0, 530, 1920, 550);      // mur du fond (serveurs, ascenseur)
@@ -35,10 +37,17 @@ public class BasementLayout {
         room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(1510, 370, 180, 140),
         "characters/npcs/hugo_sans_sourire.png",
         new Rectangle(1480, 400, 230, 360)));   // rectangle de dessin
-        // Pon, enfermé dans la cellule vitrée (à gauche)
-        room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 400, 260, 120),
-        "characters/npcs/pon_cell.png",      // sprite teinté en bleu : Pon paraît derrière la vitre
-        new Rectangle(270, 522, 115, 300)));
+        if (ponFreed) {
+            // Pon, libéré : il est sorti de la cellule, devant la vitre
+            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(650, 300, 200, 120),
+            "characters/npcs/pon.png",
+            new Rectangle(700, 330, 115, 300)));
+        } else {
+            // Pon, enfermé dans la cellule vitrée (à gauche)
+            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 400, 260, 120),
+            "characters/npcs/pon_cell.png",      // sprite teinté en bleu : Pon paraît derrière la vitre
+            new Rectangle(270, 522, 115, 300)));
+        }
         
         room.setPlayerScale(1.15f);   // joueur un peu plus grand ici
 

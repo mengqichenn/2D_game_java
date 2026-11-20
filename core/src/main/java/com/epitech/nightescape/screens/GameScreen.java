@@ -6,6 +6,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameManager;
@@ -101,6 +102,9 @@ public class GameScreen implements Screen {
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
+    /** Vrai quand la salle a été reconstruite avec Pon hors de sa cellule. */
+    private boolean ponShownFree = false;
+
     /** Le jeu, pour changer d'écran à la fin de la partie. */
     private final Game game;
 
@@ -149,11 +153,17 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         session.update(delta);          // le modèle vérifie si la partie est finie
-        if (session.getStatus() != GameStatus.RUNNING) {
+        // l'écran de fin s'ouvre seulement quand les répliques de fin sont lues
+        if (session.getStatus() != GameStatus.RUNNING && controller.isEndingDone()) {
             game.setScreen(new EndScreen(game, session.getStatus() == GameStatus.VICTORY));
             return;
         }
         controller.update(delta);
+        // Pon vient d'être libéré : on redessine le sous-sol avec Pon hors de la cellule
+        if (session.isPonFreed() && !ponShownFree) {
+            ponShownFree = true;
+            rebuildCurrentRoom();
+        }
         // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
         meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
         RoomExit exit = controller.takePendingExit();
@@ -200,6 +210,16 @@ public class GameScreen implements Screen {
         hud.setTime(session.getClock().getTimeLabel());
     }
 
+    /** Reconstruit la salle actuelle sans bouger le joueur (ex. : Pon libéré). */
+    private void rebuildCurrentRoom() {
+        RoomLayout room = buildRoom(session.getCurrentRoom());
+        Rectangle bounds = player.getBounds();
+        player.placeIn(room.getCollisions(), bounds.x, bounds.y);
+        controller.setRoom(room);
+        roomView.dispose();
+        roomView = new RoomView(session, room, player);
+    }
+
     /**
      * Construit la salle demandée.
      *
@@ -227,7 +247,7 @@ public class GameScreen implements Screen {
                     () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
                 );
             case BASEMENT:
-                return BasementLayout.create();
+                return BasementLayout.create(session.isPonFreed());
             case OPEN_SPACE:
             default:
                 return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
