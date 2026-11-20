@@ -44,7 +44,8 @@ public class BasementLayout {
             new Rectangle(700, 330, 115, 300)));
         } else {
             // Pon, enfermé dans la cellule vitrée (à gauche)
-            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 400, 260, 120),
+            // zone placée haut (y = 460) : le joueur, qui reste devant la cellule, est toujours dessiné devant Pon
+            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 460, 260, 80),
             "characters/npcs/pon_cell.png",      // sprite teinté en bleu : Pon paraît derrière la vitre
             new Rectangle(270, 522, 115, 300)));
         }

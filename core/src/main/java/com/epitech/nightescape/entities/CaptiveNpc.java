@@ -13,7 +13,8 @@ public class CaptiveNpc extends Npc {
         dialogue = List.of(
             "Hein ? Qu'est-ce que tu fais là ?",
             "T'es fou, sors d'ici avant que Hugo arrive !",
-            "Va chercher quelqu'un d'autre !"
+            "Je ne peux rien faire d'ici... Mais Hugo a copié mon projet sur son PC.",
+            "Regarde ce qu'il y a dessus : tu y trouveras des preuves !"
         );
     }
 

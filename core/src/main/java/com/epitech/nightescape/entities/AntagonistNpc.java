@@ -32,7 +32,9 @@ public class AntagonistNpc extends Npc {
 
     public void confront(Player player) {
         lastLines = List.of(
-            "Pourquoi ? Regarde son code ! C'est entièrement vibe codé ! Il ne sait même pas ce qui est écrit !",
+            "Tu n'aurais jamais dû venir ici.",
+            "Tu as tout lu : les fichiers, le message de Pon... Tu veux savoir pourquoi je l'ai enfermé ?",
+            "Regarde son code ! C'est entièrement vibe codé ! Il ne sait même pas ce qui est écrit !",
             "C'est lui qui a fait planter le système !",
             "C'est pour ça que j'ai tout vérifié hier. Et que je l'ai enfermé ici !",
             "Je ne l'ai pas bloqué ici indéfiniment. Il faut juste qu'il réussisse la défense de son code.", 

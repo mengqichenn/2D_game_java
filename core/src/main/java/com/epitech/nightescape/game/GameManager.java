@@ -28,6 +28,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Chef d'orchestre de la partie.
@@ -95,6 +97,16 @@ public class GameManager {
 
     /** Numéro de la prochaine réplique de fin à lire. */
     private int endingIndex = 0;
+
+
+    /** Nombre de documents à lire sur le PC de Hugo pour finir la quête 8. */
+    private static final int BASEMENT_DOCUMENT_COUNT = 4;
+
+    /** Les documents du PC de Hugo déjà lus (quête 8), rangés par id. */
+    private Set<String> basementDocumentsRead = new HashSet<>();
+
+    /** Vrai quand Hugo est arrivé et doit parler au joueur (fin de la quête 8). */
+    private boolean hugoConfrontPending = false;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -250,6 +262,8 @@ public class GameManager {
         endingLines = new ArrayList<>();
         endingSpeakers = new ArrayList<>();
         endingIndex = 0;
+        basementDocumentsRead = new HashSet<>();
+        hugoConfrontPending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -348,6 +362,45 @@ public class GameManager {
         }
     }
 
+
+    /**
+     * Le joueur lit un document sur le PC de Hugo (quête 8).
+     * Quand les 4 documents sont lus : la quête 8 se termine (les preuves vont
+     * dans l'inventaire), Hugo arrive et la quête 9 (défense finale) démarre.
+     *
+     * @param documentId l'id du document lu
+     */
+    public void readBasementDocument(String documentId) {
+        Quest currentQuest = questLog.getCurrent();
+        if (currentRoom != RoomId.BASEMENT || !(currentQuest instanceof FindPonQuest)) {
+            return;
+        }
+
+        basementDocumentsRead.add(documentId);   // un Set : relire ne compte qu'une fois
+
+        if (basementDocumentsRead.size() == BASEMENT_DOCUMENT_COUNT) {
+            questLog.complete(currentQuest);
+            hugoArrives();
+            hugoConfrontPending = true;   // Hugo parlera au joueur dès qu'il quitte le PC
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FinalDefenseQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Dit si Hugo doit parler au joueur tout de suite (il vient d'arriver).
+     * Reste vrai jusqu'à la fin de sa conversation.
+     *
+     * @return vrai si Hugo attend d'affronter le joueur
+     */
+    public boolean hasHugoConfrontPending() {
+        return hugoConfrontPending && currentRoom == RoomId.BASEMENT;
+    }
+
     /**
     * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
     * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
@@ -367,8 +420,16 @@ public class GameManager {
         // Fin : le joueur est arrivé au sous-sol
         Quest currentQuest = questLog.getCurrent();
 
-        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+                if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
             questLog.complete(currentQuest);
+
+            // Quête 8 : retrouver Pon, elle démarre dès l'arrivée au sous-sol
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FindPonQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
     }
 
@@ -682,6 +743,10 @@ public class GameManager {
         if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
             bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
             easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
+        }
+
+        if (id == NpcId.HUGO) {
+            hugoConfrontPending = false;    // Toutes les répliques de Hugo ont été lues.
         }
 
         npcLine = 0;
