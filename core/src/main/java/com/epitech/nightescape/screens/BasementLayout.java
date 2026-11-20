@@ -30,12 +30,12 @@ public class BasementLayout {
         room.addExit(new RoomExit(new Rectangle(1560, 450, 260, 80), RoomId.CORRIDOR_4, 270, 450));
         room.addFrontLayer("rooms/basement_desk.png", 290);
         room.addFrontLayer("rooms/basement_boxes.png", 360);
-        // Hugo, près du système central
-        walls.add(975, 410, 90, 40);        // le corps de Hugo
-        room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(930, 320, 180, 190),
+        // Hugo, devant l'ascenseur (il arrive par là)
+        walls.add(1565, 410, 90, 40);        // le corps de Hugo
+        room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(1510, 370, 180, 140),
         "characters/npcs/hugo_sans_sourire.png",
-        new Rectangle(910, 400, 230, 360)));   // rectangle de dessin : Hugo plus grand
-
+        new Rectangle(1480, 400, 230, 360)));   // rectangle de dessin
+        
         room.setPlayerScale(1.15f);   // joueur un peu plus grand ici
 
         return room;
