@@ -454,4 +454,24 @@ class GameManagerTest {
 
         assertFalse(session.consumeEasterEggPending());
     }
+
+    @Test
+    void finalDefenseStaysClosedWhenQuestNineIsNotInProgress() {
+        session.enterRoom(RoomId.BASEMENT);
+
+        assertNull(session.openFinalDefense());
+    }
+
+    @Test
+    void finalDefenseStaysClosedOutsideTheBasement() {
+        assertNull(session.openFinalDefense());
+    }
+
+    @Test
+    void finalDefenseAnswerIsRefusedWhenQuestNineIsNotInProgress() {
+        session.enterRoom(RoomId.BASEMENT);
+
+        assertNull(session.submitFinalDefenseAnswer("1"));
+        assertEquals(GameStatus.RUNNING, session.getStatus());
+    }
 }

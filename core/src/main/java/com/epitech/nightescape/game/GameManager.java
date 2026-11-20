@@ -885,6 +885,64 @@ public class GameManager {
     }
 
     /**
+     * Ouvre le Final Defense, seulement au sous-sol devant Hugo,
+     * quand la quête FinalDefenseQuest est en cours. 
+     * 
+     * @return le mini-jeu, ou null si les conditions ne sont pas remplies.
+     */
+    public MiniGame openFinalDefense() {
+        if (currentRoom != RoomId.BASEMENT || !hugo.isPresent()) {
+            return null;
+        }
+        if (!(questLog.getCurrent() instanceof FinalDefenseQuest)) {
+            return null;
+        }
+
+        MiniGame game = hugo.startFinalDefense();
+
+        if (game.isFinished()) {
+            return null;
+        }
+        return game;
+    }
+
+    /**
+     * Envoie une réponse à la Final Defense.
+     *
+     * Quand le jeu est fini : en cas de victoire, la quête est terminée, Hugo avoue
+     * et la partie passe à VICTORY ; en cas d'échec, la partie passe à GAMEOVER.
+     *
+     * @param answer le numéro de la reponse choisie
+     * @return le texte suivant à afficher, ou null si les conditions ne sont pas remplies
+     */
+    public String submitFinalDefenseAnswer(String answer) {
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentRoom != RoomId.BASEMENT || !(currentQuest instanceof FinalDefenseQuest)) {
+            return null;
+        }
+
+        MiniGame game = hugo.startFinalDefense();
+
+        if (!game.isFinished()) {
+            game.submit(answer);
+
+            if (game.isFinished()) {
+                clock.spend(ActionCost.FINAL_DEFENSE);
+
+                if (game.isWon()) {
+                    questLog.complete(currentQuest);
+                    hugo.confess();
+                    status = GameStatus.VICTORY;
+                } else {
+                    status = GameStatus.GAME_OVER;
+                }
+            }
+        }
+        return game.getPrompt();
+    }
+
+    /**
      * Tente de récupérer la MasterKey dans le bureau d'Adrien.
      */
     public boolean tryRecoveryMasterKey() {

@@ -32,7 +32,7 @@ public class BasementLayout {
         room.addFrontLayer("rooms/basement_boxes.png", 360);
         // Hugo, près du système central
         walls.add(975, 410, 90, 40);        // le corps de Hugo
-        room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(930, 320, 180, 190),
+        room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(930, 370, 180, 140),
         "characters/npcs/hugo_sans_sourire.png",
         new Rectangle(910, 400, 230, 360)));   // rectangle de dessin : Hugo plus grand
 
