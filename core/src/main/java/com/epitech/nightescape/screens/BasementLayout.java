@@ -42,6 +42,9 @@ public class BasementLayout {
         
         room.setPlayerScale(1.15f);   // joueur un peu plus grand ici
 
+        // zone de l'ordinateur de Hugo dans le sous-sol
+        room.setComputerZone(new Rectangle(200, 120, 600, 170));
+
         return room;
     }
 }
