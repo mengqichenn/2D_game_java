@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.InputAdapter;   // pour gérer les entrées clavier pendant le jeu terminal
 
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.game.GameStatus;
 import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.items.MasterKey;
@@ -72,6 +73,12 @@ public class GameController extends InputAdapter{
 
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
+
+    /** Vrai quand la première réplique de fin a été affichée. */
+    private boolean endingStarted = false;
+
+    /** Vrai quand toutes les répliques de fin ont été lues : l'écran de fin peut s'ouvrir. */
+    private boolean endingDone = false;
 
     /** La vue du bureau de l'ordinateur dans le sous-sol. */
     private final BasementDesktopView basementDesktopView;
@@ -142,12 +149,55 @@ public class GameController extends InputAdapter{
         this.finalDefenseView = finalDefenseView;
     }
 
+    /** Affiche les répliques de fin une par une (touche E). */
+    private void handleEnding() {
+        if (finalDefenseView.isVisible()) {
+            finalDefenseView.close();
+            showNextEndingLine();
+            return;
+        }
+        if (!endingStarted && session.isEndingOver()) {
+            endingDone = true;      // pas de répliques (temps écoulé)
+            return;
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            showNextEndingLine();
+        }
+    }
+
+    /** Montre la réplique de fin suivante, ou termine quand il n'y en a plus. */
+    private void showNextEndingLine() {
+        String line = session.nextEndingLine();
+        if (line == null) {
+            dialogue.hide();
+            endingDone = true;
+        } else {
+            dialogue.show(session.getEndingSpeaker(), line);
+            endingStarted = true;
+        }
+    }
+
+    /**
+     * Indique si les répliques de fin sont terminées.
+     *
+     * @return vrai quand l'écran de fin peut s'ouvrir
+     */
+    public boolean isEndingDone() {
+        return endingDone;
+    }
+
     /**
      * Traite les touches de l'image courante.
      *
      * @param delta temps écoulé depuis l'image précédente, en secondes
      */
     public void update(float delta) {
+        // Partie finie : seules les répliques de fin comptent
+        if (session.getStatus() != GameStatus.RUNNING) {
+            handleEnding();
+            return;
+        }
+
         // Saisie du mot pour Pascal : les touches servent à écrire, pas à bouger
         if (typing) {
             handleTyping();
