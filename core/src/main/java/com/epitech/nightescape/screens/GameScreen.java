@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
+import com.badlogic.gdx.Game;
+import com.epitech.nightescape.game.GameStatus;
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
@@ -88,6 +90,9 @@ public class GameScreen implements Screen {
     /** La fenêtre du mini-jeu du bug (PC du Meetup). */
     private CodeBugView codeBugView;
 
+    /** La fenêtre de la défense finale (grand écran du sous-sol). */
+    private FinalDefenseView finalDefenseView;
+
     /** La vue de l'ordinateur dans la salle TV. */
     private TvRoomComputerView tvRoomComputerView;
 
@@ -99,6 +104,16 @@ public class GameScreen implements Screen {
 
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
+
+    /** Le jeu, pour changer d'écran à la fin de la partie. */
+    private final Game game;
+
+    /**
+     * @param game le jeu, utilisé pour afficher l'écran de fin
+     */
+    public GameScreen(Game game) {
+        this.game = game;
+    }
 
     /** Prépare la partie : modèle, salle de départ, joueur, contrôleur et vue. */
     @Override
@@ -120,10 +135,11 @@ public class GameScreen implements Screen {
         meetupSound = new MeetupSound();
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
+        finalDefenseView = new FinalDefenseView();
         tvRoomComputerView = new TvRoomComputerView();
         basementDesktopView = new BasementDesktopView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView, finalDefenseView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -137,6 +153,10 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         session.update(delta);          // le modèle vérifie si la partie est finie
+        if (session.getStatus() != GameStatus.RUNNING) {
+            game.setScreen(new EndScreen(game, session.getStatus() == GameStatus.VICTORY));
+            return;
+        }
         controller.update(delta);
         // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
         meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
@@ -235,6 +255,7 @@ public class GameScreen implements Screen {
         }
         terminalView.render(batch);
         codeBugView.render(batch);
+        finalDefenseView.render(batch);
         tvRoomComputerView.render(batch);
         basementDesktopView.render(batch);
         hud.render(batch);
@@ -299,6 +320,7 @@ public class GameScreen implements Screen {
         meetupSound.dispose();
         terminalView.dispose();
         codeBugView.dispose();
+        finalDefenseView.dispose();
         tvRoomComputerView.dispose();
         basementDesktopView.dispose();
         mapView.dispose();

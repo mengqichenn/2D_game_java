@@ -67,6 +67,9 @@ public class GameController extends InputAdapter{
     /** La fenêtre du mini-jeu du bug de Thomas et Kylian (PC du Meetup). */
     private final CodeBugView codeBugView;
 
+    /** La fenêtre de la défense finale (grand écran du sous-sol). */
+    private final FinalDefenseView finalDefenseView;
+
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
 
@@ -107,6 +110,7 @@ public class GameController extends InputAdapter{
      * @param easterEggView la vue de l'easter egg de Hugo
      * @param codeBugView la fenêtre du mini-jeu du bug (PC du Meetup)
      * @param mapView   la carte agrandie de la salle Tolkien
+     * @param finalDefenseView la fenêtre de la défense finale (grand écran du sous-sol)
      */
     public GameController(GameManager session,  
                           RoomLayout room, 
@@ -120,7 +124,8 @@ public class GameController extends InputAdapter{
                           CodeBugView codeBugView, 
                           TvRoomComputerView tvRoomComputerView,
                           BasementDesktopView basementDesktopView,
-                          MapZoomView mapView) {
+                          MapZoomView mapView,
+                          FinalDefenseView finalDefenseView) {
         this.session = session;
         this.room = room;
         this.player = player;
@@ -134,6 +139,7 @@ public class GameController extends InputAdapter{
         this.tvRoomComputerView = tvRoomComputerView;
         this.basementDesktopView = basementDesktopView;
         this.mapView = mapView;
+        this.finalDefenseView = finalDefenseView;
     }
 
     /**
@@ -204,6 +210,27 @@ public class GameController extends InputAdapter{
             } else if (basementDesktopView.isReading() &&Gdx.input.isKeyJustPressed(Input.Keys.D)){
                 selectedBasementDocument = (selectedBasementDocument + 1) % basementDocuments.size();
                 showSelectedBasementDocument();
+            }
+            return;
+        }
+        // Défense finale : le joueur ne bouge pas, F2 la referme, Entrée envoie la réponse.
+        if (finalDefenseView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                finalDefenseView.close();
+                return;
+            }
+
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                String answer = finalDefenseView.takeAnswer();
+
+                if (!answer.isBlank()) {
+                    String result = session.submitFinalDefenseAnswer(answer);
+                    refreshClock();
+
+                    if (result != null) {
+                        finalDefenseView.setOutput(result);
+                    }
+                }
             }
             return;
         }
@@ -475,6 +502,18 @@ public class GameController extends InputAdapter{
         return true;
     }
 
+    // défense finale ouverte : les touches vont à sa fenêtre
+    if (finalDefenseView.isVisible()) {
+        if (character == '\b') {
+            finalDefenseView.backspace();
+        } else if (character >= 32 && character != 127) {
+            finalDefenseView.type(character);
+        }
+        return true;
+    }
+
+
+
     // si le terminal n'est pas ouvert, on ne traite pas les touches
     if (!terminalView.isVisible()) {
         return false;
@@ -557,6 +596,17 @@ public class GameController extends InputAdapter{
                 dialogue.hide();
                 easterEggView.open();
                 return;
+            }
+
+            // le dialogue de Hugo est terminé : on ouvre la défense finale
+            if (id == NpcId.HUGO) {
+                MiniGame defense = session.openFinalDefense();
+
+                if (defense != null) {
+                    dialogue.hide();
+                    finalDefenseView.open("Défense finale de Pon", defense.getPrompt());
+                    return;
+                }
             }
 
             // le dialogue est terminé : on peut lancer le mini-jeu de Tara

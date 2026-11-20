@@ -363,8 +363,25 @@ class GameManagerTest {
     }
 
     @Test
-    void hugoAppearsWhenEnteringTheBasement() {
+    void hugoDoesNotAppearWhenEnteringTheBasement() {
     session.enterRoom(RoomId.BASEMENT);
+
+    assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoAppearsWhenHeArrives() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    session.hugoArrives();
+
+    assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    @Test
+    void hugoArrivingTwiceChangesNothing() {
+    session.hugoArrives();
+    session.hugoArrives();
 
     assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
     }
@@ -372,6 +389,7 @@ class GameManagerTest {
    @Test
     void hugoStaysInTheBasementWhenPlayerLeaves() {
     session.enterRoom(RoomId.BASEMENT);
+    session.hugoArrives();
 
     assertTrue(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
 
@@ -384,10 +402,30 @@ class GameManagerTest {
     @Test
     void hugoIsNotPresentAfterRestart() {
     session.enterRoom(RoomId.BASEMENT);
+    session.hugoArrives();
 
     session.restart();
 
     assertFalse(session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
+    }
+
+    // Tests du rappel
+
+    @Test
+    void reminderNotifierIsRegistredAtGameStart() {
+        assertNotNull(session.getReminderNotifier());
+        assertTrue(session.getReminderNotifier().getNotifications().isEmpty());
+    }
+
+    @Test
+    void reminderNotifierIsResetAfterRestart() {
+        ReminderNotifier oldNotifier = session.getReminderNotifier();
+
+        session.restart();
+
+        assertNotNull(session.getReminderNotifier());
+        assertTrue(session.getReminderNotifier().getNotifications().isEmpty());
+        assertNotNull(oldNotifier);
     }
 
     // Tests du mini-jeu du bug (Thomas et Kylian, PC du Meetup)
@@ -454,4 +492,223 @@ class GameManagerTest {
 
         assertFalse(session.consumeEasterEggPending());
     }
+
+    // Tests de Pon
+
+    @Test
+    void ponIsPresentInTheBasementAtTheStart() {
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    }   
+
+    @Test
+    void ponIsNotPresentOutsideTheBasement() {
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.OPEN_SPACE));
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.HUB));
+    }
+
+    @Test
+    void ponRemainsInTheBasementWhenPlayerLeaves() {
+    session.enterRoom(RoomId.BASEMENT);
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+
+    session.enterRoom(RoomId.HUB);
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    assertFalse(session.isNpcIn(NpcId.PON, RoomId.HUB));
+    }
+
+    @Test
+    void ponIsPresentAgainAfterRestart() {
+    session.restart();
+
+    assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
+    }
+
+    // Tests des personnages Cameo
+
+    @Test
+    void cameoCharactersArePresentInTheOpenSpace() {
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    }
+
+    @Test
+    void cameoCharactersAreNotPresentInOtherRooms() {
+    assertFalse(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.HUB));
+    assertFalse(session.isNpcIn(NpcId.MENGQI, RoomId.FOYER));
+    assertFalse(session.isNpcIn(NpcId.MERYEME, RoomId.MEETUP));
+    assertFalse(session.isNpcIn(NpcId.LEA, RoomId.BASEMENT));
+    }
+
+    @Test
+    void cameoCharactersCanBeTalkedTo() {
+    assertNotNull(session.talkTo(NpcId.CHRISTOPHE));
+    assertNotNull(session.talkTo(NpcId.MENGQI));
+    assertNotNull(session.talkTo(NpcId.MERYEME));
+    assertNotNull(session.talkTo(NpcId.LEA));
+    }
+
+    @Test
+    void cameoCharactersAreRegisteredWithTheirNames() {
+    assertEquals("Christophe", session.getNpcName(NpcId.CHRISTOPHE));
+    assertEquals("Mengqi", session.getNpcName(NpcId.MENGQI));
+    assertEquals("Meryeme", session.getNpcName(NpcId.MERYEME));
+    assertEquals("Léa", session.getNpcName(NpcId.LEA));
+    }   
+
+    @Test
+    void cameoCharactersArePresentAgainAfterRestart() {
+    session.restart();
+
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    }
+
+
+
+    @Test
+    void finalDefenseStaysClosedWhenQuestNineIsNotInProgress() {
+        session.enterRoom(RoomId.BASEMENT);
+
+        assertNull(session.openFinalDefense());
+    }
+
+    @Test
+    void finalDefenseStaysClosedOutsideTheBasement() {
+        assertNull(session.openFinalDefense());
+    }
+
+    @Test
+    void finalDefenseAnswerIsRefusedWhenQuestNineIsNotInProgress() {
+        session.enterRoom(RoomId.BASEMENT);
+
+        assertNull(session.submitFinalDefenseAnswer("1"));
+        assertEquals(GameStatus.RUNNING, session.getStatus());
+    }
+
+    /**
+     * Met la partie à l'étape de la quête 9 : toutes les quêtes d'avant sont finies,
+     * la Final Defense est en cours, le joueur est au sous-sol et Hugo est arrivé.
+     */
+    private void prepareFinalDefense() {
+        for (com.epitech.nightescape.quests.Quest quest : session.getQuestLog().getQuests()) {
+            if (quest instanceof com.epitech.nightescape.quests.FinalDefenseQuest) {
+                quest.setState(new com.epitech.nightescape.quests.InProgress());
+                break;
+            }
+            quest.setState(new com.epitech.nightescape.quests.Completed());
+        }
+        session.enterRoom(RoomId.BASEMENT);
+        session.hugoArrives();
+    }
+
+    @Test
+    void finalDefenseOpensWhenQuestNineIsInProgressAndHugoIsThere() {
+        prepareFinalDefense();
+
+        assertNotNull(session.openFinalDefense());
+    }
+
+    @Test
+    void finalDefenseStaysClosedWhenHugoIsNotThere() {
+        prepareFinalDefenseWithoutHugo();
+
+        assertNull(session.openFinalDefense());
+    }
+
+    /**
+     * Comme prepareFinalDefense, mais Hugo n'est pas encore arrivé.
+     */
+    private void prepareFinalDefenseWithoutHugo() {
+        for (com.epitech.nightescape.quests.Quest quest : session.getQuestLog().getQuests()) {
+            if (quest instanceof com.epitech.nightescape.quests.FinalDefenseQuest) {
+                quest.setState(new com.epitech.nightescape.quests.InProgress());
+                break;
+            }
+            quest.setState(new com.epitech.nightescape.quests.Completed());
+        }
+        session.enterRoom(RoomId.BASEMENT);
+    }
+
+    @Test
+    void threeGoodAnswersWinTheGame() {
+        prepareFinalDefense();
+
+        assertNotNull(session.submitFinalDefenseAnswer("3"));
+        assertNotNull(session.submitFinalDefenseAnswer("2"));
+        assertNotNull(session.submitFinalDefenseAnswer("2"));
+
+        assertEquals(GameStatus.VICTORY, session.getStatus());
+        assertTrue(session.getQuestLog().getQuests().get(8).isDone());
+    }
+
+    @Test
+    void aWrongFirstAnswerEndsTheGame() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("1");
+
+        assertEquals(GameStatus.GAME_OVER, session.getStatus());
+    }
+
+    @Test
+    void aWrongLastAnswerEndsTheGame() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("3");
+        session.submitFinalDefenseAnswer("2");
+        session.submitFinalDefenseAnswer("1");
+
+        assertEquals(GameStatus.GAME_OVER, session.getStatus());
+    }
+
+    @Test
+    void ponIsNotFreedAtTheStart() {
+        assertFalse(session.isPonFreed());
+    }
+
+    @Test
+    void ponIsFreedAfterWinningTheFinalDefense() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("3");
+        session.submitFinalDefenseAnswer("2");
+        session.submitFinalDefenseAnswer("2");
+
+        assertTrue(session.isPonFreed());
+    }
+
+    @Test
+    void ponStaysLockedAfterLosingTheFinalDefense() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("1");
+
+        assertFalse(session.isPonFreed());
+    }
+
+    @Test
+    void anAnswerThatIsNotANumberIsIgnored() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("abc");
+
+        assertEquals(GameStatus.RUNNING, session.getStatus());
+    }
+
+    @Test
+    void hugoConfrontsThePlayerWhenQuestNineIsInProgress() {
+        prepareFinalDefense();
+
+        String firstLine = session.talkTo(NpcId.HUGO);
+
+        assertNotNull(firstLine);
+        assertTrue(firstLine.contains("vibe codé"));
+    }
 }
+
