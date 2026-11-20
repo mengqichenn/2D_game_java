@@ -55,6 +55,16 @@ public class AntagonistNpc extends Npc {
         );
     }
 
+
+    /**
+     * Hugo réagit quand le joueur échoue à la défense finale.
+     */
+    public void failDefense() {
+        lastLines = List.of(
+            "Faux. Tu vois ? Personne ne sort d'ici ce soir."
+        );
+    }
+
     public List<String> getLastLines() {
         return lastLines;
     }

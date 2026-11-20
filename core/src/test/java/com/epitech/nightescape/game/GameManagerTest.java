@@ -693,6 +693,63 @@ class GameManagerTest {
     }
 
     @Test
+    void noEndingLineDuringTheGame() {
+        assertNull(session.nextEndingLine());
+        assertTrue(session.isEndingOver());
+    }
+
+    @Test
+    void endingStartsWithPonWhenTheDefenseIsWon() {
+        prepareFinalDefense();
+        session.submitFinalDefenseAnswer("3");
+        session.submitFinalDefenseAnswer("2");
+        session.submitFinalDefenseAnswer("2");
+
+        assertFalse(session.isEndingOver());
+        assertEquals("Enfin !", session.nextEndingLine());
+        assertEquals("Pon", session.getEndingSpeaker());
+    }
+
+    @Test
+    void endingHasEightLinesAndEndsWithHugoWhenTheDefenseIsWon() {
+        prepareFinalDefense();
+        session.submitFinalDefenseAnswer("3");
+        session.submitFinalDefenseAnswer("2");
+        session.submitFinalDefenseAnswer("2");
+
+        int count = 0;
+        while (session.nextEndingLine() != null) {
+            count++;
+        }
+
+        assertEquals(8, count);
+        assertEquals("Hugo", session.getEndingSpeaker());
+        assertTrue(session.isEndingOver());
+    }
+
+    @Test
+    void endingIsOneHugoLineWhenTheDefenseIsLost() {
+        prepareFinalDefense();
+        session.submitFinalDefenseAnswer("1");
+
+        assertEquals("Faux. Tu vois ? Personne ne sort d'ici ce soir.", session.nextEndingLine());
+        assertEquals("Hugo", session.getEndingSpeaker());
+        assertNull(session.nextEndingLine());
+        assertTrue(session.isEndingOver());
+    }
+
+    @Test
+    void endingIsEmptyAgainAfterRestart() {
+        prepareFinalDefense();
+        session.submitFinalDefenseAnswer("1");
+
+        session.restart();
+
+        assertNull(session.nextEndingLine());
+        assertTrue(session.isEndingOver());
+    }
+
+    @Test
     void anAnswerThatIsNotANumberIsIgnored() {
         prepareFinalDefense();
 

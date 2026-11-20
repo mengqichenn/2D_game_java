@@ -27,6 +27,7 @@ import com.epitech.nightescape.entities.CameoNpc;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 /**
  * Chef d'orchestre de la partie.
@@ -84,6 +85,16 @@ public class GameManager {
 
     /** Vrai quand l'easter egg de Hugo doit s'afficher (une seule fois, à la fin du dialogue de Thomas et Kylian). */
     private boolean easterEggPending = false;
+
+
+    /** Les répliques de fin (victoire ou défaite), lues une par une. */
+    private List<String> endingLines = new ArrayList<>();
+
+    /** Qui dit chaque réplique de fin (même ordre que endingLines). */
+    private List<String> endingSpeakers = new ArrayList<>();
+
+    /** Numéro de la prochaine réplique de fin à lire. */
+    private int endingIndex = 0;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -236,6 +247,9 @@ public class GameManager {
         terminalDialoguePending = false;
         bugDialoguePending = false;
         easterEggPending = false;
+        endingLines = new ArrayList<>();
+        endingSpeakers = new ArrayList<>();
+        endingIndex = 0;
 
         status = GameStatus.RUNNING;
     }
@@ -983,10 +997,18 @@ public class GameManager {
 
                 if (game.isWon()) {
                     questLog.complete(currentQuest);
-                    hugo.confess();
+                    // Script de fin : Pon est libéré, il dit la vérité, puis Hugo avoue.
                     freePon();
+                    addEndingLines("Pon", pon.getLastLines());
+                    pon.tellTruth();
+                    addEndingLines("Pon", pon.getLastLines());
+                    hugo.confess();
+                    addEndingLines("Hugo", hugo.getLastLines());
                     status = GameStatus.VICTORY;
                 } else {
+                    // Script de fin : une seule réplique de Hugo.
+                    hugo.failDefense();
+                    addEndingLines("Hugo", hugo.getLastLines());
                     status = GameStatus.GAME_OVER;
                 }
             }
@@ -1052,6 +1074,55 @@ public class GameManager {
      */
     public boolean isPonFreed() {
         return pon.isFreed();
+    }
+
+    /**
+     * Ajoute des répliques au script de fin, toutes dites par la même personne.
+     *
+     * @param speaker le nom de la personne qui parle
+     * @param lines   ses répliques, dans l'ordre
+     */
+    private void addEndingLines(String speaker, List<String> lines) {
+        for (String line : lines) {
+            endingLines.add(line);
+            endingSpeakers.add(speaker);
+        }
+    }
+
+    /**
+     * Donne la prochaine réplique du script de fin.
+     *
+     * @return la réplique, ou null quand le script est terminé (ou vide)
+     */
+    public String nextEndingLine() {
+        if (endingIndex >= endingLines.size()) {
+            return null;
+        }
+        String line = endingLines.get(endingIndex);
+        endingIndex++;
+        return line;
+    }
+
+    /**
+     * Donne le nom de la personne qui a dit la dernière réplique de fin lue.
+     *
+     * @return le nom, ou null si aucune réplique de fin n'a encore été lue
+     */
+    public String getEndingSpeaker() {
+        if (endingIndex == 0) {
+            return null;
+        }
+        return endingSpeakers.get(endingIndex - 1);
+    }
+
+    /**
+     * Indique si toutes les répliques de fin ont été lues.
+     * Vrai aussi quand il n'y en a pas (par exemple quand le temps est écoulé).
+     *
+     * @return vrai si le script de fin est terminé
+     */
+    public boolean isEndingOver() {
+        return endingIndex >= endingLines.size();
     }
     
     /**
