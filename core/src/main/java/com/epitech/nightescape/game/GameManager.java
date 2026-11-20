@@ -21,7 +21,8 @@ import com.epitech.nightescape.world.InteractionType;
 import com.epitech.nightescape.world.Room;
 import com.epitech.nightescape.world.Door;
 import com.epitech.nightescape.world.SecurityDoor;
-import com.epitech.nightescape.entities.AntagonistNpc;
+import com.epitech.nightescape.entities.CaptiveNpc;
+import com.epitech.nightescape.entities.CameoNpc;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -47,6 +48,11 @@ public class GameManager {
     /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
     private PrankNpc thomas_Kylian;
     private AntagonistNpc hugo;
+    private CaptiveNpc pon;
+    private CameoNpc christophe;
+    private CameoNpc mengqi;
+    private CameoNpc meryeme;
+    private CameoNpc lea;
 
     private Map<NpcId, Npc> npcs;
 
@@ -72,7 +78,7 @@ public class GameManager {
     private RoomId taraRoom;
 
     private boolean terminalDialoguePending;
-
+    private ReminderNotifier reminderNotifier;
     /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
     private boolean bugDialoguePending = false;
 
@@ -107,6 +113,9 @@ public class GameManager {
         clock = new GameClock();
         building = RoomFactory.createBuilding();
 
+        reminderNotifier = new ReminderNotifier();
+        clock.addObserver(reminderNotifier);
+
         // Création des PNJ
         director = new DirectorNpc();
 
@@ -117,6 +126,11 @@ public class GameManager {
         thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
         pascal = new AdminNpc();
         hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
+        pon = (CaptiveNpc) npcFactory.createNpc("pon");
+        christophe = (CameoNpc) npcFactory.createNpc("christophe");
+        mengqi = (CameoNpc) npcFactory.createNpc("mengqi");
+        meryeme = (CameoNpc) npcFactory.createNpc("meryeme");
+        lea = (CameoNpc) npcFactory.createNpc("lea");
 
         // Placement des PNJ dans les salles
         Room adrienOffice = building.getRoom("adrien_office");
@@ -127,6 +141,10 @@ public class GameManager {
         Room openSpace = building.getRoom("open_space");
         if (openSpace != null) {
             openSpace.addNpc(tara);
+            openSpace.addNpc(christophe);
+            openSpace.addNpc(mengqi);
+            openSpace.addNpc(meryeme);
+            openSpace.addNpc(lea);
         }
 
         Room foyer = building.getRoom("foyer");
@@ -147,7 +165,8 @@ public class GameManager {
         Room basement = building.getRoom("basement");
         if (basement != null) {
         basement.addNpc(hugo);
-        }   
+        basement.addNpc(pon);   
+        }  
 
         // Association des PNJ à leurs identifiants
         npcs = new EnumMap<>(NpcId.class);
@@ -157,6 +176,11 @@ public class GameManager {
         npcs.put(NpcId.TARA, tara);
         npcs.put(NpcId.ADRIEN, director);
         npcs.put(NpcId.HUGO, hugo);
+        npcs.put(NpcId.PON, pon);
+        npcs.put(NpcId.CHRISTOPHE, christophe);
+        npcs.put(NpcId.MENGQI, mengqi);
+        npcs.put(NpcId.MERYEME, meryeme);
+        npcs.put(NpcId.LEA, lea);   
         // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
         npcs.put(NpcId.THOMAS, thomas_Kylian);
         npcs.put(NpcId.KYLIAN, thomas_Kylian);
@@ -368,6 +392,15 @@ public class GameManager {
 
             case HUGO:
                  return room == RoomId.BASEMENT && hugo.isPresent();
+
+            case PON:
+                 return room == RoomId.BASEMENT && pon.isPresent();
+
+            case CHRISTOPHE:
+            case MENGQI:
+            case MERYEME:
+            case LEA:
+                return room == RoomId.OPEN_SPACE;
 
             default:
                 return false;
@@ -1000,7 +1033,15 @@ public class GameManager {
         ponBadgePending = false;
         return pending;
     }
-
+    
+    /**
+    * Libère Pon après la réussite de la défense finale.
+    */
+    private void freePon() {
+    if (pon != null && !pon.isFreed()) {
+        pon.free();
+        }
+    }
     /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
      *
@@ -1039,5 +1080,14 @@ public class GameManager {
     /** @return les réglages du jeu */
     public Settings getSettings() {
         return settings;
+    }
+
+    /**
+    * Retourne le gestionnaire des notifications de rappel.
+    *
+    * @return le ReminderNotifier associé à l'horloge du jeu
+    */
+    public ReminderNotifier getReminderNotifier() {
+    return reminderNotifier;
     }
 }
