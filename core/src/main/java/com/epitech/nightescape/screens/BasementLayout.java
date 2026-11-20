@@ -35,6 +35,10 @@ public class BasementLayout {
         room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(1510, 370, 180, 140),
         "characters/npcs/hugo_sans_sourire.png",
         new Rectangle(1480, 400, 230, 360)));   // rectangle de dessin
+        // Pon, enfermé dans la cellule vitrée (à gauche)
+        room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 400, 260, 120),
+        "characters/npcs/pon_cell.png",      // sprite teinté en bleu : Pon paraît derrière la vitre
+        new Rectangle(270, 522, 115, 300)));
         
         room.setPlayerScale(1.15f);   // joueur un peu plus grand ici
 
