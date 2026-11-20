@@ -436,4 +436,22 @@ class GameManagerTest {
     void noBugDialogueIsPendingAtTheStart() {
         assertFalse(session.hasBugDialoguePending());
     }
+
+    @Test
+    void noEasterEggIsPendingAtTheStart() {
+        assertFalse(session.consumeEasterEggPending());
+    }
+
+    @Test
+    void easterEggDoesNotStartWithoutRepairingTheBug() {
+        session.enterRoom(RoomId.MEETUP);
+
+        String line = session.talkTo(NpcId.THOMAS);
+
+        while (line != null) {
+            line = session.talkTo(NpcId.THOMAS);
+        }
+
+        assertFalse(session.consumeEasterEggPending());
+    }
 }

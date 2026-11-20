@@ -76,6 +76,9 @@ public class GameManager {
     /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
     private boolean bugDialoguePending = false;
 
+    /** Vrai quand l'easter egg de Hugo doit s'afficher (une seule fois, à la fin du dialogue de Thomas et Kylian). */
+    private boolean easterEggPending = false;
+
 
     /** Crée une nouvelle partie à 19h00. */
     public GameManager() {
@@ -208,6 +211,7 @@ public class GameManager {
         ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
+        easterEggPending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -617,6 +621,7 @@ public class GameManager {
 
         if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
             bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
+            easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
         }
 
         npcLine = 0;
@@ -865,6 +870,18 @@ public class GameManager {
      */
     public boolean hasBugDialoguePending() {
         return bugDialoguePending;
+    }
+
+    /**
+    * Indique si l'easter egg de Hugo doit s'afficher maintenant.
+    * Le drapeau est remis à faux après lecture : l'easter egg ne s'affiche qu'une fois.
+    *
+    * @return vrai si Thomas et Kylian viennent de finir leur dialogue après le bug
+    */
+    public boolean consumeEasterEggPending() {
+        boolean pending = easterEggPending;
+        easterEggPending = false;
+        return pending;
     }
 
     /**
