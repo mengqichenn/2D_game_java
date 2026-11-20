@@ -668,6 +668,31 @@ class GameManagerTest {
     }
 
     @Test
+    void ponIsNotFreedAtTheStart() {
+        assertFalse(session.isPonFreed());
+    }
+
+    @Test
+    void ponIsFreedAfterWinningTheFinalDefense() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("3");
+        session.submitFinalDefenseAnswer("2");
+        session.submitFinalDefenseAnswer("2");
+
+        assertTrue(session.isPonFreed());
+    }
+
+    @Test
+    void ponStaysLockedAfterLosingTheFinalDefense() {
+        prepareFinalDefense();
+
+        session.submitFinalDefenseAnswer("1");
+
+        assertFalse(session.isPonFreed());
+    }
+
+    @Test
     void anAnswerThatIsNotANumberIsIgnored() {
         prepareFinalDefense();
 
