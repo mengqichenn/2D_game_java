@@ -8,7 +8,12 @@ public class PonNotes extends Document{
             "notes_of_pon",
             "Notes de Pon",
             "Les notes de Pon expliquant certaines modifications dans son projet",
-            ""
+            "C'est Pon. Notes de travail — système d’accès.\n"
+                + "Vérifier le verrouillage automatique de la zone technique.\n"
+                + "Depuis la dernière mise à jour, certaines autorisations ne répondent plus comme prévu.\n"
+                + "Hugo m’a demandé de ne pas poser de questions sur les changements d’accès.\n"
+                + "Il a insisté pour que je déploie la nouvelle version avant son contrôle.\n"
+                + "Reprendre les tests demain. Ne rien déployer sans validation."
         );
 
     }
