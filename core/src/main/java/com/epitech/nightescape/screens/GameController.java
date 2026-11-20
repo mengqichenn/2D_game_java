@@ -47,7 +47,6 @@ public class GameController extends InputAdapter{
     private final PonBadgeView ponBadgeView;
 
     /** Indique si le badge de PON est en attente d'être affiché. */
-    private boolean ponBadgePending = false;
 
     /** Le jeu de terminal de Tara dans le hub. */
     private final TaraTerminalView terminalView;
@@ -477,8 +476,7 @@ public class GameController extends InputAdapter{
      */
     private void talkTo(NpcId id) {
         // Pascal : si le joueur a déjà le post-it, on saute son speech et on demande le mot
-        if (id == NpcId.PASCAL && session.isPascalAccountLocked()
-                && session.getPlayer().getInventory().has("password_note")) {
+        if (id == NpcId.PASCAL && session.canGiveWordToPascal()) {
             typing = true;
             typedWord = "";
             dialogue.show(session.getNpcName(NpcId.PASCAL), "Alors, tu as trouvé ? Mot : _");
@@ -489,19 +487,13 @@ public class GameController extends InputAdapter{
 
         String line = session.talkTo(id);
 
-        // Quand Bart sort la réplique sur Pon, on met le badge de Pon en attente d'affichage.
-        if (id == NpcId.BART && line != null && line.contains("on a retrouvé son badge dans les couloirs")) {
-            ponBadgePending = true;
-        }
-
         boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
 
         refreshClock();
 
         if (line == null) {
             // le dialogue avec Bart est terminé, on affiche le badge de Pon
-            if (id == NpcId.BART && ponBadgePending) {
-                ponBadgePending = false;
+            if (id == NpcId.BART && session.consumePonBadgePending()) {
                 dialogue.hide();
                 ponBadgeView.open();
                 return;

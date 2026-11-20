@@ -64,6 +64,7 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+    private boolean ponBadgePending;
 
     private boolean directorMet = false;
 
@@ -204,6 +205,7 @@ public class GameManager {
         directorMet = false;
 
         bartTradePending = false;
+        ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
 
@@ -288,7 +290,34 @@ public class GameManager {
         }
 
         clock.spend(ActionCost.ENTER_ROOM);
+        updateBasementQuest(room);
     }
+
+    /**
+    * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
+    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * entre au sous-sol.
+    *
+    * @param room la salle que le joueur vient d'atteindre
+    */
+    private void updateBasementQuest(RoomId room) {
+        // Démarrage
+        for (Quest quest : questLog.getAvailable()) {
+            if (quest instanceof BasementAccessQuest) {
+                questLog.start(quest);
+                break;
+            }
+        }
+
+        // Fin : le joueur est arrivé au sous-sol
+        Quest currentQuest = questLog.getCurrent();
+
+        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+            questLog.complete(currentQuest);
+        }
+    }
+
+    
 
 
     /**
@@ -438,7 +467,37 @@ public class GameManager {
             note = new PasswordNote();
         }
         clock.spend(ActionCost.USE_ITEM);
-        return pascal.restoreAccount(note, word);
+        boolean restored = pascal.restoreAccount(note, word);
+
+        if (restored) {
+        // La quête 6 est terminée
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentQuest instanceof PascalAccountQuest) {
+        questLog.complete(currentQuest);
+        }
+
+        // Pascal lève le verrou administratif de la porte du sous-sol
+        SecurityDoor door = findBasementDoor();
+
+        if (door != null) {
+            pascal.unlockBasement(door);
+        }
+    }
+
+    return restored;
+    }
+
+    /**
+    * Dit si le joueur peut donner le mot à Pascal : compte bloqué, post-it en main
+    * et quête 6 en cours.
+    *
+    * @return vrai si la saisie du mot est permise
+    */
+    public boolean canGiveWordToPascal() {
+        return pascal.isAccountLocked()
+                && player.getInventory().has("password_note")
+                && questLog.getCurrent() instanceof PascalAccountQuest;
     }
 
     /**
@@ -460,21 +519,29 @@ public class GameManager {
     }
 
     /**
+    * Cherche la porte de sécurité du sous-sol dans le couloir de l'étage 4.
+    *
+    * @return la porte, ou null si elle n'existe pas
+    */
+    private SecurityDoor findBasementDoor() {
+        for (Door door : building.getRoom("corridor4").getDoors()) {
+            if (door instanceof SecurityDoor) {
+                return (SecurityDoor) door;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
      * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
      * 
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */
     public boolean canEnterBasement() {
-        for (Door door : building.getRoom("corridor4").getDoors()) {
-            if (door instanceof SecurityDoor) {
-                return door.canPass(player);
-            }
-        }
-        return false;
+        SecurityDoor door = findBasementDoor();
+        return door != null && door.canPass(player);
     }
-
-
 
 
 
@@ -604,6 +671,16 @@ public class GameManager {
             }
         }
 
+        // Parler à Pascal démarre la quête 6 (compte de Pascal), si elle est disponible. 
+        if (id == NpcId.PASCAL) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof PascalAccountQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
         // Si les dialogues sont en attente, on les conserve
         if (id == NpcId.TARA && terminalDialoguePending) {
             // On conserve les répliques de Tara.
@@ -620,6 +697,7 @@ public class GameManager {
             if (bart.trade(cake, player) != null) {
                 player.getInventory().remove(cake);
                 bartTradePending = true;
+                ponBadgePending = true;
             }
 
         } else {
@@ -819,8 +897,21 @@ public class GameManager {
     }
 
     /**
+     * Indique si le badge de Pon doit s'afficher à la fin du dialogue avec Bart.
+     * Le drapeau est remis à faux après lecture : l'affichage ne se fait qu'une fois.
+     *
+     * @return vrai si Bart vient de parler de Pon et que le badge n'a pas encore été montré
+     */
+    public boolean consumePonBadgePending() {
+        boolean pending = ponBadgePending;
+        ponBadgePending = false;
+        return pending;
+    }
+
+    /**
      * Vérifie si le joueur peut ouvrir les journaux d'activité (LogFile).
-     * @return
+     *
+     * @return vrai si la salle permet la lecture et que la quête est en cours ou le document déjà obtenu
      */
     public boolean canOpenActivityLogs(){
         Room room = player.getCurrentRoom();
@@ -836,7 +927,8 @@ public class GameManager {
 
     /**
      * Lecture des journaux d'activité (LogFile) termine la quête ActivityLogsQuest si elle est en cours.
-     * @return
+     *
+     * @return le texte des journaux, ou null si le joueur ne peut pas les lire
      */
     public String readActivityLogs() {
         if (!canOpenActivityLogs()) {
