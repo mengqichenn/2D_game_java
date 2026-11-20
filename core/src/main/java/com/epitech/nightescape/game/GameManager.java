@@ -285,7 +285,34 @@ public class GameManager {
         }
 
         clock.spend(ActionCost.ENTER_ROOM);
+        updateBasementQuest(room);
     }
+
+    /**
+    * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
+    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * entre au sous-sol.
+    *
+    * @param room la salle que le joueur vient d'atteindre
+    */
+    private void updateBasementQuest(RoomId room) {
+        // Démarrage
+        for (Quest quest : questLog.getAvailable()) {
+            if (quest instanceof BasementAccessQuest) {
+                questLog.start(quest);
+                break;
+            }
+        }
+
+        // Fin : le joueur est arrivé au sous-sol
+        Quest currentQuest = questLog.getCurrent();
+
+        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+            questLog.complete(currentQuest);
+        }
+    }
+
+    
 
 
     /**
@@ -431,7 +458,37 @@ public class GameManager {
             note = new PasswordNote();
         }
         clock.spend(ActionCost.USE_ITEM);
-        return pascal.restoreAccount(note, word);
+        boolean restored = pascal.restoreAccount(note, word);
+
+        if (restored) {
+        // La quête 6 est terminée
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentQuest instanceof PascalAccountQuest) {
+        questLog.complete(currentQuest);
+        }
+
+        // Pascal lève le verrou administratif de la porte du sous-sol
+        SecurityDoor door = findBasementDoor();
+
+        if (door != null) {
+            pascal.unlockBasement(door);
+        }
+    }
+
+    return restored;
+    }
+
+    /**
+    * Dit si le joueur peut donner le mot à Pascal : compte bloqué, post-it en main
+    * et quête 6 en cours.
+    *
+    * @return vrai si la saisie du mot est permise
+    */
+    public boolean canGiveWordToPascal() {
+        return pascal.isAccountLocked()
+                && player.getInventory().has("password_note")
+                && questLog.getCurrent() instanceof PascalAccountQuest;
     }
 
     /**
@@ -453,21 +510,29 @@ public class GameManager {
     }
 
     /**
+    * Cherche la porte de sécurité du sous-sol dans le couloir de l'étage 4.
+    *
+    * @return la porte, ou null si elle n'existe pas
+    */
+    private SecurityDoor findBasementDoor() {
+        for (Door door : building.getRoom("corridor4").getDoors()) {
+            if (door instanceof SecurityDoor) {
+                return (SecurityDoor) door;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
      * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
      * 
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */
     public boolean canEnterBasement() {
-        for (Door door : building.getRoom("corridor4").getDoors()) {
-            if (door instanceof SecurityDoor) {
-                return door.canPass(player);
-            }
-        }
-        return false;
+        SecurityDoor door = findBasementDoor();
+        return door != null && door.canPass(player);
     }
-
-
 
 
 
@@ -586,6 +651,16 @@ public class GameManager {
         if (id == NpcId.THOMAS || id == NpcId.KYLIAN) {
             for (Quest quest : questLog.getAvailable()) {
                 if (quest instanceof DiversionQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        // Parler à Pascal démarre la quête 6 (compte de Pascal), si elle est disponible. 
+        if (id == NpcId.PASCAL) {
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof PascalAccountQuest) {
                     questLog.start(quest);
                     break;
                 }

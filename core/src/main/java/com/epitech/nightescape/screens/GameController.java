@@ -396,8 +396,7 @@ public class GameController extends InputAdapter{
      */
     private void talkTo(NpcId id) {
         // Pascal : si le joueur a déjà le post-it, on saute son speech et on demande le mot
-        if (id == NpcId.PASCAL && session.isPascalAccountLocked()
-                && session.getPlayer().getInventory().has("password_note")) {
+        if (id == NpcId.PASCAL && session.canGiveWordToPascal()) {
             typing = true;
             typedWord = "";
             dialogue.show(session.getNpcName(NpcId.PASCAL), "Alors, tu as trouvé ? Mot : _");
