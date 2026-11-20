@@ -107,7 +107,7 @@ public class MenuScreen implements Screen {
                     Gdx.app.exit();
                 }
                 if (labels[i].equals("Jouer")) {
-                    game.setScreen(new GameScreen());
+                    game.setScreen(new GameScreen(game));
                 }
             }
         }

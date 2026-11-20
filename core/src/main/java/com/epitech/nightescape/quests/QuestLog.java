@@ -4,8 +4,9 @@ import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
 import com.epitech.nightescape.entities.DirectorNpc;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class QuestLog {
     private List<Quest> quests = new ArrayList<>();
@@ -46,6 +47,15 @@ public class QuestLog {
         quests.add(findPonQuest);
         quests.add(finalDefenseQuest);
 
+    }
+
+    /**
+     * Donne toutes les quêtes du journal.
+     *
+     * @return les quêtes dans l'ordre de l'histoire (liste en lecture seule)
+     */
+    public List<Quest> getQuests() {
+        return Collections.unmodifiableList(quests);
     }
 
     /**

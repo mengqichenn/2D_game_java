@@ -2,7 +2,6 @@ package com.epitech.nightescape.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -19,8 +18,14 @@ public class CodeBugView {
     /** Nombre maximum de caractères dans une réponse. */
     private static final int MAX_INPUT = 55;
 
-    /** Le fond sombre de la fenêtre (une image de 1 pixel étirée). */
-    private final Texture panel;
+    /** Position x du texte : à gauche, à l'intérieur de l'écran du PC. */
+    private static final float TEXT_X = 505f;
+
+    /** Largeur disponible pour le texte, à l'intérieur de l'écran du PC. */
+    private static final float TEXT_WIDTH = 905f;
+
+    /** L'image du poste de la régie (zoom sur le PC), qui sert de fond à la fenêtre. */
+    private final Texture background;
 
     /** La police du texte. */
     private final BitmapFont font;
@@ -39,11 +44,7 @@ public class CodeBugView {
 
     /** Charge le fond et la police. */
     public CodeBugView() {
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(new Color(0.03f, 0.05f, 0.1f, 0.95f));
-        pixmap.fill();
-        panel = new Texture(pixmap);
-        pixmap.dispose();
+        background = new Texture(Gdx.files.internal("ui/meetup_pc_background.png"));
         font = new BitmapFont(Gdx.files.internal("fonts/terminal.fnt"));
         font.setColor(Color.WHITE);
     }
@@ -118,19 +119,19 @@ public class CodeBugView {
         if (!visible) {
             return;
         }
-        batch.draw(panel, 300, 200, 1320, 680);
+        batch.draw(background, 0, 0, 1920, 1080);
         font.setColor(Color.YELLOW);
-        font.draw(batch, title, 340, 850, 1240, Align.left, false);
+        font.draw(batch, title, TEXT_X, 840, TEXT_WIDTH, Align.left, false);
         font.setColor(Color.WHITE);
-        font.draw(batch, output, 340, 790, 1240, Align.left, true);
-        font.draw(batch, "> " + input + "_", 340, 320);
+        font.draw(batch, output, TEXT_X, 800, TEXT_WIDTH, Align.left, true);
+        font.draw(batch, "> " + input + "_", TEXT_X, 470);
         font.setColor(Color.YELLOW);
-        font.draw(batch, "Entrée : envoyer | F2 : fermer", 340, 250);
+        font.draw(batch, "Entrée : envoyer | F2 : fermer", TEXT_X, 405);
     }
 
-    /** Libère le fond et la police. */
+    /** Libère l'image de fond et la police. */
     public void dispose() {
-        panel.dispose();
+        background.dispose();
         font.dispose();
     }
 }

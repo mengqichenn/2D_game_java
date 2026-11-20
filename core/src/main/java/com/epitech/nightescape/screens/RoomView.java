@@ -102,6 +102,12 @@ public class RoomView {
     public void renderDebug(ShapeRenderer shapes) {
         room.getCollisions().drawDebug(shapes);
 
+        Rectangle computerZone = room.getComputerZone();
+        if (computerZone != null) {
+            shapes.setColor(Color.CYAN);
+            shapes.rect(computerZone.x, computerZone.y, computerZone.width, computerZone.height);
+        }
+
         for (NpcSpot npc : room.getNpcs()) {
             // La zone où le joueur peut déclencher la conversation avec le PNJ
             Rectangle zone = npc.getZone();

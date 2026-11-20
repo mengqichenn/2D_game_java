@@ -11,6 +11,13 @@ import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 import com.epitech.nightescape.minigames.MiniGame;
+import com.epitech.nightescape.items.Document;
+import com.epitech.nightescape.items.ProjectCopy;
+import com.epitech.nightescape.items.ErrorFile;
+import com.epitech.nightescape.items.PonNotes;
+import com.epitech.nightescape.items.VoiceMessage;
+
+import java.util.List;
 
 /**
  * Le CONTRÔLEUR : il lit le clavier, appelle le modèle ({@link GameManager})
@@ -45,6 +52,9 @@ public class GameController extends InputAdapter{
 
     /** La vue du badge de PON. */
     private final PonBadgeView ponBadgeView;
+    
+    /** La vue de l'easter egg de Hugo. */
+    private final EasterEggView easterEggView;
 
     /** Indique si le badge de PON est en attente d'être affiché. */
 
@@ -57,8 +67,22 @@ public class GameController extends InputAdapter{
     /** La fenêtre du mini-jeu du bug de Thomas et Kylian (PC du Meetup). */
     private final CodeBugView codeBugView;
 
+    /** La fenêtre de la défense finale (grand écran du sous-sol). */
+    private final FinalDefenseView finalDefenseView;
+
     /** La carte agrandie de la salle Tolkien. */
     private final MapZoomView mapView;
+
+    /** La vue du bureau de l'ordinateur dans le sous-sol. */
+    private final BasementDesktopView basementDesktopView;
+
+    private final List<Document> basementDocuments = List.of(
+        new ProjectCopy(),
+        new ErrorFile(),
+        new PonNotes(),
+        new VoiceMessage()
+    );
+    private int selectedBasementDocument = -1;
 
     /** La sortie choisie par le joueur, en attente d'être traitée par l'écran. */
     private RoomExit pendingExit;
@@ -83,8 +107,10 @@ public class GameController extends InputAdapter{
      * @param hud       l'horloge à mettre à jour
      * @param inventory le panneau de l'inventaire (touche I)
      * @param ponBadgeView la vue du badge de PON
+     * @param easterEggView la vue de l'easter egg de Hugo
      * @param codeBugView la fenêtre du mini-jeu du bug (PC du Meetup)
      * @param mapView   la carte agrandie de la salle Tolkien
+     * @param finalDefenseView la fenêtre de la défense finale (grand écran du sous-sol)
      */
     public GameController(GameManager session,  
                           RoomLayout room, 
@@ -93,10 +119,13 @@ public class GameController extends InputAdapter{
                           HudClock hud, 
                           InventoryView inventory,
                           PonBadgeView ponBadgeView,
+                          EasterEggView easterEggView,
                           TaraTerminalView terminalView,
-                          CodeBugView codeBugView,
+                          CodeBugView codeBugView, 
                           TvRoomComputerView tvRoomComputerView,
-                          MapZoomView mapView) {
+                          BasementDesktopView basementDesktopView,
+                          MapZoomView mapView,
+                          FinalDefenseView finalDefenseView) {
         this.session = session;
         this.room = room;
         this.player = player;
@@ -104,10 +133,13 @@ public class GameController extends InputAdapter{
         this.hud = hud;
         this.inventory = inventory;
         this.ponBadgeView = ponBadgeView;
+        this.easterEggView = easterEggView;
         this.terminalView = terminalView;
         this.codeBugView = codeBugView;
         this.tvRoomComputerView = tvRoomComputerView;
+        this.basementDesktopView = basementDesktopView;
         this.mapView = mapView;
+        this.finalDefenseView = finalDefenseView;
     }
 
     /**
@@ -158,6 +190,50 @@ public class GameController extends InputAdapter{
             return;
         }
 
+
+        if (basementDesktopView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                basementDesktopView.close();
+                return;
+            }
+            // La touche E ouvre le premier document
+            if (!basementDesktopView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+                selectedBasementDocument = 0;
+                showSelectedBasementDocument();
+                return;
+            }
+
+            if (basementDesktopView.isReading() && Gdx.input.isKeyJustPressed(Input.Keys.A)) {
+                selectedBasementDocument = 
+                    (selectedBasementDocument - 1 + basementDocuments.size()) % basementDocuments.size();
+                showSelectedBasementDocument();
+            } else if (basementDesktopView.isReading() &&Gdx.input.isKeyJustPressed(Input.Keys.D)){
+                selectedBasementDocument = (selectedBasementDocument + 1) % basementDocuments.size();
+                showSelectedBasementDocument();
+            }
+            return;
+        }
+        // Défense finale : le joueur ne bouge pas, F2 la referme, Entrée envoie la réponse.
+        if (finalDefenseView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+                finalDefenseView.close();
+                return;
+            }
+
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                String answer = finalDefenseView.takeAnswer();
+
+                if (!answer.isBlank()) {
+                    String result = session.submitFinalDefenseAnswer(answer);
+                    refreshClock();
+
+                    if (result != null) {
+                        finalDefenseView.setOutput(result);
+                    }
+                }
+            }
+            return;
+        }
 
         if (tvRoomComputerView.isVisible()) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
@@ -338,12 +414,16 @@ public class GameController extends InputAdapter{
         }
 
         if (isIn(room.getComputerZone())) {
-            if (session.canOpenActivityLogs()){
-                dialogue.hide();
+            dialogue.hide();
 
-                if (inventory.isVisible()) {
+            if (inventory.isVisible()) {
                     inventory.toggle();  // ferme l'inventaire si ouvert
-                }
+            }
+
+            if (session.getCurrentRoom() == RoomId.BASEMENT) {
+                selectedBasementDocument = -1;
+                basementDesktopView.open();
+            } else if (session.getCurrentRoom() == RoomId.TV_ROOM && session.canOpenActivityLogs()) {
                 tvRoomComputerView.open();
             } else {
                 dialogue.show("Ordinateur", "Il n'y a rien d'intéressant ici.");
@@ -422,6 +502,18 @@ public class GameController extends InputAdapter{
         return true;
     }
 
+    // défense finale ouverte : les touches vont à sa fenêtre
+    if (finalDefenseView.isVisible()) {
+        if (character == '\b') {
+            finalDefenseView.backspace();
+        } else if (character >= 32 && character != 127) {
+            finalDefenseView.type(character);
+        }
+        return true;
+    }
+
+
+
     // si le terminal n'est pas ouvert, on ne traite pas les touches
     if (!terminalView.isVisible()) {
         return false;
@@ -499,6 +591,24 @@ public class GameController extends InputAdapter{
                 return;
             }
 
+            // le dialogue de Thomas et Kylian est terminé, on affiche l'easter egg de Hugo
+            if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && session.consumeEasterEggPending()) {
+                dialogue.hide();
+                easterEggView.open();
+                return;
+            }
+
+            // le dialogue de Hugo est terminé : on ouvre la défense finale
+            if (id == NpcId.HUGO) {
+                MiniGame defense = session.openFinalDefense();
+
+                if (defense != null) {
+                    dialogue.hide();
+                    finalDefenseView.open("Défense finale de Pon", defense.getPrompt());
+                    return;
+                }
+            }
+
             // le dialogue est terminé : on peut lancer le mini-jeu de Tara
             if (id == NpcId.TARA) {
                 MiniGame terminal = session.openTerminal();
@@ -536,6 +646,19 @@ public class GameController extends InputAdapter{
         }
         return "Elle est verrouillée.";
     }
+
+    private void showSelectedBasementDocument() {
+        Document document = basementDocuments.get(selectedBasementDocument);
+        basementDesktopView.showDocument(document.getName(), document.read());
+
+        if (document instanceof VoiceMessage) {
+            basementDesktopView.playVoiceMessage(
+                ((VoiceMessage) document).getAudioPath()
+            );
+        } else {
+            basementDesktopView.stopVoiceMessage();
+        }
+}
 
     /** Recopie l'heure du modèle vers l'affichage. */
     private void refreshClock() {
