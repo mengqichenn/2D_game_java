@@ -506,4 +506,48 @@ class GameManagerTest {
     assertTrue(session.isNpcIn(NpcId.PON, RoomId.BASEMENT));
     }
 
+    // Tests des personnages Cameo
+
+    @Test
+    void cameoCharactersArePresentInTheOpenSpace() {
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    }
+
+    @Test
+    void cameoCharactersAreNotPresentInOtherRooms() {
+    assertFalse(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.HUB));
+    assertFalse(session.isNpcIn(NpcId.MENGQI, RoomId.FOYER));
+    assertFalse(session.isNpcIn(NpcId.MERYEME, RoomId.MEETUP));
+    assertFalse(session.isNpcIn(NpcId.LEA, RoomId.BASEMENT));
+    }
+
+    @Test
+    void cameoCharactersCanBeTalkedTo() {
+    assertNotNull(session.talkTo(NpcId.CHRISTOPHE));
+    assertNotNull(session.talkTo(NpcId.MENGQI));
+    assertNotNull(session.talkTo(NpcId.MERYEME));
+    assertNotNull(session.talkTo(NpcId.LEA));
+    }
+
+    @Test
+    void cameoCharactersAreRegisteredWithTheirNames() {
+    assertEquals("Christophe", session.getNpcName(NpcId.CHRISTOPHE));
+    assertEquals("Mengqi", session.getNpcName(NpcId.MENGQI));
+    assertEquals("Meryeme", session.getNpcName(NpcId.MERYEME));
+    assertEquals("Léa", session.getNpcName(NpcId.LEA));
+    }   
+
+    @Test
+    void cameoCharactersArePresentAgainAfterRestart() {
+    session.restart();
+
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    }
+
 }

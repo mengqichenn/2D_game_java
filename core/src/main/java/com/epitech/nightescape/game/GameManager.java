@@ -22,6 +22,7 @@ import com.epitech.nightescape.world.Room;
 import com.epitech.nightescape.world.Door;
 import com.epitech.nightescape.world.SecurityDoor;
 import com.epitech.nightescape.entities.CaptiveNpc;
+import com.epitech.nightescape.entities.CameoNpc;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -48,6 +49,10 @@ public class GameManager {
     private PrankNpc thomas_Kylian;
     private AntagonistNpc hugo;
     private CaptiveNpc pon;
+    private CameoNpc christophe;
+    private CameoNpc mengqi;
+    private CameoNpc meryeme;
+    private CameoNpc lea;
 
     private Map<NpcId, Npc> npcs;
 
@@ -122,6 +127,10 @@ public class GameManager {
         pascal = new AdminNpc();
         hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
         pon = (CaptiveNpc) npcFactory.createNpc("pon");
+        christophe = (CameoNpc) npcFactory.createNpc("christophe");
+        mengqi = (CameoNpc) npcFactory.createNpc("mengqi");
+        meryeme = (CameoNpc) npcFactory.createNpc("meryeme");
+        lea = (CameoNpc) npcFactory.createNpc("lea");
 
         // Placement des PNJ dans les salles
         Room adrienOffice = building.getRoom("adrien_office");
@@ -132,6 +141,10 @@ public class GameManager {
         Room openSpace = building.getRoom("open_space");
         if (openSpace != null) {
             openSpace.addNpc(tara);
+            openSpace.addNpc(christophe);
+            openSpace.addNpc(mengqi);
+            openSpace.addNpc(meryeme);
+            openSpace.addNpc(lea);
         }
 
         Room foyer = building.getRoom("foyer");
@@ -164,6 +177,10 @@ public class GameManager {
         npcs.put(NpcId.ADRIEN, director);
         npcs.put(NpcId.HUGO, hugo);
         npcs.put(NpcId.PON, pon);
+        npcs.put(NpcId.CHRISTOPHE, christophe);
+        npcs.put(NpcId.MENGQI, mengqi);
+        npcs.put(NpcId.MERYEME, meryeme);
+        npcs.put(NpcId.LEA, lea);   
         // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
         npcs.put(NpcId.THOMAS, thomas_Kylian);
         npcs.put(NpcId.KYLIAN, thomas_Kylian);
@@ -365,6 +382,12 @@ public class GameManager {
 
             case PON:
                  return room == RoomId.BASEMENT && pon.isPresent();
+
+            case CHRISTOPHE:
+            case MENGQI:
+            case MERYEME:
+            case LEA:
+                return room == RoomId.OPEN_SPACE;
 
             default:
                 return false;

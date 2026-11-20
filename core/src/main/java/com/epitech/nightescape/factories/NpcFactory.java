@@ -9,6 +9,7 @@ import com.epitech.nightescape.entities.AdminNpc;
 import com.epitech.nightescape.entities.PrankNpc;
 import com.epitech.nightescape.entities.AntagonistNpc;
 import com.epitech.nightescape.entities.CaptiveNpc;
+import com.epitech.nightescape.entities.CameoNpc;
 
 /**
  * Fabrique simple des PNJ : crée un PNJ à partir de son identifiant
@@ -45,6 +46,14 @@ public class NpcFactory {
             return new AntagonistNpc();
         case "pon":
             return new CaptiveNpc();
+        case "christophe":
+            return CameoNpc.christophe();
+        case "mengqi":
+            return CameoNpc.mengqi();
+        case "meryeme":
+            return CameoNpc.meryeme();
+        case "lea":
+            return CameoNpc.lea();
         default:
             throw new IllegalArgumentException("Unknown NPC : " + id);
     

@@ -13,5 +13,9 @@ public enum NpcId {
     KYLIAN,
     HUGO,
     PON,
-    THOMAS_KYLIAN
+    THOMAS_KYLIAN,
+    CHRISTOPHE,
+    MENGQI,
+    MERYEME,
+    LEA
 }
