@@ -222,6 +222,15 @@ public class GameManager {
         return player;
     }
 
+    /**
+     * Donne le journal de quêtes.
+     *
+     * @return le journal de quêtes de la partie
+     */
+    public QuestLog getQuestLog() {
+        return questLog;
+    }
+
 
     /** @return le bâtiment */
     public Building getBuilding() {
@@ -709,6 +718,11 @@ public class GameManager {
                 ponBadgePending = true;
             }
 
+        } else if (id == NpcId.HUGO && questLog.getCurrent() instanceof FinalDefenseQuest) {
+
+            // Défense finale : Hugo confronte le joueur
+            hugo.confront(player);
+
         } else {
             npcs.get(id).interact(player);
         }
@@ -889,7 +903,7 @@ public class GameManager {
     }
 
     /**
-     * Ouvre le Final Defense, seulement au sous-sol devant Hugo,
+     * Ouvre la Final Defense, seulement au sous-sol devant Hugo,
      * quand la quête FinalDefenseQuest est en cours. 
      * 
      * @return le mini-jeu, ou null si les conditions ne sont pas remplies.
@@ -914,7 +928,7 @@ public class GameManager {
      * Envoie une réponse à la Final Defense.
      *
      * Quand le jeu est fini : en cas de victoire, la quête est terminée, Hugo avoue
-     * et la partie passe à VICTORY ; en cas d'échec, la partie passe à GAMEOVER.
+     * et la partie passe à VICTORY ; en cas d'échec, la partie passe à GAME_OVER.
      *
      * @param answer le numéro de la reponse choisie
      * @return le texte suivant à afficher, ou null si les conditions ne sont pas remplies

@@ -123,10 +123,12 @@ public class FinalDefenseView {
         font.setColor(Color.YELLOW);
         font.draw(batch, title, TEXT_X, 830, TEXT_WIDTH, Align.left, false);
         font.setColor(Color.WHITE);
+        font.getData().setScale(0.72f);   // les 15 lignes doivent tenir dans le verre
         font.draw(batch, output, TEXT_X, 790, TEXT_WIDTH, Align.left, true);
-        font.draw(batch, "> " + input + "_", TEXT_X, 410);
+        font.getData().setScale(1f);      // taille normale pour la suite
+        font.draw(batch, "> " + input + "_", TEXT_X, 390);
         font.setColor(Color.YELLOW);
-        font.draw(batch, "Entrée : envoyer | F2 : fermer", TEXT_X, 360);
+        font.draw(batch, "Entrée : envoyer | F2 : fermer", TEXT_X, 345);
     }
 
     /** Libère l'image de fond et la police. */
