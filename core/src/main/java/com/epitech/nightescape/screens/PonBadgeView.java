@@ -9,7 +9,7 @@ public class PonBadgeView {
     private boolean visible = false;
     
     public PonBadgeView() {
-        badge = new Texture(Gdx.files.internal("pon_badge.png"));
+        badge = new Texture(Gdx.files.internal("ui/pon_badge.png"));
     }
 
     public void open() {
@@ -26,7 +26,7 @@ public class PonBadgeView {
 
     public void render(SpriteBatch batch) {
         if (visible) {
-            batch.draw(badge, 360, 202.5f, 1200, 675); // Dessine le badge au centre de l'écran
+            batch.draw(badge, 420, 236.25f, 1080, 607.5f); // Dessine le badge au centre de l'écran
         }
     }
 

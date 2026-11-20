@@ -67,6 +67,9 @@ public class GameController extends InputAdapter{
     /** Indique si le message sur le bonbon est visible. */
     private boolean candyMessageVisible = false;
 
+    /** Indique si le message (inventaire)sur le badge de PON est visible. */
+    private boolean badgeMessageVisible = false;
+
     /** Vrai pendant que le joueur tape le mot pour Pascal. */
     private boolean typing = false;
 
@@ -124,6 +127,8 @@ public class GameController extends InputAdapter{
         if (ponBadgeView.isVisible()){
             if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
                 ponBadgeView.close();
+                dialogue.show("Objet", "Tu as reçu ton badge et le badge de Pon dans ton inventaire.");
+                badgeMessageVisible = true;
             }
             return;
         }
@@ -222,6 +227,13 @@ public class GameController extends InputAdapter{
             return;
         }
 
+        // E appuyé : si le message sur le badge de Pon (objet reçu dans l'inventaire) est visible, on ferme le dialogue
+        if (badgeMessageVisible) {
+            dialogue.hide();
+            badgeMessageVisible = false;
+            return;
+        }
+
         if (!act()) {
             dialogue.hide();
         }
@@ -267,6 +279,16 @@ public class GameController extends InputAdapter{
         if (exit != null) {
             if (!session.isTaraMet()) {
                 dialogue.show("Tara", "Viens me voir d'abord !");
+                return true;
+            }
+
+            // Vérouillage de Foyer et MeetUp si le joueur n'a pas rencontré Adrien
+            if (exit.getTargetRoom() == RoomId.FOYER && !session.isDirectorMet()) {
+                dialogue.show("Accès limité", "Tu devrais d’abord aller te présenter à Adrien.");
+                return true;
+            }
+            if (exit.getTargetRoom() == RoomId.MEETUP && !session.isDirectorMet()) {
+                dialogue.show("Accès limité", "Tu devrais d’abord aller te présenter à Adrien.");
                 return true;
             }
             if (exit.getTargetRoom() == RoomId.BASEMENT && !session.canEnterBasement()) {

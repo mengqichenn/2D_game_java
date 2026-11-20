@@ -65,6 +65,8 @@ public class GameManager {
     private boolean taraMet;
     private boolean bartTradePending;
 
+    private boolean directorMet = false;
+
     private RoomId currentRoom;
     private RoomId taraRoom;
 
@@ -199,6 +201,7 @@ public class GameManager {
 
         bartMet = false;
         taraMet = false;
+        directorMet = false;
 
         bartTradePending = false;
         terminalDialoguePending = false;
@@ -338,6 +341,10 @@ public class GameManager {
         return taraMet;
     }
 
+    /** @return true si le joueur a déjà vu Adrien */
+    public boolean isDirectorMet() {
+        return directorMet;
+    }
 
     /** @return true si Adrien est présent */
     public boolean isDirectorPresent() {
@@ -546,6 +553,11 @@ public class GameManager {
         }
 
         npcLine = 0;
+
+        if (id == NpcId.ADRIEN) {
+            directorMet = true;
+        }
+
         return null;
     }
 

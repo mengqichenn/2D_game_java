@@ -39,15 +39,15 @@ public final class TvLayout {
         walls.add(1860, 380, 60, 90);
         walls.add(1890, 0, 30, 380);
 
-        // table de gauche et chaises : forme plus étroite vers le fond.
+        // table de gauche et chaises
             // côté gauche
-        walls.add(325, 350, 65, 115);
-        walls.add(355, 200, 35, 150);
-        walls.add(390, 100, 30, 100);
+        walls.add(325, 350, 105, 115);
+        walls.add(300, 200, 130, 150);
+        walls.add(380, 100, 50, 100);
             // côté droite
         walls.add(720, 350, 105, 115);
-        walls.add(685, 200, 35, 150);
-        walls.add(655, 100, 30, 100);
+        walls.add(720, 200, 130, 150);
+        walls.add(720, 100, 50, 100);
             // pieds des chaises de la table de gauche
         walls.add(430, 60, 105, 40);      
         walls.add(585, 60, 105, 40);
@@ -55,12 +55,12 @@ public final class TvLayout {
         // table de droite et chaises : forme plus étroite vers le fond.
             //côté gauche
         walls.add(1075, 350, 65, 115);
-        walls.add(1110, 200, 35, 150);
-        walls.add(1145, 100, 30, 100);
+        walls.add(1050, 200, 65, 150);
+        walls.add(1140, 100, 50, 100);
             // côté droite
         walls.add(1450, 350, 130, 115);
-        walls.add(1485, 200, 95, 150);
-        walls.add(1515, 100, 65, 100);
+        walls.add(1485, 200, 120, 150);
+        walls.add(1485, 100, 50, 100);
             // pieds des chaises de la table de droite
         walls.add(1190, 60, 105, 40);       
         walls.add(1345, 60, 105, 40);
