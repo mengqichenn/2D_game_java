@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
+import com.badlogic.gdx.Game;
+import com.epitech.nightescape.game.GameStatus;
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
@@ -99,6 +101,16 @@ public class GameScreen implements Screen {
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
 
+    /** Le jeu, pour changer d'écran à la fin de la partie. */
+    private final Game game;
+
+    /**
+     * @param game le jeu, utilisé pour afficher l'écran de fin
+     */
+    public GameScreen(Game game) {
+        this.game = game;
+    }
+
     /** Prépare la partie : modèle, salle de départ, joueur, contrôleur et vue. */
     @Override
     public void show() {
@@ -137,6 +149,10 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         session.update(delta);          // le modèle vérifie si la partie est finie
+        if (session.getStatus() != GameStatus.RUNNING) {
+            game.setScreen(new EndScreen(game, session.getStatus() == GameStatus.VICTORY));
+            return;
+        }
         controller.update(delta);
         // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
         meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
