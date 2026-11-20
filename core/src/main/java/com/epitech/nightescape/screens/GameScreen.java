@@ -88,6 +88,9 @@ public class GameScreen implements Screen {
     /** La fenêtre du mini-jeu du bug (PC du Meetup). */
     private CodeBugView codeBugView;
 
+    /** La fenêtre de la défense finale (grand écran du sous-sol). */
+    private FinalDefenseView finalDefenseView;
+
     /** La vue de l'ordinateur dans la salle TV. */
     private TvRoomComputerView tvRoomComputerView;
     /** La carte agrandie de la salle Tolkien. */
@@ -116,10 +119,11 @@ public class GameScreen implements Screen {
         meetupSound = new MeetupSound();
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
+        finalDefenseView = new FinalDefenseView();
         mapView = new MapZoomView();
         tvRoomComputerView = new TvRoomComputerView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, mapView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, mapView, finalDefenseView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -231,6 +235,7 @@ public class GameScreen implements Screen {
         }
         terminalView.render(batch);
         codeBugView.render(batch);
+        finalDefenseView.render(batch);
         tvRoomComputerView.render(batch);
         hud.render(batch);
         batch.end();
@@ -294,6 +299,7 @@ public class GameScreen implements Screen {
         meetupSound.dispose();
         terminalView.dispose();
         codeBugView.dispose();
+        finalDefenseView.dispose();
         tvRoomComputerView.dispose();
         mapView.dispose();
     }

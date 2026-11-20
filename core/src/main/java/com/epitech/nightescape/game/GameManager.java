@@ -246,6 +246,15 @@ public class GameManager {
         return player;
     }
 
+    /**
+     * Donne le journal de quêtes.
+     *
+     * @return le journal de quêtes de la partie
+     */
+    public QuestLog getQuestLog() {
+        return questLog;
+    }
+
 
     /** @return le bâtiment */
     public Building getBuilding() {
@@ -307,18 +316,22 @@ public class GameManager {
             taraRoom = RoomId.HUB;
         }
 
-        if (room == RoomId.BASEMENT && !hugo.isPresent()) {
-             hugo.arrive();
-}
-
         currentRoom = room;
         player.setCurrentRoom(destination);
-        if (room == RoomId.BASEMENT) {
-            hugo.arrive();
-        }
 
         clock.spend(ActionCost.ENTER_ROOM);
         updateBasementQuest(room);
+    }
+
+    /**
+     * Fait arriver Hugo au sous-sol. Il n'est pas là quand le joueur entre : il
+     * arrive pendant que le joueur découvre les preuves (message vocal de Pon).
+     * Sans effet s'il est déjà arrivé.
+     */
+    public void hugoArrives() {
+        if (!hugo.isPresent()) {
+            hugo.arrive();
+        }
     }
 
     /**
@@ -738,6 +751,11 @@ public class GameManager {
                 ponBadgePending = true;
             }
 
+        } else if (id == NpcId.HUGO && questLog.getCurrent() instanceof FinalDefenseQuest) {
+
+            // Défense finale : Hugo confronte le joueur
+            hugo.confront(player);
+
         } else {
             npcs.get(id).interact(player);
         }
@@ -915,6 +933,64 @@ public class GameManager {
         boolean pending = easterEggPending;
         easterEggPending = false;
         return pending;
+    }
+
+    /**
+     * Ouvre la Final Defense, seulement au sous-sol devant Hugo,
+     * quand la quête FinalDefenseQuest est en cours. 
+     * 
+     * @return le mini-jeu, ou null si les conditions ne sont pas remplies.
+     */
+    public MiniGame openFinalDefense() {
+        if (currentRoom != RoomId.BASEMENT || !hugo.isPresent()) {
+            return null;
+        }
+        if (!(questLog.getCurrent() instanceof FinalDefenseQuest)) {
+            return null;
+        }
+
+        MiniGame game = hugo.startFinalDefense();
+
+        if (game.isFinished()) {
+            return null;
+        }
+        return game;
+    }
+
+    /**
+     * Envoie une réponse à la Final Defense.
+     *
+     * Quand le jeu est fini : en cas de victoire, la quête est terminée, Hugo avoue
+     * et la partie passe à VICTORY ; en cas d'échec, la partie passe à GAME_OVER.
+     *
+     * @param answer le numéro de la reponse choisie
+     * @return le texte suivant à afficher, ou null si les conditions ne sont pas remplies
+     */
+    public String submitFinalDefenseAnswer(String answer) {
+        Quest currentQuest = questLog.getCurrent();
+
+        if (currentRoom != RoomId.BASEMENT || !(currentQuest instanceof FinalDefenseQuest)) {
+            return null;
+        }
+
+        MiniGame game = hugo.startFinalDefense();
+
+        if (!game.isFinished()) {
+            game.submit(answer);
+
+            if (game.isFinished()) {
+                clock.spend(ActionCost.FINAL_DEFENSE);
+
+                if (game.isWon()) {
+                    questLog.complete(currentQuest);
+                    hugo.confess();
+                    status = GameStatus.VICTORY;
+                } else {
+                    status = GameStatus.GAME_OVER;
+                }
+            }
+        }
+        return game.getPrompt();
     }
 
     /**
