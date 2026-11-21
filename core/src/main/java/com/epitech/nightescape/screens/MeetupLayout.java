@@ -3,6 +3,7 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
+import java.util.function.BooleanSupplier;
 
 /**
  * Les chiffres de la salle Meetup (étage 4) : obstacles et sorties.
@@ -19,9 +20,10 @@ public final class MeetupLayout {
     /**
      * Construit la salle Meetup.
      *
+     * @param gathered répond vrai quand les étudiants sont rassemblés (à partir de 23h)
      * @return la salle avec ses obstacles et ses sorties
      */
-    public static RoomLayout create() {
+    public static RoomLayout create(BooleanSupplier gathered) {
         RoomLayout room = new RoomLayout("rooms/meetup_room.png");
         CollisionLayer walls = room.getCollisions();
         walls.add(0, 575, 1920, 505);       // mur du fond (écrans, rideaux, scène)
@@ -50,6 +52,18 @@ public final class MeetupLayout {
 
         room.addNpc(new NpcSpot(NpcId.THOMAS, new Rectangle(1050, 500, 200, 130), "characters/npcs/thomas.png",new Rectangle(1050, 530, 200, 270)));
         room.addNpc(new NpcSpot(NpcId.KYLIAN, new Rectangle(1150, 500, 200, 130), "characters/npcs/kylian.png"));
+
+        // à 23h, les autres étudiants viennent se placer dans l'allée devant la scène
+        // (dessinés seulement quand le modèle le dit : GameManager.isNpcIn)
+        room.addNpc(new NpcSpot(NpcId.BART, new Rectangle(250, 500, 140, 130), "characters/npcs/bart.png"));
+        room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(430, 500, 140, 130), "characters/npcs/tara.png"));
+        room.addNpc(new NpcSpot(NpcId.PASCAL, new Rectangle(610, 500, 140, 130), "characters/npcs/pascal.png"));
+        room.addNpc(new NpcSpot(NpcId.ADRIEN, new Rectangle(790, 500, 260, 130), "characters/npcs/adrien_profile.png"));  // même taille que les autres PNJ
+        // pieds des quatre étudiants : ils bloquent seulement une fois arrivés
+        walls.addIf(gathered, 285, 530, 70, 35);
+        walls.addIf(gathered, 465, 530, 70, 35);
+        walls.addIf(gathered, 645, 530, 70, 35);
+        walls.addIf(gathered, 885, 530, 70, 35);
 
         // double porte de gauche -> couloir de l'étage 4, à l'arrivée devant la porte MEET UP
         room.addExit(new RoomExit(new Rectangle(0, 420, 140, 160), RoomId.CORRIDOR_4, 1600, 450));

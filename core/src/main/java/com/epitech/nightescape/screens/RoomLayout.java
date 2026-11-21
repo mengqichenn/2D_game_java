@@ -246,6 +246,11 @@ public class RoomLayout {
         return playerScale;
     }
 
+    /**
+     * Règle la taille du joueur dans cette salle.
+     *
+     * @param scale l'échelle du joueur (1 = taille normale)
+     */
     public void setPlayerScale(float scale) {
         this.playerScale = scale;
     }

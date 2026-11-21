@@ -7,6 +7,11 @@ import com.epitech.nightescape.items.VoiceMessage;
 
 public class FindPonQuest extends Quest {
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param basementAccessQuest la quête à terminer avant celle-ci
+     */
     public FindPonQuest(BasementAccessQuest basementAccessQuest) {
         id = "find_pon";
         title = "Retrouver Pon";

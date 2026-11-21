@@ -109,6 +109,12 @@ public class GameScreen implements Screen {
     /** Vrai quand la salle a été reconstruite avec Pon hors de sa cellule. */
     private boolean ponShownFree = false;
 
+    /** Nombre de rappels (22h00, 22h30) déjà affichés à l'écran. */
+    private int remindersShown = 0;
+
+    /** Vrai quand la salle a été reconstruite avec Hugo présent. */
+    private boolean hugoShownPresent = false;
+
     /** Le jeu, pour changer d'écran à la fin de la partie. */
     private final Game game;
 
@@ -157,6 +163,8 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         session.update(delta);          // le modèle vérifie si la partie est finie
+        showNewReminders();
+        hud.update(delta);
         // l'écran de fin s'ouvre seulement quand les répliques de fin sont lues
         if (session.getStatus() != GameStatus.RUNNING && controller.isEndingDone()) {
             game.setScreen(new EndScreen(game, session.getStatus() == GameStatus.VICTORY));
@@ -168,6 +176,11 @@ public class GameScreen implements Screen {
             ponShownFree = true;
             rebuildCurrentRoom();
         }
+        // Hugo vient d'arriver au sous-sol : on redessine la salle avec son corps qui bloque le passage
+        if (session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT) && !hugoShownPresent) {
+            hugoShownPresent = true;
+            rebuildCurrentRoom();
+        }
         // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
         meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
         RoomExit exit = controller.takePendingExit();
@@ -175,6 +188,15 @@ public class GameScreen implements Screen {
             changeRoom(exit);
         }
         draw();
+    }
+
+    /** Affiche sous l'horloge les rappels de 22h00 et 22h30 produits par le modèle. */
+    private void showNewReminders() {
+        java.util.List<String> reminders = session.getReminderNotifier().getNotifications();
+        while (remindersShown < reminders.size()) {
+            hud.showNotice(reminders.get(remindersShown));
+            remindersShown++;
+        }
     }
 
     /**
@@ -245,13 +267,13 @@ public class GameScreen implements Screen {
             case TOLKIEN:
                 return TolkienLayout.create();
             case MEETUP:
-                return MeetupLayout.create();
+                return MeetupLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
             case ADRIEN_OFFICE:
                 return AdrienOfficeLayout.create(
                     () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
                 );
             case BASEMENT:
-                return BasementLayout.create(session.isPonFreed());
+                return BasementLayout.create(session.isPonFreed(), session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
             case OPEN_SPACE:
             default:
                 return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));

@@ -15,9 +15,10 @@ public class BasementLayout {
      * Construit la salle du sous-sol.
      *
      * @param ponFreed vrai si Pon a été libéré : il est alors dessiné hors de sa cellule
+     * @param hugoPresent vrai si Hugo est arrivé : son corps bloque alors le passage
      * @return la description de la salle (fond, obstacles, sortie)
      */
-    public static RoomLayout create(boolean ponFreed) {
+    public static RoomLayout create(boolean ponFreed, boolean hugoPresent) {
         // Pon libéré : la cellule est ouverte et le cadenas cassé
         RoomLayout room = new RoomLayout(ponFreed ? "rooms/basement_open.png" : "rooms/basement.png");
 
@@ -33,9 +34,11 @@ public class BasementLayout {
         room.addFrontLayer("rooms/basement_desk.png", 290);
         room.addFrontLayer("rooms/basement_boxes.png", 360);
         // Hugo, devant l'ascenseur (il arrive par là)
-        walls.add(1565, 410, 90, 40);        // le corps de Hugo
+        if (hugoPresent) {
+            walls.add(1565, 410, 90, 40);    // le corps de Hugo (seulement quand il est là)
+        }
         room.addNpc(new NpcSpot(NpcId.HUGO, new Rectangle(1510, 370, 180, 140),
-        "characters/npcs/hugo_sans_sourire.png",
+        "characters/npcs/hugo_neutre.png",
         new Rectangle(1480, 400, 230, 360)));   // rectangle de dessin
         if (ponFreed) {
             // Pon, libéré : il est sorti de la cellule, devant la vitre
@@ -44,7 +47,8 @@ public class BasementLayout {
             new Rectangle(700, 330, 115, 300)));
         } else {
             // Pon, enfermé dans la cellule vitrée (à gauche)
-            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 400, 260, 120),
+            // zone placée haut (y = 460) : le joueur, qui reste devant la cellule, est toujours dessiné devant Pon
+            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(200, 460, 260, 80),
             "characters/npcs/pon_cell.png",      // sprite teinté en bleu : Pon paraît derrière la vitre
             new Rectangle(270, 522, 115, 300)));
         }

@@ -10,6 +10,13 @@ import java.util.ArrayList;
 public abstract class Key extends Item {
     protected List<String> doorIds;
 
+    /**
+     * Crée une clé avec son identifiant, son nom et sa description.
+     *
+     * @param id l'identifiant
+     * @param name le nom
+     * @param description la description
+     */
     public Key(String id, String name, String description) {
         super(id, name, description);
         doorIds = new ArrayList<>();
@@ -23,6 +30,11 @@ public abstract class Key extends Item {
      */
     public abstract boolean opens(Door door);
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override 
     public void use(Player player) {
     // Par défaut, l'objet n'a pas d'action directe.

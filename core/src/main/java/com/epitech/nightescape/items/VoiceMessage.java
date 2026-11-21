@@ -5,6 +5,9 @@ import com.epitech.nightescape.entities.Player;
 public class VoiceMessage extends Document {
     private final String audioPath = "audio/pon_message.mp3";  // dans assets/audio/pon_message.mp3   
 
+    /**
+     * Crée l'objet.
+     */
     public VoiceMessage() {
         super(
             "voice_message",
@@ -21,10 +24,20 @@ public class VoiceMessage extends Document {
         );
     }
 
+    /**
+     * Donne le chemin du fichier audio du message.
+     *
+     * @return le chemin du fichier audio
+     */
     public String getAudioPath() {
         return audioPath;
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
     // à décider si on rajouter la méthode pour afficher le contenu du document dans le terminal ou si on laisse juste la méthode read() pour lire le contenu du document

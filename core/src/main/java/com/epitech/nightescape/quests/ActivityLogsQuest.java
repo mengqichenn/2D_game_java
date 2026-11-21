@@ -7,7 +7,11 @@ import com.epitech.nightescape.items.LogFile;
  */
 public class ActivityLogsQuest extends Quest {
 
-    //
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param masterKeyQuest la quête à terminer avant celle-ci
+     */
     public ActivityLogsQuest(MasterKeyQuest masterKeyQuest){
         id = "activity_logs";
         title = "Examiner les journaux";

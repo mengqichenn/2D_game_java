@@ -12,6 +12,9 @@ public class DirectorNpc extends Npc{
 
     private List<String> lastLines = List.of();
     
+    /**
+     * Crée Adrien, le directeur, présent dans son bureau au départ.
+     */
     public DirectorNpc() {
         name = "Adrien";
         present = true;
@@ -23,10 +26,20 @@ public class DirectorNpc extends Npc{
         );
     }
     
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+     * Fait parler Adrien selon l'avancement du joueur.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         if (!candyGiven) {
@@ -41,12 +54,22 @@ public class DirectorNpc extends Npc{
     @Override
     public void update(float delta) {}
 
+    /**
+     * Adrien quitte son bureau pour une durée limitée.
+     *
+     * @param now l'heure actuelle, en minutes depuis 19h00
+     */
     public void leaveOffice(int now) {
         awayFrom = now;
         present = false;
         visited = false;
     }
 
+    /**
+     * Fait revenir Adrien dans son bureau quand son absence est terminée.
+     *
+     * @param minutes le nombre de minutes écoulées depuis 19h00
+     */
     @Override
     public void onTimeChanged(int minutes) {
         if (awayFrom < 0){
@@ -69,10 +92,19 @@ public class DirectorNpc extends Npc{
         }
     }
 
+    /**
+     * Note que le joueur a été présenté à Adrien : il ne repartira plus automatiquement.
+     */
     public void markVisited() {
         visited = true;
     }
 
+    /**
+     * Le joueur donne un bonbon à Adrien (une seule fois).
+     *
+     * @param player le joueur
+     * @return vrai si le bonbon est accepté
+     */
     public boolean giveCandy(Player player) {
         if (candyGiven) {
             return false;

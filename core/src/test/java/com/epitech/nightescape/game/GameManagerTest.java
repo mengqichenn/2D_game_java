@@ -355,6 +355,48 @@ class GameManagerTest {
         assertFalse(session.tryRestorePascalAccount("Gondor"));
     }
 
+    // Tests de l'escalier et de l'indice de Bart
+
+    @Test
+    void stairsBetweenCorridorsCostThreeMinutes() {
+        session.enterRoom(RoomId.CORRIDOR_4);
+        int before = session.getClock().getMinutesElapsed();
+
+        session.enterRoom(RoomId.CORRIDOR_5);
+
+        assertEquals(3, session.getClock().getMinutesElapsed() - before);
+    }
+
+    @Test
+    void goingBackDownTheStairsAlsoCostsThreeMinutes() {
+        session.enterRoom(RoomId.CORRIDOR_5);
+        int before = session.getClock().getMinutesElapsed();
+
+        session.enterRoom(RoomId.CORRIDOR_4);
+
+        assertEquals(3, session.getClock().getMinutesElapsed() - before);
+    }
+
+    @Test
+    void bartGivesAHintAfterAWrongWordForPascal() {
+        session.readMap();
+        session.tryRestorePascalAccount("Gondor");
+        goToBart();
+
+        String line = session.talkToBart();
+
+        assertTrue(line.contains("Seigneur des Anneaux"));
+    }
+
+    @Test
+    void bartGivesNoHintBeforeAWrongWord() {
+        goToBart();
+
+        String line = session.talkToBart();
+
+        assertFalse(line.contains("Seigneur des Anneaux"));
+    }
+
     // Tests de Hugo
 
     @Test
@@ -635,6 +677,103 @@ class GameManagerTest {
         session.enterRoom(RoomId.BASEMENT);
     }
 
+    /**
+     * Met la partie juste avant l'arrivée au sous-sol : les quêtes 1 à 6 sont finies,
+     * la quête 7 (accès au sous-sol) est en cours, puis le joueur entre au sous-sol.
+     * La quête 8 (retrouver Pon) doit alors démarrer toute seule.
+     */
+    private void arriveInTheBasement() {
+        for (com.epitech.nightescape.quests.Quest quest : session.getQuestLog().getQuests()) {
+            if (quest instanceof com.epitech.nightescape.quests.BasementAccessQuest) {
+                quest.setState(new com.epitech.nightescape.quests.InProgress());
+                break;
+            }
+            quest.setState(new com.epitech.nightescape.quests.Completed());
+        }
+        session.enterRoom(RoomId.BASEMENT);
+    }
+
+    /** Lit les trois premiers documents du PC de Hugo. */
+    private void readThreeBasementDocuments() {
+        session.readBasementDocument("doc1");
+        session.readBasementDocument("doc2");
+        session.readBasementDocument("doc3");
+    }
+
+    @Test
+    void questEightStartsWhenThePlayerArrivesInTheBasement() {
+        arriveInTheBasement();
+
+        assertTrue(session.getQuestLog().getCurrent() instanceof com.epitech.nightescape.quests.FindPonQuest);
+    }
+
+    @Test
+    void threeDocumentsDoNotFinishQuestEight() {
+        arriveInTheBasement();
+
+        readThreeBasementDocuments();
+
+        assertTrue(session.getQuestLog().getCurrent() instanceof com.epitech.nightescape.quests.FindPonQuest);
+        assertFalse(session.getQuestLog().getQuests().get(7).isDone());
+    }
+
+    @Test
+    void fourDocumentsFinishQuestEightAndStartQuestNine() {
+        arriveInTheBasement();
+
+        readThreeBasementDocuments();
+        session.readBasementDocument("doc4");
+
+        assertTrue(session.getQuestLog().getQuests().get(7).isDone());
+        assertTrue(session.getQuestLog().getCurrent() instanceof com.epitech.nightescape.quests.FinalDefenseQuest);
+        assertNotNull(session.openFinalDefense());   // Hugo est arrivé
+    }
+
+    @Test
+    void readingTheSameDocumentTwiceCountsOnce() {
+        arriveInTheBasement();
+
+        session.readBasementDocument("doc1");
+        session.readBasementDocument("doc1");
+        session.readBasementDocument("doc2");
+        session.readBasementDocument("doc3");
+
+        assertFalse(session.getQuestLog().getQuests().get(7).isDone());
+    }
+
+    @Test
+    void documentsReadOutsideTheBasementDoNotCount() {
+        arriveInTheBasement();
+        session.enterRoom(RoomId.HUB);
+
+        readThreeBasementDocuments();
+        session.readBasementDocument("doc4");
+
+        assertFalse(session.getQuestLog().getQuests().get(7).isDone());
+    }
+
+    @Test
+    void documentsDoNothingWhenQuestEightHasNotStarted() {
+        session.enterRoom(RoomId.BASEMENT);
+
+        readThreeBasementDocuments();
+        session.readBasementDocument("doc4");
+
+        assertFalse(session.getQuestLog().getQuests().get(7).isDone());
+    }
+
+    @Test
+    void documentCountStartsAgainAfterRestart() {
+        arriveInTheBasement();
+        readThreeBasementDocuments();
+
+        session.restart();
+        arriveInTheBasement();
+        session.readBasementDocument("doc4");
+
+        assertFalse(session.getQuestLog().getQuests().get(7).isDone());
+    }
+
     @Test
     void threeGoodAnswersWinTheGame() {
         prepareFinalDefense();
@@ -763,9 +902,52 @@ class GameManagerTest {
         prepareFinalDefense();
 
         String firstLine = session.talkTo(NpcId.HUGO);
+        session.talkTo(NpcId.HUGO);                      // 2e réplique : la question
+        String thirdLine = session.talkTo(NpcId.HUGO);
 
         assertNotNull(firstLine);
-        assertTrue(firstLine.contains("vibe codé"));
+        assertTrue(firstLine.contains("venir ici"));     // Hugo commence par une introduction
+        assertTrue(thirdLine.contains("vibe codé"));
+    }
+
+    @Test
+    void taraAndAdrienStayInTheirRoomsBefore23h() {
+        GameManager session = new GameManager();
+        session.getClock().advance(239);
+
+        assertFalse(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+    }
+
+    @Test
+    void taraAndAdrienGatherAtTheMeetupAt23h() {
+        GameManager session = new GameManager();
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.TARA, RoomId.HUB));
+        assertFalse(session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE));
+    }
+
+    @Test
+    void bartAndPascalStayWhilePascalAccountIsLocked() {
+        GameManager session = new GameManager();
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.BART, RoomId.FOYER));
+        assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.TOLKIEN));
+    }
+
+    @Test
+    void bartAndPascalGatherOnceThePascalAccountIsRestored() {
+        GameManager session = new GameManager();
+        session.readMap();
+        session.tryRestorePascalAccount("MORDOR");
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.BART, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.BART, RoomId.FOYER));
     }
 }
-

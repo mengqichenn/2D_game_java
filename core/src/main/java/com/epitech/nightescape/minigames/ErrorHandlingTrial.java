@@ -5,6 +5,9 @@ import java.util.List;
 /** Epreuve 3 : réagir à une entrée incorrecte. */
 public class ErrorHandlingTrial extends Trial {
 
+    /**
+     * Crée l'épreuve.
+     */
     public ErrorHandlingTrial() {
         super(
             "Le système attend un numéro de réponse, et reçoit le mot « trois ».\n\n"

@@ -23,6 +23,11 @@ public enum RoomId {
         this.roomId = roomId;
     }
 
+    /**
+     * Donne l'identifiant de la salle utilisé par le bâtiment.
+     *
+     * @return l'identifiant de la salle
+     */
     public String getRoomId() {
         return roomId;
     }

@@ -9,6 +9,12 @@ import com.epitech.nightescape.entities.Player;
  */
 public class BasementAccessQuest extends Quest {
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param pascalAccountQuest la quête à terminer avant celle-ci
+     * @param clock l'horloge du jeu
+     */
     public BasementAccessQuest(PascalAccountQuest pascalAccountQuest, GameClock clock) {
         id = "access_basement";
         title = "Accéder au sous-sol";
@@ -28,7 +34,13 @@ public class BasementAccessQuest extends Quest {
     }
 
 
-    // 2ème prérequis de la quête 7 : 23h passées
+    /**
+     * Dit si la quête est disponible : prérequis terminé et 23h passées.
+     *
+     * @param player le joueur
+     * @param clock l'horloge du jeu
+     * @return vrai si la quête peut démarrer
+     */
     @Override
     public boolean isAvailable(Player player, GameClock clock) {
         return super.isAvailable(player, clock) && clock.getMinutesElapsed() >= 240;
