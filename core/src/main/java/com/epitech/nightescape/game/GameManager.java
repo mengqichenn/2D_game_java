@@ -80,6 +80,13 @@ public class GameManager {
 
     private boolean terminalDialoguePending;
     private ReminderNotifier reminderNotifier;
+
+    /**Vrai quand les journaux d'activité dans la salle TV ont été lus. */
+    private boolean activityLogsRead = false;
+
+    /** Vrai quand le meetup est débloqué. */
+    private boolean meetupUnlocked = false;
+
     /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
     private boolean bugDialoguePending = false;
 
@@ -120,6 +127,10 @@ public class GameManager {
 
     /** Relance une nouvelle partie à 19h00 dans l'open space. */
     public void restart() {
+
+        // Réinitialisation des variables de la partie
+        activityLogsRead = false;
+        meetupUnlocked = false;
 
         clock = new GameClock();
         building = RoomFactory.createBuilding();
@@ -641,6 +652,17 @@ public class GameManager {
         // Lecture des répliques
         if (npcLine < lines.size()) {
             String line = lines.get(npcLine);
+
+            // Déclenchement de la VolunteerBadgeQuest (1ère quête) : le moment où Adrien mentionne Bart dans sa réplique.
+            if (id == NpcId.ADRIEN && line.contains("Bart") && !directorMet) {
+                for (Quest quest : questLog.getAvailable()) {
+                    if (quest instanceof VolunteerBadgeQuest) {
+                        questLog.start(quest);
+                        break;
+                    }
+                }
+            }
+
             npcLine++;
             return line;
         }
@@ -702,17 +724,6 @@ public class GameManager {
         talkingTo = id;
         npcLine = 0;
 
-        // Première rencontre avec Bart : démarrage de la quête du badge
-        if (id == NpcId.BART && !bartMet) {
-
-            for (Quest quest : questLog.getAvailable()) {
-
-                if (quest instanceof VolunteerBadgeQuest) {
-                    questLog.start(quest);
-                    break;
-                }
-            }
-        }
 
         // Rencontre avec Tara dans le hub : démarrage de la quête du terminal
         if (id == NpcId.TARA && currentRoom == RoomId.HUB) {
@@ -1157,7 +1168,26 @@ public class GameManager {
             questLog.complete(currentQuest);
         }
 
-        return new LogFile().read();
+        String logs = new LogFile().read();
+        activityLogsRead = true;
+        return logs;
+    }
+
+    /**
+     * Appelle quand le joueur quitte la salle TV.
+     */
+    public void exitTvRoom() {
+        if (activityLogsRead) {
+            meetupUnlocked = true;
+        }
+    }
+
+    /**
+     * Indique si le meetup est débloqué (après la lecture des journaux d'activité).
+     * @return
+     */
+    public boolean isMeetupUnlocked() {
+        return meetupUnlocked;
     }
 
     /** @return les réglages du jeu */
