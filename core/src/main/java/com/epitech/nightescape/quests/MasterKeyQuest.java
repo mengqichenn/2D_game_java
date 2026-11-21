@@ -26,7 +26,7 @@ public class MasterKeyQuest extends Quest {
 
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "C'est Adrien qui garde toutes les clés."));
-        hints.add(new Hint(HintLevel.PRECISE, "Les clés se trouvent dans le bureau d'Adrien, y compris la clé principale. Il faut trouver un moyen d'entrer dans son bureau."));
+        hints.add(new Hint(HintLevel.PRECISE, "Les clés se trouvent dans le bureau d'Adrien. Profite de son absence pour y entrer et récupérer la clé principale."));
         hints.add(new Hint(HintLevel.ACTION, "Monte au 5ème étage, puis entre dans le bureau d'Adrien pour récupérer la clé principale pendant son absence."));
 
     }

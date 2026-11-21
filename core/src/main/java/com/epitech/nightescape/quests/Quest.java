@@ -119,4 +119,8 @@ public abstract class Quest {
     public void setState(QuestState state) {
         this.state = state;
     }
+
+    public String getTitle() {
+        return title;
+    }
 }
