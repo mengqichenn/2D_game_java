@@ -76,7 +76,13 @@ public class AdminNpc extends Npc {
     @Override
     public void interact(Player player) {
         if (accountLocked) {
-            lastLines = dialogue;
+            // Si le joueur a résolu le bug de Thomas&Kylian, on passe les répliques de MdP
+            if (player.getInventory().has("diagnostic_file")){
+                lastLines = dialogue.subList(1, dialogue.size());
+            } else {
+                // Sinon on garde seulement la réplique d'intro
+                lastLines = dialogue.subList(0, 1);
+            }
         }
     }
     

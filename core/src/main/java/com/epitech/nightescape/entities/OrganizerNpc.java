@@ -30,11 +30,12 @@ public class OrganizerNpc extends Npc {
         VolunteerBadge badge = new VolunteerBadge();
         player.getInventory().add(badge);
         lastLines = List.of ( 
-            "Tiens ton badge ! Il devrait te donner accès à certaines salles verrouillées",
-            "Surtout prends en soin !",
+            "Tiens ton badge ! Il devrait te donner accès à certaines salles verrouillées. Surtout prends en soin !",
             "Et si tu trouves d'autres gâteaux, n'hésite pas à me les ramener, je pourrais peut-être t'aider.",
 
-            "D'ailleurs on attend encore Pon, on a retrouvé son badge dans les couloirs mais on ne l'a pas vu depuis quelques jours. Si tu le vois, n'hésite pas à me faire signe."
+            "D'ailleurs on attend encore Pon. On a retrouvé son badge dans les couloirs mais on ne l'a pas vu depuis quelques jours. Si tu le vois, n'hésite pas à me faire signe.",
+
+            "Tara semble être un peu débordée, peut-être tu peux aller au hub et lui donner un coup de main ?"
         );
         return badge;
     }
