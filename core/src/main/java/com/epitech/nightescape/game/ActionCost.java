@@ -7,7 +7,7 @@ package com.epitech.nightescape.game;
 public enum ActionCost {
 
     /** Entrer dans une salle ou un couloir : 1 minute. */
-    ENTER_ROOM(1),
+    ENTER_ROOM(2),
     /** Utiliser les escaliers : 3 minutes. */
     STAIRS(3),
     /** Dialogue simple : 2 minutes. */
@@ -19,11 +19,11 @@ public enum ActionCost {
     /** Utiliser un objet : 1 minute. */
     USE_ITEM(1),
     /** Réparer le terminal : 10 minutes. */
-    TERMINAL(10),
+    TERMINAL(15),
     /** Corriger le bug de Thomas et Kylian : 10 minutes. */
-    CODE_BUG(10),
+    CODE_BUG(15),
     /** Réaliser la diversion : 5 minutes. */
-    DIVERSION(5),
+    DIVERSION(10),
     /** Indice supplémentaire de Bart : 5 minutes. */
     HINT(5),
     /** Jouer à Pacman : 5 minutes. */
