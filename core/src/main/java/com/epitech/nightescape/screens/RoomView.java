@@ -53,6 +53,9 @@ public class RoomView {
     private boolean tvDoorNoiseVisible;
     private final Texture tvDoorNoise;
 
+    /** L'indicateur lumineux de l'ascenseur vers le sous-sol, dans le couloir 4. */
+    private final Texture basementElevatorHint;
+
     /** La police de caractères pour les alertes sur la TV. */
     private final BitmapFont tvAlertFont;
     private final GlyphLayout tvAlertLayout = new GlyphLayout();
@@ -103,6 +106,13 @@ public class RoomView {
         } else {
             tvDoorNoise = null;
         }
+
+        // Indicateur vert au-dessus de l'ascenseur gauche du couloir 4.
+        if ("rooms/corridor_4.png".equals(room.getBackground())) {
+            basementElevatorHint = new Texture(Gdx.files.internal("rooms/corridor_4_elevator.png"));
+        } else {
+            basementElevatorHint = null;
+        }
     }
 
     /**
@@ -119,6 +129,11 @@ public class RoomView {
      */
     public void render(SpriteBatch batch) {
         background.render(batch);
+
+        // L'ascenseur devient visible dès que l'accès au sous-sol est possible.
+        if (basementElevatorHint != null && session.canEnterBasement()) {
+            batch.draw(basementElevatorHint, 0, 0, 1920, 1080);
+        }
 
         // l'alerte "AIDEZ-MOI" dessinée sur l'écran de la TV
         if (tvAlertFont != null) {
@@ -320,6 +335,9 @@ public class RoomView {
 
         if (tvDoorNoise != null) {
             tvDoorNoise.dispose();
+        }
+        if (basementElevatorHint != null) {
+            basementElevatorHint.dispose();
         }
 
         for (Texture texture : npcTextures) {

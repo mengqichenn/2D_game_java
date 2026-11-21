@@ -802,6 +802,13 @@ public class GameManager {
         if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
             bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
             easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
+
+            for (Quest quest : questLog.getAvailable()){
+                if (quest instanceof PascalAccountQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
 
         if (id == NpcId.HUGO) {
@@ -972,6 +979,7 @@ public class GameManager {
 
         // La quête est complétée une seule fois après la victoire
         if (terminal.isWon() && !terminalDialoguePending) {
+            clock.spend(ActionCost.TERMINAL);
             questLog.complete(currentQuest);
             terminalDialoguePending = true;
         }

@@ -22,6 +22,7 @@ public class DirectorNpc extends Npc{
             "Bonsoir ! Tu es bien là pour l'organisation de la soirée ?",
             "Parfait je te note présente.",
             "Tu peux aller voir Bart pour récupérer ton badge. Il devrait être dans le foyer.",
+            "On se rassemblera avec tout le monde vers 21h dans la salle MeetUp pour communiquer encore quelques détails.",
             "Bon courage, et encore merci !"
         );
     }

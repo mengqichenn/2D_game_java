@@ -15,8 +15,8 @@ public class CaptiveNpc extends Npc {
         present = true;
         dialogue = List.of(
             "Hein ? Qu'est-ce que tu fais là ?",
-            "T'es fou, sors d'ici avant que Hugo arrive !",
-            "Je ne peux rien faire d'ici... Mais Hugo a copié mon projet sur son PC.",
+            "Tu es folle ! Sors d'ici avant que Hugo arrive !",
+            "Je ne peux rien faire d'ici... Mais Hugo a toutes les copies sur son PC.",
             "Regarde ce qu'il y a dessus : tu y trouveras des preuves !"
         );
     }
@@ -31,7 +31,7 @@ public class CaptiveNpc extends Npc {
         freed = true;
         lastLines = List.of(
             "Enfin !",
-            "Merci de m'avoir sorti de là, j'en pouvais plus..."
+            "Merci de m'avoir sorti de là, je n'en pouvais plus..."
         );
     }
 
@@ -73,7 +73,7 @@ public class CaptiveNpc extends Npc {
         if (freed) {
             lastLines = List.of(
                 "Oui je sais, mais c'était ça ou on avait rien !",
-                "J'aurais pas dû, désolé, mais c'est pas une raison pour m'enfermer..."
+                "Je n'aurais pas dû, désolé, mais ce n'est pas une raison pour m'enfermer..."
             );
         } else {
             lastLines = dialogue;

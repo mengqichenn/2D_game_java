@@ -49,14 +49,14 @@ public class AntagonistNpc extends Npc {
     public void confront(Player player) {
         lastLines = List.of(
             "Tu n'aurais jamais dû venir ici.",
-            "Tu as tout lu : les fichiers, le message de Pon... Tu veux savoir pourquoi je l'ai enfermé ?",
+            "Tu as tout découvert...les fichiers, le message de Pon... Tu veux savoir pourquoi je l'ai enfermé ?",
             "Regarde son code ! C'est entièrement vibe codé ! Il ne sait même pas ce qui est écrit !",
             "C'est lui qui a fait planter le système !",
-            "C'est pour ça que j'ai tout vérifié hier. Et que je l'ai enfermé ici !",
-            "Je ne l'ai pas bloqué ici indéfiniment. Il faut juste qu'il réussisse la défense de son code.", 
-            "Ce qu'il n'arrive pas à faire depuis qu'il est là...",
-            "Comme tu as découvert ce qui se passait, je peux accepter si tu réponds à sa place.",
-            "Vas-y, mais tu as intérêt à avoir tout juste sinon..."
+            "J'ai dû tout revérifier hier. C'est pour ça que je l'ai enfermé ici !",
+            "Je ne comptais pas le garder enfermé indéfiniment. Il faut juste qu'il réussisse à défendre son code.", 
+            "Mais il n’y est jamais arrivé.",
+            "Maintenant que tu sais ce qui s’est passé, je peux accepter si tu réponds à sa place.",
+            "Voyons si tu es capable de faire mieux que lui."
         );
     }
 
