@@ -909,5 +909,45 @@ class GameManagerTest {
         assertTrue(firstLine.contains("venir ici"));     // Hugo commence par une introduction
         assertTrue(thirdLine.contains("vibe codé"));
     }
-}
 
+    @Test
+    void taraAndAdrienStayInTheirRoomsBefore23h() {
+        GameManager session = new GameManager();
+        session.getClock().advance(239);
+
+        assertFalse(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+    }
+
+    @Test
+    void taraAndAdrienGatherAtTheMeetupAt23h() {
+        GameManager session = new GameManager();
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.TARA, RoomId.HUB));
+        assertFalse(session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE));
+    }
+
+    @Test
+    void bartAndPascalStayWhilePascalAccountIsLocked() {
+        GameManager session = new GameManager();
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.BART, RoomId.FOYER));
+        assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.TOLKIEN));
+    }
+
+    @Test
+    void bartAndPascalGatherOnceThePascalAccountIsRestored() {
+        GameManager session = new GameManager();
+        session.readMap();
+        session.tryRestorePascalAccount("MORDOR");
+        session.getClock().advance(240);
+
+        assertTrue(session.isNpcIn(NpcId.BART, RoomId.MEETUP));
+        assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.MEETUP));
+        assertFalse(session.isNpcIn(NpcId.BART, RoomId.FOYER));
+    }
+}

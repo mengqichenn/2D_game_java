@@ -445,6 +445,16 @@ public class GameManager {
 
 
     /**
+     * Dit si c'est l'heure du rassemblement : à 23h00, les étudiants se retrouvent au Meetup
+     * et les couloirs se vident.
+     *
+     * @return vrai à partir de la minute {@link TimeEvent#GATHERING}
+     */
+    private boolean hasGathered() {
+        return clock.getMinutesElapsed() >= TimeEvent.GATHERING.getMinute();
+    }
+
+    /**
      * Vérifie si un PNJ se trouve dans une salle.
      */
     public boolean isNpcIn(NpcId id, RoomId room) {
@@ -456,16 +466,30 @@ public class GameManager {
         switch (id) {
 
             case TARA:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return taraRoom == room;
 
             case ADRIEN:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.ADRIEN_OFFICE
                         && director.isPresent();
 
             case BART:
+                // Bart reste au Foyer tant que Pascal est bloqué : il donne l'indice du mot
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.FOYER;
 
             case PASCAL:
+                // Pascal reste dans sa salle tant que son compte est bloqué (sinon le joueur serait coincé)
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.TOLKIEN;
 
             case THOMAS:
