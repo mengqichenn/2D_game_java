@@ -58,8 +58,7 @@ public final class MeetupLayout {
         room.addNpc(new NpcSpot(NpcId.BART, new Rectangle(250, 500, 140, 130), "characters/npcs/bart.png"));
         room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(430, 500, 140, 130), "characters/npcs/tara.png"));
         room.addNpc(new NpcSpot(NpcId.PASCAL, new Rectangle(610, 500, 140, 130), "characters/npcs/pascal.png"));
-        room.addNpc(new NpcSpot(NpcId.ADRIEN, new Rectangle(790, 500, 260, 130), "characters/npcs/adrien_profile.png",
-                new Rectangle(830, 500, 190, 400)));
+        room.addNpc(new NpcSpot(NpcId.ADRIEN, new Rectangle(790, 500, 260, 130), "characters/npcs/adrien_profile.png"));  // même taille que les autres PNJ
         // pieds des quatre étudiants : ils bloquent seulement une fois arrivés
         walls.addIf(gathered, 285, 530, 70, 35);
         walls.addIf(gathered, 465, 530, 70, 35);
