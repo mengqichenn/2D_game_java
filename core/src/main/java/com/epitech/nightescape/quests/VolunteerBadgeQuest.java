@@ -11,7 +11,7 @@ public class VolunteerBadgeQuest extends Quest {
 
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "Bart semble avoir besoin de quelque chose à grignoter."));
-        hints.add(new Hint(HintLevel.PRECISE, "Bart a un petit creux. Il te donnera ton badge si tu lui ramènes un petit dessert."));
+        hints.add(new Hint(HintLevel.PRECISE, "Bart est un gourmand. Il pourrait te demander de lui rapporter un petit dessert. En échange, il te donnera ton badge."));
         hints.add(new Hint(HintLevel.ACTION, "Cherche un peu partout au 4ème étage et ramène-moi un petit dessert pour récupérer ton badge."));
 
         // récompenses de la quête

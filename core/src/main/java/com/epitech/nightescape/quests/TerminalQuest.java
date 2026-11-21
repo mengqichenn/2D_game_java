@@ -10,7 +10,7 @@ public class TerminalQuest extends Quest {
     // prérequis de la quête : le joueur doit avoir obtenu le badge de bénévole
     public TerminalQuest(VolunteerBadgeQuest volunteerBadgeQuest) {
         id = "terminal_game";
-        title = "Retrouver les informations dans le terminal";
+        title = "Retrouver les infos dans le terminal";
         state = new NotStarted();
 
         // prérequis de la quête 2 : obtenir le badge de bénévole

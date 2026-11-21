@@ -3,6 +3,9 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+
 /**
  * Les chiffres de la salle TV (salle Kernighan & Ritchie, étage 5) : obstacles et sortie.
  *
@@ -51,8 +54,11 @@ public final class TvLayout {
             // pieds des chaises de la table de gauche
         walls.add(430, 60, 105, 40);      
         walls.add(585, 60, 105, 40);
+        walls.add(430, 100, 290, 100);
+            // milieu de la table de gauche
+        walls.add(430, 350, 290, 120);
 
-        // table de droite et chaises : forme plus étroite vers le fond.
+        // table de droite et chaises
             //côté gauche
         walls.add(1075, 350, 65, 115);
         walls.add(1050, 200, 65, 150);
@@ -63,7 +69,10 @@ public final class TvLayout {
         walls.add(1485, 100, 50, 100);
             // pieds des chaises de la table de droite
         walls.add(1190, 60, 105, 40);       
-        walls.add(1345, 60, 105, 40);
+        walls.add(1345, 60, 140, 40);
+        walls.add(1190, 100, 295, 100);
+            // milieu de la table de droite
+        walls.add(1140, 350, 310, 120);
 
         // tables redessinées par-dessus le joueur quand il passe derrière
         room.addFrontLayer("rooms/tv_room_table_left.png", 460);
