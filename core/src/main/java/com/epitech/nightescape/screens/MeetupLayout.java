@@ -7,7 +7,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Les chiffres de la salle Meetup (étage 4) : obstacles et sorties.
- * Thomas et Kylian y sont ; tout le monde s'y rassemble à 23h.
+ * Thomas et Kylian y sont ; tout le monde s'y rassemble à 21h.
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code MeetupLayout}, on appelle {@link #create()}.</p>
  */
@@ -20,7 +20,7 @@ public final class MeetupLayout {
     /**
      * Construit la salle Meetup.
      *
-     * @param gathered répond vrai quand les étudiants sont rassemblés (à partir de 23h)
+     * @param gathered répond vrai quand les étudiants sont rassemblés (à partir de 21h)
      * @return la salle avec ses obstacles et ses sorties
      */
     public static RoomLayout create(BooleanSupplier gathered) {
@@ -53,7 +53,7 @@ public final class MeetupLayout {
         room.addNpc(new NpcSpot(NpcId.THOMAS, new Rectangle(1050, 500, 200, 130), "characters/npcs/thomas.png",new Rectangle(1050, 530, 200, 270)));
         room.addNpc(new NpcSpot(NpcId.KYLIAN, new Rectangle(1150, 500, 200, 130), "characters/npcs/kylian.png"));
 
-        // à 23h, les autres étudiants viennent se placer dans l'allée devant la scène
+        // à 21h, les autres étudiants viennent se placer dans l'allée devant la scène
         // (dessinés seulement quand le modèle le dit : GameManager.isNpcIn)
         room.addNpc(new NpcSpot(NpcId.BART, new Rectangle(250, 500, 140, 130), "characters/npcs/bart.png"));
         room.addNpc(new NpcSpot(NpcId.TARA, new Rectangle(430, 500, 140, 130), "characters/npcs/tara.png"));

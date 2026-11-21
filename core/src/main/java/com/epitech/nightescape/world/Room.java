@@ -78,7 +78,7 @@ public class Room implements ClockObserver {
 
     /**
      * Appelée par l'horloge quand le temps avance.
-     * Une salle normale ne fait rien, seule MeetupRoom réagit (à 23h).
+     * Une salle normale ne fait rien, seule MeetupRoom réagit (à 21h).
      */
     @Override
     public void onTimeChanged(int minutes) {

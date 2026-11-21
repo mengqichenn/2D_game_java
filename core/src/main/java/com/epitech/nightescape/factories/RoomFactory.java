@@ -1,5 +1,6 @@
 package com.epitech.nightescape.factories;
 
+import com.epitech.nightescape.game.TimeEvent;
 import com.epitech.nightescape.world.AdrienOfficeRoom;
 import com.epitech.nightescape.world.BasementRoom;
 import com.epitech.nightescape.world.Building;
@@ -49,8 +50,8 @@ public class RoomFactory {
         SecurityDoor securityDoor = new SecurityDoor("security_door", basement);
         corridor4.addDoor(securityDoor);
 
-        // Meetup prévient la porte du sous-sol à 23h (minute 240).
-        MeetupRoom meetupRoom = new MeetupRoom("meetup", 4, 240, securityDoor);
+        // Meetup prévient la porte du sous-sol à l'heure du rassemblement (21h).
+        MeetupRoom meetupRoom = new MeetupRoom("meetup", 4, TimeEvent.GATHERING.getMinute(), securityDoor);
 
         connectFloor5(corridor5, adrienOffice, tvRoom, tolkien);
         connectFloor4(corridor4, foyer, hub, meetupRoom);

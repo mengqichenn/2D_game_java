@@ -3,11 +3,11 @@ package com.epitech.nightescape.world;
 import java.util.List;
 
 // La salle du rassemblement (Meetup, étage 4).
-// À l'heure du rassemblement (23h), elle prévient la porte du sous-sol
+// À l'heure du rassemblement (21h), elle prévient la porte du sous-sol
 // que le couloir n'est plus surveillé.
 public class MeetupRoom extends InteractiveRoom {
 
-    // Minute du jeu à laquelle tout le monde se rassemble (240 = 23h)
+    // Minute du jeu à laquelle tout le monde se rassemble (120 = 21h)
     private final int gatherAt;
 
     // La porte du sous-sol à prévenir (peut rester null dans les tests)
