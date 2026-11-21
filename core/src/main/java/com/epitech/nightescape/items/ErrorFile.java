@@ -4,6 +4,9 @@ import com.epitech.nightescape.entities.Player;
 
 public class ErrorFile extends Document{
 
+    /**
+     * Crée l'objet.
+     */
     public ErrorFile() {
         super(
             "error_file",
@@ -23,6 +26,11 @@ public class ErrorFile extends Document{
         );
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
     // à décider si on rajouter la méthode pour afficher le contenu du document dans le terminal ou si on laisse juste la méthode read() pour lire le contenu du document

@@ -8,6 +8,12 @@ import java.util.function.BooleanSupplier;  // collision conditionnelle
 
 public class AdrienOfficeLayout {
 
+    /**
+     * Construit le bureau d'Adrien : fond, obstacles, sorties et clés.
+     *
+     * @param adrienIsHere répond vrai tant qu'Adrien est dans son bureau
+     * @return le bureau d'Adrien
+     */
     public static RoomLayout create(BooleanSupplier adrienIsHere) {
         RoomLayout room = new RoomLayout("rooms/adrien_office.png");
         room.setPlayerScale(1.3f); // la joueuse est 1.3 fois plus grande que dans les autres salles

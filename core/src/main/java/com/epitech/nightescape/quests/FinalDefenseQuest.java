@@ -6,6 +6,11 @@ package com.epitech.nightescape.quests;
  */
 public class FinalDefenseQuest extends Quest {
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param findPonQuest la quête à terminer avant celle-ci
+     */
     public FinalDefenseQuest(FindPonQuest findPonQuest) {
         id = "final_defense";
         title = "Défense finale";

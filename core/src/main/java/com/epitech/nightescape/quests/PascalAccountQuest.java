@@ -7,6 +7,11 @@ import com.epitech.nightescape.items.PasswordNote;
  */
 public class PascalAccountQuest extends Quest{
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param diversionQuest la quête à terminer avant celle-ci
+     */
     public PascalAccountQuest(DiversionQuest diversionQuest) {
 
         id = "unlock_pascal_account";

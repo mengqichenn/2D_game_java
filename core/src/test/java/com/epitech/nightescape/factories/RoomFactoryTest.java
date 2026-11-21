@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.epitech.nightescape.entities.Player;
+import com.epitech.nightescape.game.TimeEvent;
 import com.epitech.nightescape.items.MasterKey;
 import com.epitech.nightescape.items.VolunteerBadge;
 import com.epitech.nightescape.world.Building;
@@ -158,18 +159,18 @@ class RoomFactoryTest {
         assertTrue(building.getRoom("meetup") instanceof MeetupRoom);
     }
 
-    // À 23h, Meetup libère le couloir surveillé.
+    // À l'heure du rassemblement, Meetup libère le couloir surveillé.
     @Test
-    void meetupFreesTheCorridorAt23h() {
+    void meetupFreesTheCorridorAtTheGathering() {
         SecurityDoor door = (SecurityDoor) doorTo("corridor4", "basement");
         MeetupRoom meetup = (MeetupRoom) building.getRoom("meetup");
 
         assertNotNull(door);
 
-        meetup.onTimeChanged(239);
+        meetup.onTimeChanged(TimeEvent.GATHERING.getMinute() - 1);
         assertTrue(door.isCorridorWatched());
 
-        meetup.onTimeChanged(240);
+        meetup.onTimeChanged(TimeEvent.GATHERING.getMinute());
         assertFalse(door.isCorridorWatched());
     }
 

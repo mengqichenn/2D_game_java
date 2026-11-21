@@ -7,7 +7,11 @@ import com.epitech.nightescape.items.TerminalHistory;
  */
 public class TerminalQuest extends Quest {
 
-    // prérequis de la quête : le joueur doit avoir obtenu le badge de bénévole
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param volunteerBadgeQuest la quête à terminer avant celle-ci
+     */
     public TerminalQuest(VolunteerBadgeQuest volunteerBadgeQuest) {
         id = "terminal_game";
         title = "Retrouver les infos dans le terminal";

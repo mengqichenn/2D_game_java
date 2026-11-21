@@ -7,6 +7,9 @@ import java.util.Collections;
 public class Inventory {
     private List<Item> items;
 
+    /**
+     * Crée un inventaire vide.
+     */
     public Inventory(){
         items = new ArrayList<>();
     }

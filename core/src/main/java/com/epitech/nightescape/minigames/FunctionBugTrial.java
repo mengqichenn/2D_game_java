@@ -5,6 +5,9 @@ import java.util.List;
 /** Épreuve 1 : repérer l'erreur dans une fonction. */
 public class FunctionBugTrial extends Trial {
 
+    /**
+     * Crée l'épreuve.
+     */
     public FunctionBugTrial() {
         super(
             "Cette fonction doit dire si une liste est vide.\n\n"

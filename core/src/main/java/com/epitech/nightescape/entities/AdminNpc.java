@@ -11,6 +11,9 @@ public class AdminNpc extends Npc {
     private boolean accountLocked = true;
     public static final String SECRET_WORD = "MORDOR";
 
+    /**
+     * Crée Pascal, l'administrateur dont le compte est bloqué.
+     */
     public AdminNpc() {
         name = "Pascal";
         present = true;
@@ -23,6 +26,13 @@ public class AdminNpc extends Npc {
         );
     }
 
+    /**
+     * Tente de débloquer le compte de Pascal avec le post-it et le mot donné.
+     *
+     * @param note le post-it du joueur, ou null s'il ne l'a pas
+     * @param answer la réponse du joueur
+     * @return vrai si le compte est débloqué
+     */
     public boolean restoreAccount(PasswordNote note, String answer) {
         if (note == null) {
             lastLines = List.of(
@@ -45,6 +55,12 @@ public class AdminNpc extends Npc {
         return true;
     }
 
+    /**
+     * Lève le verrou administratif de la porte du sous-sol si le compte est débloqué.
+     *
+     * @param door la porte concernée
+     * @return vrai si le verrou est levé
+     */
     public boolean unlockBasement(SecurityDoor door) {
         if (accountLocked) {
             return false;
@@ -63,6 +79,11 @@ public class AdminNpc extends Npc {
     }
 
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
@@ -86,6 +107,11 @@ public class AdminNpc extends Npc {
         }
     }
     
+    /**
+     * Met à jour à chaque image (rien à faire ici : le personnage ne bouge pas).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
         // Pascal ne bouge pas de la salle Tolkien

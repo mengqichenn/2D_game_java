@@ -28,6 +28,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Chef d'orchestre de la partie.
@@ -71,6 +73,9 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+
+    /** Vrai si le joueur a donné un mauvais mot à Pascal : Bart lui donnera alors un indice. */
+    private boolean pascalWordFailed;
     private boolean ponBadgePending;
 
     private boolean directorMet = false;
@@ -102,6 +107,16 @@ public class GameManager {
 
     /** Numéro de la prochaine réplique de fin à lire. */
     private int endingIndex = 0;
+
+
+    /** Nombre de documents à lire sur le PC de Hugo pour finir la quête 8. */
+    private static final int BASEMENT_DOCUMENT_COUNT = 4;
+
+    /** Les documents du PC de Hugo déjà lus (quête 8), rangés par id. */
+    private Set<String> basementDocumentsRead = new HashSet<>();
+
+    /** Vrai quand Hugo est arrivé et doit parler au joueur (fin de la quête 8). */
+    private boolean hugoConfrontPending = false;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -254,6 +269,7 @@ public class GameManager {
         directorMet = false;
 
         bartTradePending = false;
+        pascalWordFailed = false;
         ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
@@ -261,6 +277,8 @@ public class GameManager {
         endingLines = new ArrayList<>();
         endingSpeakers = new ArrayList<>();
         endingIndex = 0;
+        basementDocumentsRead = new HashSet<>();
+        hugoConfrontPending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -341,10 +359,14 @@ public class GameManager {
             taraRoom = RoomId.HUB;
         }
 
+        // Les escaliers relient les couloirs des étages 4 et 5 : ils coûtent plus cher qu'une porte
+        boolean usesStairs = (currentRoom == RoomId.CORRIDOR_4 && room == RoomId.CORRIDOR_5)
+                || (currentRoom == RoomId.CORRIDOR_5 && room == RoomId.CORRIDOR_4);
+
         currentRoom = room;
         player.setCurrentRoom(destination);
 
-        clock.spend(ActionCost.ENTER_ROOM);
+        clock.spend(usesStairs ? ActionCost.STAIRS : ActionCost.ENTER_ROOM);
         updateBasementQuest(room);
     }
 
@@ -359,9 +381,48 @@ public class GameManager {
         }
     }
 
+
+    /**
+     * Le joueur lit un document sur le PC de Hugo (quête 8).
+     * Quand les 4 documents sont lus : la quête 8 se termine (les preuves vont
+     * dans l'inventaire), Hugo arrive et la quête 9 (défense finale) démarre.
+     *
+     * @param documentId l'id du document lu
+     */
+    public void readBasementDocument(String documentId) {
+        Quest currentQuest = questLog.getCurrent();
+        if (currentRoom != RoomId.BASEMENT || !(currentQuest instanceof FindPonQuest)) {
+            return;
+        }
+
+        basementDocumentsRead.add(documentId);   // un Set : relire ne compte qu'une fois
+
+        if (basementDocumentsRead.size() == BASEMENT_DOCUMENT_COUNT) {
+            questLog.complete(currentQuest);
+            hugoArrives();
+            hugoConfrontPending = true;   // Hugo parlera au joueur dès qu'il quitte le PC
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FinalDefenseQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Dit si Hugo doit parler au joueur tout de suite (il vient d'arriver).
+     * Reste vrai jusqu'à la fin de sa conversation.
+     *
+     * @return vrai si Hugo attend d'affronter le joueur
+     */
+    public boolean hasHugoConfrontPending() {
+        return hugoConfrontPending && currentRoom == RoomId.BASEMENT;
+    }
+
     /**
     * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
-    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * (compte de Pascal restauré et 21h passées), et elle se termine quand le joueur
     * entre au sous-sol.
     *
     * @param room la salle que le joueur vient d'atteindre
@@ -378,13 +439,31 @@ public class GameManager {
         // Fin : le joueur est arrivé au sous-sol
         Quest currentQuest = questLog.getCurrent();
 
-        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+                if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
             questLog.complete(currentQuest);
+
+            // Quête 8 : retrouver Pon, elle démarre dès l'arrivée au sous-sol
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FindPonQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
     }
 
     
 
+
+    /**
+     * Dit si c'est l'heure du rassemblement : à 21h00, les étudiants se retrouvent au Meetup
+     * et les couloirs se vident.
+     *
+     * @return vrai à partir de la minute {@link TimeEvent#GATHERING}
+     */
+    private boolean hasGathered() {
+        return clock.getMinutesElapsed() >= TimeEvent.GATHERING.getMinute();
+    }
 
     /**
      * Vérifie si un PNJ se trouve dans une salle.
@@ -398,16 +477,30 @@ public class GameManager {
         switch (id) {
 
             case TARA:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return taraRoom == room;
 
             case ADRIEN:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.ADRIEN_OFFICE
                         && director.isPresent();
 
             case BART:
+                // Bart reste au Foyer tant que Pascal est bloqué : il donne l'indice du mot
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.FOYER;
 
             case PASCAL:
+                // Pascal reste dans sa salle tant que son compte est bloqué (sinon le joueur serait coincé)
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.TOLKIEN;
 
             case THOMAS:
@@ -544,6 +637,11 @@ public class GameManager {
         clock.spend(ActionCost.USE_ITEM);
         boolean restored = pascal.restoreAccount(note, word);
 
+        // Mauvais mot avec le post-it en main : Bart pourra aider
+        if (!restored && note != null) {
+            pascalWordFailed = true;
+        }
+
         if (restored) {
         // La quête 6 est terminée
         Quest currentQuest = questLog.getCurrent();
@@ -609,7 +707,7 @@ public class GameManager {
 
     /**
      * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
-     * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
+     * Les règles (4 objets, verrou de Pascal, 21h) restent dans la porte de sécurité.
      * 
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */
@@ -706,6 +804,10 @@ public class GameManager {
             easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
         }
 
+        if (id == NpcId.HUGO) {
+            hugoConfrontPending = false;    // Toutes les répliques de Hugo ont été lues.
+        }
+
         npcLine = 0;
 
         if (id == NpcId.ADRIEN) {
@@ -775,6 +877,11 @@ public class GameManager {
                 bartTradePending = true;
                 ponBadgePending = true;
             }
+
+        } else if (id == NpcId.BART && pascalWordFailed && pascal.isAccountLocked()) {
+
+            // Le joueur est bloqué sur le mot de Pascal : Bart donne un indice
+            bart.hintAboutPassword();
 
         } else if (id == NpcId.HUGO && questLog.getCurrent() instanceof FinalDefenseQuest) {
 

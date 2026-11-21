@@ -122,6 +122,9 @@ public class TaraTerminalView {
         font.draw(batch, "Entrée : envoyer | F2 : fermer", 470, 490);
     }
 
+    /**
+     * Libère les images et polices du terminal.
+     */
     public void dispose() {
         background.dispose();
         commandFont.dispose();

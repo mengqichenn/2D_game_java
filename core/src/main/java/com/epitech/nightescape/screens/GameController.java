@@ -255,6 +255,10 @@ public class GameController extends InputAdapter{
         if (basementDesktopView.isVisible()) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
                 basementDesktopView.close();
+                // Hugo vient d'arriver : il parle tout de suite au joueur
+                if (session.hasHugoConfrontPending()) {
+                    talkTo(NpcId.HUGO);
+                }
                 return;
             }
             // La touche E ouvre le premier document
@@ -429,6 +433,12 @@ public class GameController extends InputAdapter{
         // Après le bug, Thomas et Kylian parlent même si le joueur est loin d'eux (au PC).
         if (session.hasBugDialoguePending()) {
             talkTo(NpcId.THOMAS);
+            return true;
+        }
+
+        // Hugo vient d'arriver : il continue de parler même si le joueur est loin de lui (au PC).
+        if (session.hasHugoConfrontPending()) {
+            talkTo(NpcId.HUGO);
             return true;
         }
 
@@ -740,9 +750,13 @@ public class GameController extends InputAdapter{
         return "Elle est verrouillée.";
     }
 
+    /**
+     * Affiche le document choisi sur le PC de Hugo et le compte pour la quête 8.
+     */
     private void showSelectedBasementDocument() {
         Document document = basementDocuments.get(selectedBasementDocument);
         basementDesktopView.showDocument(document.getName(), document.read());
+        session.readBasementDocument(document.getId());   // le modèle compte ce document
 
         if (document instanceof VoiceMessage) {
             basementDesktopView.playVoiceMessage(
@@ -751,7 +765,7 @@ public class GameController extends InputAdapter{
         } else {
             basementDesktopView.stopVoiceMessage();
         }
-}
+    }
 
     /** Recopie l'heure du modèle vers l'affichage. */
     private void refreshClock() {

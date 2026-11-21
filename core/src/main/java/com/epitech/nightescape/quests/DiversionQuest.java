@@ -7,6 +7,11 @@ import com.epitech.nightescape.items.DiagnosticFile;
  */
 public class DiversionQuest extends Quest {
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param activityLogsQuest la quête à terminer avant celle-ci
+     */
     public DiversionQuest(ActivityLogsQuest activityLogsQuest) {
         id = "diversion";
         title = "Rejoindre Thomas et Kylian dans la salle MeetUp";

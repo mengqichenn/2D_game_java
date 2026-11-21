@@ -39,6 +39,11 @@ public class Player extends Character {
         this.currentRoom = room;
     }
 
+    /**
+     * Met à jour le joueur à chaque image (pas encore utilisé).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
         // rien à faire ici : c'est PlayerView qui déplace et dessine le joueur

@@ -6,6 +6,9 @@ import com.epitech.nightescape.entities.Player;
 
 public class Cake extends Item {
 
+    /**
+     * Crée l'objet.
+     */
     public Cake() {
         super(
             "cake",
@@ -14,6 +17,11 @@ public class Cake extends Item {
         );
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
         // Le gâteau s'échange avec Bart lors de son interaction. 
