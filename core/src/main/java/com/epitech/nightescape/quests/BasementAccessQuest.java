@@ -1,6 +1,7 @@
 package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.game.GameClock;
+import com.epitech.nightescape.game.TimeEvent;
 import com.epitech.nightescape.entities.Player;
 
 
@@ -25,9 +26,9 @@ public class BasementAccessQuest extends Quest {
 
 
         // indices de la quête
-        hints.add(new Hint(HintLevel.VAGUE, "Tout le monde se rassemble à 23h au MeetUp pour un débriefing."));
+        hints.add(new Hint(HintLevel.VAGUE, "Tout le monde se rassemble à 21h au MeetUp pour un débriefing."));
         hints.add(new Hint(HintLevel.PRECISE, "Profite du moment de rassemblement pour accéder au sous-sol de l'école avec tes clés."));
-        hints.add(new Hint(HintLevel.ACTION, "Après 23h, ouvre la porte du sous-sol avec tes clés."));
+        hints.add(new Hint(HintLevel.ACTION, "Après 21h, ouvre la porte du sous-sol avec tes clés."));
 
 
         // récompense de la quête : accès au sous-sol de l'école
@@ -35,7 +36,7 @@ public class BasementAccessQuest extends Quest {
 
 
     /**
-     * Dit si la quête est disponible : prérequis terminé et 23h passées.
+     * Dit si la quête est disponible : prérequis terminé et heure du rassemblement passée (21h).
      *
      * @param player le joueur
      * @param clock l'horloge du jeu
@@ -43,7 +44,7 @@ public class BasementAccessQuest extends Quest {
      */
     @Override
     public boolean isAvailable(Player player, GameClock clock) {
-        return super.isAvailable(player, clock) && clock.getMinutesElapsed() >= 240;
+        return super.isAvailable(player, clock) && clock.getMinutesElapsed() >= TimeEvent.GATHERING.getMinute();
     }
     
 }

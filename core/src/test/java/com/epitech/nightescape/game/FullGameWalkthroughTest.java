@@ -101,9 +101,9 @@ class FullGameWalkthroughTest {
         assertTrue(questDone(6));
     }
 
-    /** Quête 7 : attendre 23h puis prendre l'ascenseur vers le sous-sol. */
+    /** Quête 7 : attendre 21h puis prendre l'ascenseur vers le sous-sol. */
     private void playQuestSeven() {
-        while (session.getClock().getMinutesElapsed() < 240) {
+        while (session.getClock().getMinutesElapsed() < TimeEvent.GATHERING.getMinute()) {
             session.getClock().spend(ActionCost.WAIT);
         }
         assertTrue(session.canEnterBasement());

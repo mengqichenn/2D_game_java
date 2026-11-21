@@ -911,18 +911,18 @@ class GameManagerTest {
     }
 
     @Test
-    void taraAndAdrienStayInTheirRoomsBefore23h() {
+    void taraAndAdrienStayInTheirRoomsBeforeTheGathering() {
         GameManager session = new GameManager();
-        session.getClock().advance(239);
+        session.getClock().advance(TimeEvent.GATHERING.getMinute() - 1);
 
         assertFalse(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
         assertFalse(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
     }
 
     @Test
-    void taraAndAdrienGatherAtTheMeetupAt23h() {
+    void taraAndAdrienGatherAtTheMeetupAtTheGathering() {
         GameManager session = new GameManager();
-        session.getClock().advance(240);
+        session.getClock().advance(TimeEvent.GATHERING.getMinute());
 
         assertTrue(session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
         assertTrue(session.isNpcIn(NpcId.ADRIEN, RoomId.MEETUP));
@@ -933,7 +933,7 @@ class GameManagerTest {
     @Test
     void bartAndPascalStayWhilePascalAccountIsLocked() {
         GameManager session = new GameManager();
-        session.getClock().advance(240);
+        session.getClock().advance(TimeEvent.GATHERING.getMinute());
 
         assertTrue(session.isNpcIn(NpcId.BART, RoomId.FOYER));
         assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.TOLKIEN));
@@ -944,7 +944,7 @@ class GameManagerTest {
         GameManager session = new GameManager();
         session.readMap();
         session.tryRestorePascalAccount("MORDOR");
-        session.getClock().advance(240);
+        session.getClock().advance(TimeEvent.GATHERING.getMinute());
 
         assertTrue(session.isNpcIn(NpcId.BART, RoomId.MEETUP));
         assertTrue(session.isNpcIn(NpcId.PASCAL, RoomId.MEETUP));
