@@ -355,6 +355,48 @@ class GameManagerTest {
         assertFalse(session.tryRestorePascalAccount("Gondor"));
     }
 
+    // Tests de l'escalier et de l'indice de Bart
+
+    @Test
+    void stairsBetweenCorridorsCostThreeMinutes() {
+        session.enterRoom(RoomId.CORRIDOR_4);
+        int before = session.getClock().getMinutesElapsed();
+
+        session.enterRoom(RoomId.CORRIDOR_5);
+
+        assertEquals(3, session.getClock().getMinutesElapsed() - before);
+    }
+
+    @Test
+    void goingBackDownTheStairsAlsoCostsThreeMinutes() {
+        session.enterRoom(RoomId.CORRIDOR_5);
+        int before = session.getClock().getMinutesElapsed();
+
+        session.enterRoom(RoomId.CORRIDOR_4);
+
+        assertEquals(3, session.getClock().getMinutesElapsed() - before);
+    }
+
+    @Test
+    void bartGivesAHintAfterAWrongWordForPascal() {
+        session.readMap();
+        session.tryRestorePascalAccount("Gondor");
+        goToBart();
+
+        String line = session.talkToBart();
+
+        assertTrue(line.contains("Seigneur des Anneaux"));
+    }
+
+    @Test
+    void bartGivesNoHintBeforeAWrongWord() {
+        goToBart();
+
+        String line = session.talkToBart();
+
+        assertFalse(line.contains("Seigneur des Anneaux"));
+    }
+
     // Tests de Hugo
 
     @Test

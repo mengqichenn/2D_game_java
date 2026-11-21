@@ -73,6 +73,9 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+
+    /** Vrai si le joueur a donné un mauvais mot à Pascal : Bart lui donnera alors un indice. */
+    private boolean pascalWordFailed;
     private boolean ponBadgePending;
 
     private boolean directorMet = false;
@@ -255,6 +258,7 @@ public class GameManager {
         directorMet = false;
 
         bartTradePending = false;
+        pascalWordFailed = false;
         ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
@@ -344,10 +348,14 @@ public class GameManager {
             taraRoom = RoomId.HUB;
         }
 
+        // Les escaliers relient les couloirs des étages 4 et 5 : ils coûtent plus cher qu'une porte
+        boolean usesStairs = (currentRoom == RoomId.CORRIDOR_4 && room == RoomId.CORRIDOR_5)
+                || (currentRoom == RoomId.CORRIDOR_5 && room == RoomId.CORRIDOR_4);
+
         currentRoom = room;
         player.setCurrentRoom(destination);
 
-        clock.spend(ActionCost.ENTER_ROOM);
+        clock.spend(usesStairs ? ActionCost.STAIRS : ActionCost.ENTER_ROOM);
         updateBasementQuest(room);
     }
 
@@ -594,6 +602,11 @@ public class GameManager {
         clock.spend(ActionCost.USE_ITEM);
         boolean restored = pascal.restoreAccount(note, word);
 
+        // Mauvais mot avec le post-it en main : Bart pourra aider
+        if (!restored && note != null) {
+            pascalWordFailed = true;
+        }
+
         if (restored) {
         // La quête 6 est terminée
         Quest currentQuest = questLog.getCurrent();
@@ -829,6 +842,11 @@ public class GameManager {
                 bartTradePending = true;
                 ponBadgePending = true;
             }
+
+        } else if (id == NpcId.BART && pascalWordFailed && pascal.isAccountLocked()) {
+
+            // Le joueur est bloqué sur le mot de Pascal : Bart donne un indice
+            bart.hintAboutPassword();
 
         } else if (id == NpcId.HUGO && questLog.getCurrent() instanceof FinalDefenseQuest) {
 

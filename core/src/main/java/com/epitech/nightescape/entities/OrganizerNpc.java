@@ -48,6 +48,17 @@ public class OrganizerNpc extends Npc {
         return quest.getHint(level);
     }
 
+    /**
+     * Bart donne un indice sur le mot de passe de Pascal.
+     * Utilisé quand le joueur s'est trompé de mot.
+     */
+    public void hintAboutPassword() {
+        lastLines = List.of(
+            "Tu cherches le mot de Pascal ? Il adore Le Seigneur des Anneaux.",
+            "Pense à la terre sombre où Sauron règne. Le mot fait 6 lettres."
+        );
+    }
+
     public List<String> getLastLines() {
         return lastLines;
     }
