@@ -14,7 +14,7 @@ public class ActivityLogsQuest extends Quest {
      */
     public ActivityLogsQuest(MasterKeyQuest masterKeyQuest){
         id = "activity_logs";
-        title = "Examiner les journaux";
+        title = "Examiner la salle Kernighan & Ritchie";
         state = new NotStarted();
 
         // prérequis de la quête 4 : récupérer la MasterKey
@@ -22,8 +22,8 @@ public class ActivityLogsQuest extends Quest {
 
         // indices à reconfirmer
         hints.add(new Hint(HintLevel.VAGUE, "Quelqu'un a laissé son PC dans la salle Kernighan & Ritchie."));
-        hints.add(new Hint(HintLevel.PRECISE, "Peut-être ses journaux d'activités peuvent nous en dire plus sur ce qu'il s'est passé."));
-        hints.add(new Hint(HintLevel.ACTION, "Va dans la salle Kernighan & Ritchie pour retrouvé le PC et fouille les journaux d'activités pour trouver des indices."));
+        hints.add(new Hint(HintLevel.PRECISE, "Examine la salle Kernighan & Ritchie pour comprendre ce qu'il s'est passé."));
+        hints.add(new Hint(HintLevel.ACTION, "Va dans la salle Kernighan & Ritchie et examine le PC laissé par Pon pour trouver des indices sur son absence."));
 
         // récompense de la quête : les journaux d'activités
         rewards.add(new LogFile());

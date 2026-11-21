@@ -37,6 +37,8 @@ class GameDurationTest {
 
     /** Joue les 6 premières quêtes, sans détour. */
     private void playSixQuests() {
+        session.enterRoom(RoomId.ADRIEN_OFFICE);
+        talkFully(NpcId.ADRIEN);              // déclenche la quête du badge quand Adrien mentionne Bart
         session.enterRoom(RoomId.HUB);
         session.enterRoom(RoomId.OPEN_SPACE);
         session.pickUpCake();

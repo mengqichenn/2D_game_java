@@ -1,5 +1,10 @@
 package com.epitech.nightescape.screens;
 
+import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
+import com.epitech.nightescape.items.MasterKey;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -9,9 +14,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.epitech.nightescape.game.GameManager;
-import com.epitech.nightescape.game.RoomId;
-import com.epitech.nightescape.game.NpcId;
 import com.badlogic.gdx.Game;
 import com.epitech.nightescape.game.GameStatus;
 
@@ -76,6 +78,9 @@ public class GameScreen implements Screen {
     /** La vue du badge de PON. */
     private PonBadgeView ponBadgeView;
 
+    /** Vrai pendant le retour dans le couloir du 5ème étage après la récupération de la clé. */
+    private boolean showTvDoorNoise = false;
+
     /** Vue de l'easter egg : affiche Hugo à la fin de la quête de Thomas et Kylian. */
     private EasterEggView easterEggView;
 
@@ -84,6 +89,9 @@ public class GameScreen implements Screen {
 
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
+
+    /** La vue du journal de quêtes (touche J). */
+    private QuestLogView questLogView;
 
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
@@ -140,6 +148,7 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
+        questLogView = new QuestLogView(session.getQuestLog());
         ponBadgeView = new PonBadgeView();
         easterEggView = new EasterEggView();
         meetupSound = new MeetupSound();
@@ -149,7 +158,7 @@ public class GameScreen implements Screen {
         tvRoomComputerView = new TvRoomComputerView();
         basementDesktopView = new BasementDesktopView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView, finalDefenseView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, questLogView,ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView, finalDefenseView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -227,12 +236,26 @@ public class GameScreen implements Screen {
      * @param exit la sortie choisie par le joueur
      */
     private void changeRoom(RoomExit exit) {
+        RoomId previousRoom = session.getCurrentRoom();
+        boolean hasMasterKey = session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID);
+
+        if (previousRoom == RoomId.TV_ROOM && exit.getTargetRoom() == RoomId.CORRIDOR_5) {
+            session.exitTvRoom();
+        }
+
         session.enterRoom(exit.getTargetRoom());
+
+        // affichage de bruit sur la porte de salle TV
+        showTvDoorNoise = previousRoom == RoomId.ADRIEN_OFFICE 
+            && exit.getTargetRoom() == RoomId.CORRIDOR_5 
+            && hasMasterKey;
+
         RoomLayout room = buildRoom(exit.getTargetRoom());
         player.placeIn(room.getCollisions(), exit.getSpawnX(), exit.getSpawnY());
         controller.setRoom(room);
         roomView.dispose();
         roomView = new RoomView(session, room, player);
+        roomView.setTvDoorNoiseVisible(showTvDoorNoise);
         hud.setTime(session.getClock().getTimeLabel());
     }
 
@@ -244,6 +267,7 @@ public class GameScreen implements Screen {
         controller.setRoom(room);
         roomView.dispose();
         roomView = new RoomView(session, room, player);
+        roomView.setTvDoorNoiseVisible(showTvDoorNoise);
     }
 
     /**
@@ -290,6 +314,7 @@ public class GameScreen implements Screen {
         mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        questLogView.render(batch);
         ponBadgeView.render(batch);
         // Hugo est sur la télé du Meetup : on ne le dessine que dans cette salle.
         if (session.getCurrentRoom() == RoomId.MEETUP) {
@@ -357,6 +382,7 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        questLogView.dispose();
         ponBadgeView.dispose();
         easterEggView.dispose();
         meetupSound.dispose();

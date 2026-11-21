@@ -9,13 +9,13 @@ public class VolunteerBadgeQuest extends Quest {
      */
     public VolunteerBadgeQuest() {
         id = "volunteer_badge";
-        title = "Obtenir le badge de bénévole";
+        title = "Récupérer le badge auprès de Bart";
         state = new NotStarted();
 
         // indices de la quête
-        hints.add(new Hint(HintLevel.VAGUE, "Adrien a toujours des bonbons, non ?"));
-        hints.add(new Hint(HintLevel.PRECISE, "Les bonbons sont dans le bureau d'Adrien, au 5ème étage."));
-        hints.add(new Hint(HintLevel.ACTION, "Monte au 5ème étage et demande les bonbons à Adrien."));
+        hints.add(new Hint(HintLevel.VAGUE, "Bart semble avoir besoin de quelque chose à grignoter."));
+        hints.add(new Hint(HintLevel.PRECISE, "Bart est un gourmand. Il pourrait te demander de lui rapporter un petit dessert. En échange, il te donnera ton badge."));
+        hints.add(new Hint(HintLevel.ACTION, "Cherche un peu partout au 4ème étage et ramène-moi un petit dessert pour récupérer ton badge."));
 
         // récompenses de la quête
         rewards.add(new StudentBadge());

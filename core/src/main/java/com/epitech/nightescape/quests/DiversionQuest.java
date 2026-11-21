@@ -14,16 +14,16 @@ public class DiversionQuest extends Quest {
      */
     public DiversionQuest(ActivityLogsQuest activityLogsQuest) {
         id = "diversion";
-        title = "Créer une diversion pour accéder à un rapport de diagnostic";
+        title = "Rejoindre Thomas et Kylian dans la salle MeetUp";
         state = new NotStarted();
 
         // prérequis de la quête 5 : récupérer les journaux d'activité
         prerequisites.add(activityLogsQuest);
 
         // indices de la quête
-        hints.add(new Hint(HintLevel.VAGUE, "Le PC de Thomas et Kylian peut accéder au système de l'école. Il plante à cause d'un bug."));
-        hints.add(new Hint(HintLevel.PRECISE, "Corrige leur bug, puis essaie d'accéder au système."));
-        hints.add(new Hint(HintLevel.ACTION, "Corrige leur bug et prank avec eux les personnes qui surveillent le système pour créer une diversion. Pendant ce temps, accède au système pour récupérer les informations d'accès aux zones techniques."));
+        hints.add(new Hint(HintLevel.VAGUE, "Thomas et Kylian préparent une activité, mais leur programme ne fonctionne pas."));
+        hints.add(new Hint(HintLevel.PRECISE, "Retrouve Thomas et Kylian au MeetUp : leur PC permet de corriger le bug du programme."));
+        hints.add(new Hint(HintLevel.ACTION, "Utilise le PC du MeetUp et résous le mini-jeu de code. Reparle ensuite à Thomas et Kylian."));
 
         // récompense de la quête : les informations d'accès aux zones techniques
         rewards.add(new DiagnosticFile());

@@ -61,11 +61,11 @@ public class PrankNpc extends Npc {
         if (bugGame.isWon()) {
             easterEggTriggered = true;
             lastLines = List.of(
-                "Kylian : Enfin ! Merci.",
-                "Thomas : On va enfin pouvoir se concentrer sur TinyMB !",
-                "Kylian : Oui et Pon va pouvoir se concentrer sur ce qu'il faisait aussi.",
-                "Thomas : C'est vrai on va pouvoir arrêter de l'embêter, en plus Hugo avait l'air de le surveiller, le pauvre.",
-                "Kylian : Et encore ! Ça fait deux jours qu'on ne l'a pas vu, il doit être concentré sur son travail.",
+                "Kylian : Enfin ! Merci. On va enfin pouvoir se concentrer sur TinyMB !",
+                "Thomas : Oui et Pon va pouvoir continuer sur ce qu'il faisait aussi.",
+                "Kylian : C'est vrai qu'on va pouvoir arrêter de l'embêter, en plus Hugo avait l'air de le surveiller, le pauvre.",
+                "Thomas : Et encore ! Ça fait deux jours qu'on ne l'a pas vu, il doit être concentré sur son travail.",
+                "Kylian : Bon il faut qu'on reprenne. Pascal nous avait appelé à cause du blocage de son compte. Si tu peux aller l'aider dans la salle Tolkien, ça nous ferait gagner du temps.",
                 "Thomas : D'ailleurs faut qu'on lance le diapo. Et quoi de mieux que d'afficher Hugo..."
             );
         } else {

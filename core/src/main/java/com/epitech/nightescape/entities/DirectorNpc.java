@@ -42,12 +42,12 @@ public class DirectorNpc extends Npc{
      */
     @Override
     public void interact(Player player) {
-        if (!candyGiven) {
-            lastLines = dialogue;
-        } else {
+        if (visited) {
             lastLines = List.of (
-                "Tu es déjà venue, je n'ai plus rien à te donner !"
+                "Ça se passe bien pour l’instant ?"
             );
+        } else {
+            lastLines = dialogue;
         }
     }
     

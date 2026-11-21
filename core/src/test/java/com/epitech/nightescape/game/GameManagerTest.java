@@ -14,6 +14,18 @@ class GameManagerTest {
 
     private GameManager session;
 
+    /**
+     * Termine la conversation avec Adrien.
+     */
+    private void finishAdrienConversation() {
+    session.enterRoom(RoomId.ADRIEN_OFFICE);
+
+    String line = session.talkTo(NpcId.ADRIEN);
+    while (line != null) {
+        line = session.talkTo(NpcId.ADRIEN);
+    }
+}
+
     @BeforeEach
     void setUp() {
         session = new GameManager();
@@ -269,6 +281,7 @@ class GameManagerTest {
 
     @Test
     void firstTalkWithCakeIsTheIntroductionNotTheTrade() {
+        finishAdrienConversation();
         session.pickUpCake();
         finishBartConversation();
 
@@ -278,6 +291,7 @@ class GameManagerTest {
 
     @Test
     void talkToBartWithCakeGivesBadgeAndTakesCake() {
+        finishAdrienConversation();
         session.pickUpCake();
 
         // Première conversation : introduction
@@ -289,7 +303,7 @@ class GameManagerTest {
         assertFalse(session.getPlayer().getInventory().has("cake"));
         assertTrue(session.getPlayer().getInventory().has("volunteer_badge"));
 
-        assertEquals(6, session.getClock().getMinutesElapsed());
+        assertEquals(9, session.getClock().getMinutesElapsed());
     }
 
     @Test
@@ -324,6 +338,7 @@ class GameManagerTest {
 
     @Test
     void lockedDoorOpensOnceBartHasGivenTheBadge() {
+        finishAdrienConversation();
         session.pickUpCake();
 
         finishBartConversation();

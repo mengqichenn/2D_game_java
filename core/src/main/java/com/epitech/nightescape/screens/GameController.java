@@ -51,8 +51,17 @@ public class GameController extends InputAdapter{
     /** Le panneau de l'inventaire (touche I). */
     private final InventoryView inventory;
 
+    /** La vue du journal de quêtes (touche J). */
+    private final QuestLogView questLogView;
+
     /** La vue du badge de PON. */
     private final PonBadgeView ponBadgeView;
+
+    /** La dernière ligne de dialogue de Bart après avoir reçu le badge de PON. */
+    private String bartLineAfterPonBadge;
+
+    /** Indique si la ligne de dialogue de Bart après avoir reçu le badge de PON est visible. */
+    private boolean bartPostBadgeLineVisible = false;
     
     /** La vue de l'easter egg de Hugo. */
     private final EasterEggView easterEggView;
@@ -125,6 +134,7 @@ public class GameController extends InputAdapter{
                           DialogueBox dialogue, 
                           HudClock hud, 
                           InventoryView inventory,
+                          QuestLogView questLogView,
                           PonBadgeView ponBadgeView,
                           EasterEggView easterEggView,
                           TaraTerminalView terminalView,
@@ -139,6 +149,7 @@ public class GameController extends InputAdapter{
         this.dialogue = dialogue;
         this.hud = hud;
         this.inventory = inventory;
+        this.questLogView = questLogView;
         this.ponBadgeView = ponBadgeView;
         this.easterEggView = easterEggView;
         this.terminalView = terminalView;
@@ -204,12 +215,12 @@ public class GameController extends InputAdapter{
             return;
         }
 
-        // Badge de Pon : F2 le ferme
+        // Badge de Pon : F2 le ferme, réplique de Bart sur Tara devient visible.
         if (ponBadgeView.isVisible()){
             if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
                 ponBadgeView.close();
-                dialogue.show("Objet", "Tu as reçu ton badge et le badge de Pon dans ton inventaire.");
-                badgeMessageVisible = true;
+                dialogue.show(session.getNpcName(NpcId.BART), bartLineAfterPonBadge);
+                bartPostBadgeLineVisible = true;
             }
             return;
         }
@@ -341,11 +352,32 @@ public class GameController extends InputAdapter{
             }
             return;
         }
+
+        if (questLogView.isVisible()) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.J)) {
+                questLogView.close();
+            }
+            return;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.J)) {
+            questLogView.open();
+            return;
+        }
+        
         if (Gdx.input.isKeyJustPressed(Input.Keys.I)) {
             inventory.toggle();
         }
         player.update(delta);
         if (!Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            return;
+        }
+
+        // quand la réplique sur Tara de Bart est visible, E la ferme et affiche le message de l'inventaire
+        if (bartPostBadgeLineVisible) {
+            bartPostBadgeLineVisible = false;
+            dialogue.show("Objet", "Tu as reçu le badge et le badge de Pon dans ton inventaire.");
+            badgeMessageVisible = true;
             return;
         }
 
@@ -426,6 +458,12 @@ public class GameController extends InputAdapter{
                 dialogue.show("Accès limité", "Tu devrais d’abord aller te présenter à Adrien.");
                 return true;
             }
+            // Vérrouillage de MeetUp si le joueur n'a pas lu les logs d'activité
+            if (exit.getTargetRoom() == RoomId.MEETUP && !session.isMeetupUnlocked()){
+                dialogue.show("Accès limité", "Il semble que la salle est verrouillée pour le moment.");
+                return true;
+            }
+            // Vérrouillage du sous-sol si le joueur n'a pas le badge de volontaire
             if (exit.getTargetRoom() == RoomId.BASEMENT && !session.canEnterBasement()) {
                 dialogue.show("Ascenseur", "Accès refusé. Il te manque des autorisations.");
                 return true;
@@ -638,6 +676,11 @@ public class GameController extends InputAdapter{
         boolean hadCandy = session.getPlayer().getInventory().has("candy");
 
         String line = session.talkTo(id);
+
+        if (id == NpcId.BART && line != null && line.startsWith("Tara semble")) {
+            bartLineAfterPonBadge = line;
+            line  = session.talkTo(id); //termine l'échange et ouvre le badge de Pon
+        }
 
         boolean receivedCandy = !hadCandy &&session.getPlayer().getInventory().has("candy");
 
