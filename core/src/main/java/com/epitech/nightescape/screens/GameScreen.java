@@ -267,7 +267,7 @@ public class GameScreen implements Screen {
             case TOLKIEN:
                 return TolkienLayout.create();
             case MEETUP:
-                return MeetupLayout.create();
+                return MeetupLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
             case ADRIEN_OFFICE:
                 return AdrienOfficeLayout.create(
                     () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
