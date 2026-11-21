@@ -42,6 +42,8 @@ class FullGameWalkthroughTest {
 
     /** Quête 1 : le gâteau de l'open space contre le badge de Bart. */
     private void playQuestOne() {
+        session.enterRoom(RoomId.ADRIEN_OFFICE);
+        talkFully(NpcId.ADRIEN);              // déclenche la quête du badge quand Adrien mentionne Bart
         session.enterRoom(RoomId.HUB);          // Tara quitte l'open space
         session.enterRoom(RoomId.OPEN_SPACE);
         assertTrue(session.pickUpCake());
