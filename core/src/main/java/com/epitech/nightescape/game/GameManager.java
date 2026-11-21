@@ -411,7 +411,7 @@ public class GameManager {
 
     /**
     * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
-    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * (compte de Pascal restauré et 21h passées), et elle se termine quand le joueur
     * entre au sous-sol.
     *
     * @param room la salle que le joueur vient d'atteindre
@@ -445,7 +445,7 @@ public class GameManager {
 
 
     /**
-     * Dit si c'est l'heure du rassemblement : à 23h00, les étudiants se retrouvent au Meetup
+     * Dit si c'est l'heure du rassemblement : à 21h00, les étudiants se retrouvent au Meetup
      * et les couloirs se vident.
      *
      * @return vrai à partir de la minute {@link TimeEvent#GATHERING}
@@ -696,7 +696,7 @@ public class GameManager {
 
     /**
      * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
-     * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
+     * Les règles (4 objets, verrou de Pascal, 21h) restent dans la porte de sécurité.
      * 
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */

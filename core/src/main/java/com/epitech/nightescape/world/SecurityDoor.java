@@ -6,7 +6,7 @@ import com.epitech.nightescape.items.Inventory;
 /**
  * Porte du sous-sol (couloir de l'étage 3).
  * Le joueur passe seulement si les trois conditions sont réunies :
- * il a les 4 objets, Pascal a levé le verrou, et il est 23h passées.
+ * il a les 4 objets, Pascal a levé le verrou, et l'heure du rassemblement (21h) est passée.
  */
 public class SecurityDoor extends Door {
 
@@ -18,7 +18,7 @@ public class SecurityDoor extends Door {
     // Vrai tant que Pascal n'a pas levé le verrou administratif
     private boolean adminLock = true;
 
-    // Vrai tant que Hugo surveille le couloir (jusqu'à 23h)
+    // Vrai tant que Hugo surveille le couloir (jusqu'à 21h)
     private boolean corridorWatched = true;
 
     /** Crée la porte du sous-sol (fermée, pas verrouillée par le système). */
@@ -31,7 +31,7 @@ public class SecurityDoor extends Door {
         adminLock = false;
     }
 
-    /** Change la surveillance du couloir (appelée par MeetupRoom à 23h). */
+    /** Change la surveillance du couloir (appelée par MeetupRoom à 21h). */
     public void setCorridorWatched(boolean watched) {
         corridorWatched = watched;
     }
