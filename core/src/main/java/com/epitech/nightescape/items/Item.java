@@ -7,6 +7,13 @@ public abstract class Item {
     protected String name;
     protected String description;
 
+    /**
+     * Crée un objet avec son identifiant, son nom et sa description.
+     *
+     * @param id l'identifiant
+     * @param name le nom
+     * @param description la description
+     */
     public Item(String id, String name, String description) {
         this.id = id;
         this.name = name;
@@ -20,6 +27,11 @@ public abstract class Item {
      */
     public abstract void use(Player player);
 
+    /**
+     * Donne l'identifiant de l'objet.
+     *
+     * @return l'identifiant
+     */
     public String getId() {
         return this.id;
     }

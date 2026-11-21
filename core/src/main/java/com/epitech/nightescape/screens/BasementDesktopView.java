@@ -31,6 +31,9 @@ public class BasementDesktopView {
 
     private Music voiceMessage;
 
+    /**
+     * Prépare la vue de l'ordinateur de Hugo (images, police et son).
+     */
     public BasementDesktopView() {
         desktopBackground = new Texture(Gdx.files.internal("ui/basement_pc_desktop.png"));
         documentBackground = new Texture(Gdx.files.internal("ui/basement_pc_desktop_files.png"));
@@ -121,6 +124,11 @@ public class BasementDesktopView {
         }
     }
 
+    /**
+     * Joue le message vocal de Pon.
+     *
+     * @param audioPath le chemin du fichier audio
+     */
     public void playVoiceMessage(String audioPath) {
         stopVoiceMessage(); // Arrête la lecture précédente si elle est en cours
 
@@ -129,6 +137,9 @@ public class BasementDesktopView {
         voiceMessage.play();
     }
 
+    /**
+     * Arrête le message vocal de Pon.
+     */
     public void stopVoiceMessage() {
         if (voiceMessage != null) {
             voiceMessage.stop();
@@ -137,6 +148,9 @@ public class BasementDesktopView {
         }
     }
 
+    /**
+     * Libère les ressources de la vue.
+     */
     public void dispose() {
         desktopBackground.dispose();
         documentBackground.dispose();

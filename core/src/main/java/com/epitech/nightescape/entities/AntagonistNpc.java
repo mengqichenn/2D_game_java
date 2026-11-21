@@ -9,6 +9,9 @@ public class AntagonistNpc extends Npc {
     private List<String> lastLines = List.of();
     private MiniGame finalDefense = new FinalDefenseMiniGame();
     
+    /**
+     * Crée Hugo : il n'est pas là au départ, il arrive au sous-sol plus tard.
+     */
     public AntagonistNpc() {
         name = "Hugo";
         present = false;
@@ -19,6 +22,9 @@ public class AntagonistNpc extends Npc {
         );
     }
 
+    /**
+     * Fait arriver Hugo au sous-sol.
+     */
     public void arrive() {
         present = true;
         lastLines = List.of(
@@ -26,10 +32,20 @@ public class AntagonistNpc extends Npc {
         );
     }
 
+    /**
+     * Donne la réponse de Hugo quand le joueur parle de Pon.
+     *
+     * @return la réponse de Hugo
+     */
     public String reactToPonMention() {
         return "Pon ? Pon a fait n’importe quoi avec ce projet. Qui t’a parlé de Pon ? Il est... il va bien.";
     }
 
+    /**
+     * Prépare les répliques de Hugo quand il affronte le joueur avant la défense finale.
+     *
+     * @param player le joueur
+     */
     public void confront(Player player) {
         lastLines = List.of(
             "Tu n'aurais jamais dû venir ici.",
@@ -44,10 +60,18 @@ public class AntagonistNpc extends Npc {
         );
     }
 
+    /**
+     * Donne le mini-jeu de la défense finale.
+     *
+     * @return le mini-jeu de la défense finale
+     */
     public MiniGame startFinalDefense() {
         return finalDefense;
     }
 
+    /**
+     * Prépare les aveux de Hugo après la victoire du joueur.
+     */
     public void confess() {
         lastLines = List.of(
             "Ok, ok. Je vais dire la vérité.",
@@ -67,10 +91,20 @@ public class AntagonistNpc extends Npc {
         );
     }
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+     * Fait parler Hugo : il ne dit rien tant qu'il n'est pas arrivé.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         if (!present) {

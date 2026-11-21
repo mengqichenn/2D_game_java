@@ -10,6 +10,9 @@ public class PrankNpc extends Npc {
     private MiniGame bugGame = new CodeBugMiniGame();
     private boolean easterEggTriggered = false;
 
+    /**
+     * Crée Thomas et Kylian, les farceurs de la salle Meetup.
+     */
     public PrankNpc() {
         name = "Thomas & Kylian";
         present = true;
@@ -21,18 +24,38 @@ public class PrankNpc extends Npc {
         );
     }
 
+    /**
+     * Donne le mini-jeu du bug de Thomas et Kylian.
+     *
+     * @return le mini-jeu du bug
+     */
     public MiniGame startBugGame() {
         return bugGame;
     }
     
+    /**
+     * Dit si l'easter egg a été déclenché.
+     *
+     * @return vrai si l'easter egg a été déclenché
+     */
     public boolean isEasterEggTriggered() {
         return easterEggTriggered;
     }
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+     * Fait parler Thomas et Kylian.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         if (bugGame.isWon()) {
@@ -50,6 +73,11 @@ public class PrankNpc extends Npc {
         }
     }
 
+    /**
+     * Met à jour à chaque image (rien à faire ici : le personnage ne bouge pas).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
         // Thomas & Kylian ne bouge pas

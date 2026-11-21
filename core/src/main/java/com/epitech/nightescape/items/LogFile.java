@@ -4,6 +4,9 @@ import com.epitech.nightescape.entities.Player;
 
 public class LogFile extends Document {
 
+    /**
+     * Crée l'objet.
+     */
     public LogFile() {
         super(
             "activity_logs",
@@ -29,6 +32,11 @@ public class LogFile extends Document {
 
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
     // à décider si on rajouter la méthode pour afficher le contenu du document dans le terminal ou si on laisse juste la méthode read() pour lire le contenu du document

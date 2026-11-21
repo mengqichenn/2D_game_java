@@ -12,6 +12,9 @@ public class TerminalMiniGame implements MiniGame {
     private String output = "";
     private boolean won = false;
 
+    /**
+     * Crée l'épreuve.
+     */
     public TerminalMiniGame() {
         files.put("README.txt",
                 "TERMINAL LOGISTIQUE\n"
@@ -66,6 +69,9 @@ public class TerminalMiniGame implements MiniGame {
             + "LIV-4524;EN_ROUTE;20:15");
     }
 
+    /**
+     * Démarre l'épreuve.
+     */
     @Override
     public void start() {
         step = 0;
@@ -73,6 +79,11 @@ public class TerminalMiniGame implements MiniGame {
         output = "Gestion commandes";
     }
 
+    /**
+     * Donne le texte à montrer au joueur pour l'étape en cours.
+     *
+     * @return le texte à afficher
+     */
     @Override
     public String getPrompt() {
         if (won) {
@@ -81,6 +92,11 @@ public class TerminalMiniGame implements MiniGame {
         return output;
     }
 
+    /**
+     * Envoie la réponse du joueur et fait avancer l'épreuve.
+     *
+     * @param answer la réponse du joueur
+     */
     @Override 
     public void submit(String answer) {
         String line;
@@ -150,11 +166,21 @@ public class TerminalMiniGame implements MiniGame {
         
     }
 
+    /**
+     * Dit si l'épreuve est terminée.
+     *
+     * @return vrai quand l'épreuve est terminée
+     */
     @Override 
     public boolean isFinished() {
         return won;
     }
 
+    /**
+     * Dit si le joueur a réussi l'épreuve.
+     *
+     * @return vrai si l'épreuve est réussie
+     */
     @Override 
     public boolean isWon() {
         return won;

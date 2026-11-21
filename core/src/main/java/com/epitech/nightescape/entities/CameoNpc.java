@@ -6,6 +6,12 @@ public class CameoNpc extends Npc {
 
     private List<String> lastLines = List.of();
 
+    /**
+     * Crée un caméo d'un membre de l'équipe avec ses répliques.
+     *
+     * @param name le nom
+     * @param dialogue les répliques
+     */
     public CameoNpc(String name, List<String> dialogue) {
         this.name = name;
         this.dialogue = dialogue;
@@ -43,15 +49,30 @@ public class CameoNpc extends Npc {
         ));
     }
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+     * Fait parler le personnage avec le joueur : il prépare les répliques à dire.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         lastLines = dialogue;
     }
 
+    /**
+     * Met à jour à chaque image (rien à faire ici : le personnage ne bouge pas).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
         // On ne bouge pas

@@ -4,6 +4,9 @@ import com.epitech.nightescape.items.StudentBadge;
 
 public class VolunteerBadgeQuest extends Quest {
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     */
     public VolunteerBadgeQuest() {
         id = "volunteer_badge";
         title = "Obtenir le badge de bénévole";

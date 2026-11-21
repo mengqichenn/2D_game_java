@@ -4,6 +4,9 @@ import com.epitech.nightescape.entities.Player;
 
 public class Candy extends Item{
 
+    /**
+     * Crée l'objet.
+     */
     public Candy() {
         super(
             "candy",
@@ -12,6 +15,11 @@ public class Candy extends Item{
         );
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
         // Les bonbons s'échangent avec Bart lors de son interaction.

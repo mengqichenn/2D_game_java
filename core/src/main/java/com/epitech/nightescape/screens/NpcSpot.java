@@ -60,6 +60,11 @@ public class NpcSpot {
         return sprite;
     }
 
+    /**
+     * Donne l'aire où dessiner le sprite.
+     *
+     * @return l'aire de dessin, ou null si elle n'est pas définie
+     */
     public Rectangle getDrawBounds() {
         return drawBounds;
     }

@@ -707,6 +707,9 @@ public class GameController extends InputAdapter{
         return "Elle est verrouillée.";
     }
 
+    /**
+     * Affiche le document choisi sur le PC de Hugo et le compte pour la quête 8.
+     */
     private void showSelectedBasementDocument() {
         Document document = basementDocuments.get(selectedBasementDocument);
         basementDesktopView.showDocument(document.getName(), document.read());

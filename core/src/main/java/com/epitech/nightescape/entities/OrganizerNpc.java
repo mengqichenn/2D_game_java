@@ -13,6 +13,9 @@ public class OrganizerNpc extends Npc {
 
     private List<String> lastLines = List.of();
 
+    /**
+     * Crée Bart, l'organisateur, qui attend dans le foyer.
+     */
     public OrganizerNpc() {
         name = "Bart";
         present = true;
@@ -22,6 +25,13 @@ public class OrganizerNpc extends Npc {
         );
     }
 
+    /**
+     * Bart échange un objet contre le badge de bénévole.
+     *
+     * @param item l'objet donné par le joueur, ou null
+     * @param player le joueur
+     * @return le badge donné, ou null si le joueur n'a rien à donner
+     */
     public VolunteerBadge trade(Item item, Player player){
         if (item == null) {
             lastLines = List.of("Il me faut un petit quelque chose pour te donner le badge !");
@@ -39,6 +49,13 @@ public class OrganizerNpc extends Npc {
         return badge;
     }
 
+    /**
+     * Donne l'indice de la quête en cours, au niveau demandé.
+     *
+     * @param questLog le journal des quêtes
+     * @param level le niveau de l'indice
+     * @return l'indice, ou null s'il n'y a pas de quête en cours
+     */
     public Hint giveHint(QuestLog questLog, HintLevel level) {
         Quest quest = questLog.getCurrent();
         if (quest == null ) {
@@ -59,10 +76,20 @@ public class OrganizerNpc extends Npc {
         );
     }
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
+    /**
+     * Fait parler Bart : il demande des nouvelles de Pon si le joueur a le badge étudiant.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         if (player.getInventory().has("student_badge")) {
@@ -72,6 +99,11 @@ public class OrganizerNpc extends Npc {
         }
     }
 
+    /**
+     * Met à jour à chaque image (rien à faire ici : le personnage ne bouge pas).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
         // Bart ne bouge pas

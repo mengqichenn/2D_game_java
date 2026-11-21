@@ -18,6 +18,9 @@ public class FinalDefenseMiniGame implements MiniGame {
     private boolean won;
     private boolean finished;
 
+    /**
+     * Démarre l'épreuve.
+     */
     @Override
     public void start() {
         current = 0;
@@ -25,6 +28,11 @@ public class FinalDefenseMiniGame implements MiniGame {
         finished = false;
     }
 
+    /**
+     * Donne le texte à montrer au joueur pour l'étape en cours.
+     *
+     * @return le texte à afficher
+     */
     @Override
     public String getPrompt() {
         if (finished) {
@@ -44,6 +52,11 @@ public class FinalDefenseMiniGame implements MiniGame {
         return text;
     }
 
+    /**
+     * Envoie la réponse du joueur et fait avancer l'épreuve.
+     *
+     * @param answer la réponse du joueur
+     */
     @Override
     public void submit(String answer) {
         if (finished || answer == null) {
@@ -72,11 +85,21 @@ public class FinalDefenseMiniGame implements MiniGame {
         }
     }
 
+    /**
+     * Dit si l'épreuve est terminée.
+     *
+     * @return vrai quand l'épreuve est terminée
+     */
     @Override
     public boolean isFinished() {
         return finished;
     }
 
+    /**
+     * Dit si le joueur a réussi l'épreuve.
+     *
+     * @return vrai si l'épreuve est réussie
+     */
     @Override
     public boolean isWon() {
         return won;

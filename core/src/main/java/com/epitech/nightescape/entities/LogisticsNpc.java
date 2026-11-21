@@ -19,6 +19,12 @@ public class LogisticsNpc extends Npc {
     private final GameClock clock;  
     
 
+    /**
+     * Crée Tara, qui s'occupe de la logistique et du terminal.
+     *
+     * @param director Adrien, le directeur
+     * @param clock l'horloge du jeu
+     */
     public LogisticsNpc(DirectorNpc director, GameClock clock) {
         this.director = director;
         this.clock = clock;
@@ -31,6 +37,11 @@ public class LogisticsNpc extends Npc {
         );
     }
 
+    /**
+     * Donne le mini-jeu du terminal, démarré une seule fois.
+     *
+     * @return le mini-jeu du terminal
+     */
     public MiniGame startTerminal() {
         if (!terminalStarted) {
             terminal.start();
@@ -40,6 +51,11 @@ public class LogisticsNpc extends Npc {
     }
 
 
+    /**
+     * Envoie une réponse au terminal ; si le terminal est réparé, Tara parle des clés de secours.
+     *
+     * @param answer la réponse du joueur
+     */
     public void submitTerminalAnswer(String answer) {
         terminal.submit(answer);
 
@@ -49,6 +65,9 @@ public class LogisticsNpc extends Npc {
     }
     
     
+    /**
+     * Tara explique où trouver les clés de secours, une fois le terminal réparé.
+     */
     public void revealBackupKeys() {
         if (!terminal.isWon()){
             return;
@@ -62,6 +81,13 @@ public class LogisticsNpc extends Npc {
         );
     }
 
+    /**
+     * Tara appelle Adrien pour qu'il quitte son bureau.
+     *
+     * @param director Adrien, le directeur
+     * @param now l'heure actuelle, en minutes depuis 19h00
+     * @return vrai si Adrien est parti de son bureau
+     */
     public boolean callDirector(DirectorNpc director, int now) {
         if (!keysRevealed || directorCalled || director == null) {
             lastLines = List.of("Tu veux que j'appelle Adrien ? Pourquoi faire ?");
@@ -77,6 +103,11 @@ public class LogisticsNpc extends Npc {
         return true;
     }
 
+    /**
+     * Fait parler Tara selon l'avancement du joueur.
+     *
+     * @param player le joueur
+     */
     @Override
     public void interact(Player player) {
         // Si les clés ont été révélées, Tara demande au joueur d'appeler le directeur pour qu'il quitte son bureau.
@@ -104,16 +135,29 @@ public class LogisticsNpc extends Npc {
     }
 
 
+    /**
+     * Tara demande à Adrien de quitter son bureau.
+     */
     private void askDirectorToLeave() {
         callDirector(director, clock.getMinutesElapsed());
     }
 
 
+    /**
+     * Donne les dernières répliques à afficher dans la boîte de dialogue.
+     *
+     * @return les répliques
+     */
     public List<String> getLastLines() {
         return lastLines;
     }
 
 
+    /**
+     * Met à jour à chaque image (rien à faire ici : Tara ne bouge pas toute seule).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {
     }

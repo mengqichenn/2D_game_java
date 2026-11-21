@@ -5,6 +5,9 @@ import java.util.List;
 /**Epreuve 2 : reconnaître une relation entre classes. */
 public class ClassRelationshipTrial extends Trial {
 
+    /**
+     * Crée l'épreuve.
+     */
     public ClassRelationshipTrial() {
         super(
             "Dans le système, la Final Defense contient ses trois épreuves : "

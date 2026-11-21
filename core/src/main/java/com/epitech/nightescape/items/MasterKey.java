@@ -10,6 +10,9 @@ public class MasterKey extends Key {
 
     public static final String MASTER_KEY_ID = "master_key";
 
+    /**
+     * Crée l'objet.
+     */
     public MasterKey() {
         super(MASTER_KEY_ID, "Clé principale", "Clé principale qui peut ouvrir plusieurs portes, récupérée dans le bureau du directeur.");
 

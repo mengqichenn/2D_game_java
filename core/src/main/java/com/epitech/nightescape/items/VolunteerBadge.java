@@ -10,6 +10,9 @@ public class VolunteerBadge extends Key{
 
     public static final String VOLUNTEER_BADGE_ID = "volunteer_badge";
 
+    /**
+     * Crée l'objet.
+     */
     public VolunteerBadge() {
         super(VOLUNTEER_BADGE_ID, "Badge bénévole", "Badge de bénévole pour le joueur, il vous donne accès à certaines salles.");
         
