@@ -81,7 +81,7 @@ class GameManagerTest {
 
         assertNotNull(line);
         assertFalse(session.getPlayer().getInventory().has("volunteer_badge"));
-        assertEquals(4, session.getClock().getMinutesElapsed());
+        assertEquals(3, session.getClock().getMinutesElapsed());
     }
 
     @Test
@@ -100,7 +100,7 @@ class GameManagerTest {
         session.talkToBart();
         session.talkToBart();
 
-        assertEquals(4, session.getClock().getMinutesElapsed());
+        assertEquals(3, session.getClock().getMinutesElapsed());
     }
 
     // Tests des salles
@@ -115,7 +115,7 @@ class GameManagerTest {
         session.enterRoom(RoomId.HUB);
 
         assertEquals(RoomId.HUB, session.getCurrentRoom());
-        assertEquals(2, session.getClock().getMinutesElapsed());
+        assertEquals(1, session.getClock().getMinutesElapsed());
     }
 
     @Test
@@ -303,7 +303,7 @@ class GameManagerTest {
         assertFalse(session.getPlayer().getInventory().has("cake"));
         assertTrue(session.getPlayer().getInventory().has("volunteer_badge"));
 
-        assertEquals(11, session.getClock().getMinutesElapsed());
+        assertEquals(9, session.getClock().getMinutesElapsed());
     }
 
     @Test

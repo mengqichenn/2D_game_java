@@ -7,7 +7,7 @@ package com.epitech.nightescape.game;
 public enum ActionCost {
 
     /** Entrer dans une salle ou un couloir : 1 minute. */
-    ENTER_ROOM(2),
+    ENTER_ROOM(1),
     /** Utiliser les escaliers : 3 minutes. */
     STAIRS(3),
     /** Dialogue simple : 2 minutes. */
