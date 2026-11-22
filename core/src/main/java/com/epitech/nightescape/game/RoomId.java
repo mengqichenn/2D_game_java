@@ -15,6 +15,7 @@ public enum RoomId {
     TOLKIEN("tolkien"),
     MEETUP("meetup"),
     ADRIEN_OFFICE("adrien_office"),
+    OPENSPACE_MSC("openspace_msc"),
     BASEMENT("basement");
 
     private final String roomId;
@@ -23,6 +24,11 @@ public enum RoomId {
         this.roomId = roomId;
     }
 
+    /**
+     * Donne l'identifiant de la salle utilisé par le bâtiment.
+     *
+     * @return l'identifiant de la salle
+     */
     public String getRoomId() {
         return roomId;
     }

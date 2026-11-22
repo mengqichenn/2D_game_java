@@ -28,6 +28,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Chef d'orchestre de la partie.
@@ -47,7 +49,7 @@ public class GameManager {
     private OrganizerNpc bart;
     private AdminNpc pascal;
     /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
-    private PrankNpc thomas_Kylian;
+    private PrankNpc prank;
     private AntagonistNpc hugo;
     private CaptiveNpc pon;
     private CameoNpc christophe;
@@ -71,6 +73,9 @@ public class GameManager {
     private boolean bartMet;
     private boolean taraMet;
     private boolean bartTradePending;
+
+    /** Vrai si le joueur a donné un mauvais mot à Pascal : Bart lui donnera alors un indice. */
+    private boolean pascalWordFailed;
     private boolean ponBadgePending;
 
     private boolean directorMet = false;
@@ -80,6 +85,13 @@ public class GameManager {
 
     private boolean terminalDialoguePending;
     private ReminderNotifier reminderNotifier;
+
+    /**Vrai quand les journaux d'activité dans la salle TV ont été lus. */
+    private boolean activityLogsRead = false;
+
+    /** Vrai quand le meetup est débloqué. */
+    private boolean meetupUnlocked = false;
+
     /** Vrai quand le bug est réparé mais que Thomas et Kylian ont encore des répliques à dire. */
     private boolean bugDialoguePending = false;
 
@@ -95,6 +107,16 @@ public class GameManager {
 
     /** Numéro de la prochaine réplique de fin à lire. */
     private int endingIndex = 0;
+
+
+    /** Nombre de documents à lire sur le PC de Hugo pour finir la quête 8. */
+    private static final int BASEMENT_DOCUMENT_COUNT = 4;
+
+    /** Les documents du PC de Hugo déjà lus (quête 8), rangés par id. */
+    private Set<String> basementDocumentsRead = new HashSet<>();
+
+    /** Vrai quand Hugo est arrivé et doit parler au joueur (fin de la quête 8). */
+    private boolean hugoConfrontPending = false;
 
 
     /** Crée une nouvelle partie à 19h00. */
@@ -121,6 +143,10 @@ public class GameManager {
     /** Relance une nouvelle partie à 19h00 dans l'open space. */
     public void restart() {
 
+        // Réinitialisation des variables de la partie
+        activityLogsRead = false;
+        meetupUnlocked = false;
+
         clock = new GameClock();
         building = RoomFactory.createBuilding();
 
@@ -134,7 +160,7 @@ public class GameManager {
 
         tara = (LogisticsNpc) npcFactory.createNpc("tara");
         bart = (OrganizerNpc) npcFactory.createNpc("bart");
-        thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
+        prank = (PrankNpc) npcFactory.createNpc("thomas_kylian");
         pascal = new AdminNpc();
         hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
         pon = (CaptiveNpc) npcFactory.createNpc("pon");
@@ -152,10 +178,15 @@ public class GameManager {
         Room openSpace = building.getRoom("open_space");
         if (openSpace != null) {
             openSpace.addNpc(tara);
-            openSpace.addNpc(christophe);
-            openSpace.addNpc(mengqi);
-            openSpace.addNpc(meryeme);
-            openSpace.addNpc(lea);
+        }
+
+        // les quatre membres de l'équipe sont dans la salle LAN (openspace MSC)
+        Room openspaceMsc = building.getRoom("openspace_msc");
+        if (openspaceMsc != null) {
+            openspaceMsc.addNpc(christophe);
+            openspaceMsc.addNpc(mengqi);
+            openspaceMsc.addNpc(meryeme);
+            openspaceMsc.addNpc(lea);
         }
 
         Room foyer = building.getRoom("foyer");
@@ -170,7 +201,7 @@ public class GameManager {
 
         Room meetup = building.getRoom("meetup");
         if (meetup != null) {
-            meetup.addNpc(thomas_Kylian);
+            meetup.addNpc(prank);
         }
 
         Room basement = building.getRoom("basement");
@@ -193,9 +224,9 @@ public class GameManager {
         npcs.put(NpcId.MERYEME, meryeme);
         npcs.put(NpcId.LEA, lea);   
         // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
-        npcs.put(NpcId.THOMAS, thomas_Kylian);
-        npcs.put(NpcId.KYLIAN, thomas_Kylian);
-        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.THOMAS, prank);
+        npcs.put(NpcId.KYLIAN, prank);
+        npcs.put(NpcId.THOMAS_KYLIAN, prank);
 
         // Initialisation du joueur
         player = new Player();
@@ -243,6 +274,7 @@ public class GameManager {
         directorMet = false;
 
         bartTradePending = false;
+        pascalWordFailed = false;
         ponBadgePending = false;
         terminalDialoguePending = false;
         bugDialoguePending = false;
@@ -250,6 +282,8 @@ public class GameManager {
         endingLines = new ArrayList<>();
         endingSpeakers = new ArrayList<>();
         endingIndex = 0;
+        basementDocumentsRead = new HashSet<>();
+        hugoConfrontPending = false;
 
         status = GameStatus.RUNNING;
     }
@@ -330,10 +364,14 @@ public class GameManager {
             taraRoom = RoomId.HUB;
         }
 
+        // Les escaliers relient les couloirs des étages 4 et 5 : ils coûtent plus cher qu'une porte
+        boolean usesStairs = (currentRoom == RoomId.CORRIDOR_4 && room == RoomId.CORRIDOR_5)
+                || (currentRoom == RoomId.CORRIDOR_5 && room == RoomId.CORRIDOR_4);
+
         currentRoom = room;
         player.setCurrentRoom(destination);
 
-        clock.spend(ActionCost.ENTER_ROOM);
+        clock.spend(usesStairs ? ActionCost.STAIRS : ActionCost.ENTER_ROOM);
         updateBasementQuest(room);
     }
 
@@ -348,9 +386,48 @@ public class GameManager {
         }
     }
 
+
+    /**
+     * Le joueur lit un document sur le PC de Hugo (quête 8).
+     * Quand les 4 documents sont lus : la quête 8 se termine (les preuves vont
+     * dans l'inventaire), Hugo arrive et la quête 9 (défense finale) démarre.
+     *
+     * @param documentId l'id du document lu
+     */
+    public void readBasementDocument(String documentId) {
+        Quest currentQuest = questLog.getCurrent();
+        if (currentRoom != RoomId.BASEMENT || !(currentQuest instanceof FindPonQuest)) {
+            return;
+        }
+
+        basementDocumentsRead.add(documentId);   // un Set : relire ne compte qu'une fois
+
+        if (basementDocumentsRead.size() == BASEMENT_DOCUMENT_COUNT) {
+            questLog.complete(currentQuest);
+            hugoArrives();
+            hugoConfrontPending = true;   // Hugo parlera au joueur dès qu'il quitte le PC
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FinalDefenseQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Dit si Hugo doit parler au joueur tout de suite (il vient d'arriver).
+     * Reste vrai jusqu'à la fin de sa conversation.
+     *
+     * @return vrai si Hugo attend d'affronter le joueur
+     */
+    public boolean hasHugoConfrontPending() {
+        return hugoConfrontPending && currentRoom == RoomId.BASEMENT;
+    }
+
     /**
     * Gère la quête 7 (accéder au sous-sol) : elle démarre dès qu'elle est disponible
-    * (compte de Pascal restauré et 23h passées), et elle se termine quand le joueur
+    * (compte de Pascal restauré et 21h passées), et elle se termine quand le joueur
     * entre au sous-sol.
     *
     * @param room la salle que le joueur vient d'atteindre
@@ -367,13 +444,31 @@ public class GameManager {
         // Fin : le joueur est arrivé au sous-sol
         Quest currentQuest = questLog.getCurrent();
 
-        if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
+                if (room == RoomId.BASEMENT && currentQuest instanceof BasementAccessQuest) {
             questLog.complete(currentQuest);
+
+            // Quête 8 : retrouver Pon, elle démarre dès l'arrivée au sous-sol
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof FindPonQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
     }
 
     
 
+
+    /**
+     * Dit si c'est l'heure du rassemblement : à 21h00, les étudiants se retrouvent au Meetup
+     * et les couloirs se vident.
+     *
+     * @return vrai à partir de la minute {@link TimeEvent#GATHERING}
+     */
+    private boolean hasGathered() {
+        return clock.getMinutesElapsed() >= TimeEvent.GATHERING.getMinute();
+    }
 
     /**
      * Vérifie si un PNJ se trouve dans une salle.
@@ -387,16 +482,30 @@ public class GameManager {
         switch (id) {
 
             case TARA:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return taraRoom == room;
 
             case ADRIEN:
+                if (hasGathered()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.ADRIEN_OFFICE
                         && director.isPresent();
 
             case BART:
+                // Bart reste au Foyer tant que Pascal est bloqué : il donne l'indice du mot
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.FOYER;
 
             case PASCAL:
+                // Pascal reste dans sa salle tant que son compte est bloqué (sinon le joueur serait coincé)
+                if (hasGathered() && !pascal.isAccountLocked()) {
+                    return room == RoomId.MEETUP;
+                }
                 return room == RoomId.TOLKIEN;
 
             case THOMAS:
@@ -414,7 +523,7 @@ public class GameManager {
             case MENGQI:
             case MERYEME:
             case LEA:
-                return room == RoomId.OPEN_SPACE;
+                return room == RoomId.OPENSPACE_MSC;
 
             default:
                 return false;
@@ -533,6 +642,11 @@ public class GameManager {
         clock.spend(ActionCost.USE_ITEM);
         boolean restored = pascal.restoreAccount(note, word);
 
+        // Mauvais mot avec le post-it en main : Bart pourra aider
+        if (!restored && note != null) {
+            pascalWordFailed = true;
+        }
+
         if (restored) {
         // La quête 6 est terminée
         Quest currentQuest = questLog.getCurrent();
@@ -598,7 +712,7 @@ public class GameManager {
 
     /**
      * Dit si le joueur peut prendre l'ascenseur vers le sous-sol.
-     * Les règles (4 objets, verrou de Pascal, 23h) restent dans la porte de sécurité.
+     * Les règles (4 objets, verrou de Pascal, 21h) restent dans la porte de sécurité.
      * 
      * @return vrai si la porte du sous-sol s'ouvre pour le joueur
      */
@@ -641,6 +755,17 @@ public class GameManager {
         // Lecture des répliques
         if (npcLine < lines.size()) {
             String line = lines.get(npcLine);
+
+            // Déclenchement de la VolunteerBadgeQuest (1ère quête) : le moment où Adrien mentionne Bart dans sa réplique.
+            if (id == NpcId.ADRIEN && line.contains("Bart") && !directorMet) {
+                for (Quest quest : questLog.getAvailable()) {
+                    if (quest instanceof VolunteerBadgeQuest) {
+                        questLog.start(quest);
+                        break;
+                    }
+                }
+            }
+
             npcLine++;
             return line;
         }
@@ -682,6 +807,21 @@ public class GameManager {
         if ((id == NpcId.THOMAS || id == NpcId.KYLIAN) && bugDialoguePending) {
             bugDialoguePending = false;     // Toutes les répliques de Thomas et Kylian ont été lues.
             easterEggPending = true;        // C'est le moment de lancer l'easter egg de Hugo.
+
+            for (Quest quest : questLog.getAvailable()){
+                if (quest instanceof PascalAccountQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
+        }
+
+        if (id == NpcId.HUGO) {
+            hugoConfrontPending = false;    // Toutes les répliques de Hugo ont été lues.
+        }
+
+        if (id == NpcId.PASCAL && !pascal.isAccountLocked()) {
+            updateBasementQuest(currentRoom);
         }
 
         npcLine = 0;
@@ -702,17 +842,6 @@ public class GameManager {
         talkingTo = id;
         npcLine = 0;
 
-        // Première rencontre avec Bart : démarrage de la quête du badge
-        if (id == NpcId.BART && !bartMet) {
-
-            for (Quest quest : questLog.getAvailable()) {
-
-                if (quest instanceof VolunteerBadgeQuest) {
-                    questLog.start(quest);
-                    break;
-                }
-            }
-        }
 
         // Rencontre avec Tara dans le hub : démarrage de la quête du terminal
         if (id == NpcId.TARA && currentRoom == RoomId.HUB) {
@@ -764,6 +893,11 @@ public class GameManager {
                 bartTradePending = true;
                 ponBadgePending = true;
             }
+
+        } else if (id == NpcId.BART && pascalWordFailed && pascal.isAccountLocked()) {
+
+            // Le joueur est bloqué sur le mot de Pascal : Bart donne un indice
+            bart.hintAboutPassword();
 
         } else if (id == NpcId.HUGO && questLog.getCurrent() instanceof FinalDefenseQuest) {
 
@@ -854,6 +988,7 @@ public class GameManager {
 
         // La quête est complétée une seule fois après la victoire
         if (terminal.isWon() && !terminalDialoguePending) {
+            clock.spend(ActionCost.TERMINAL);
             questLog.complete(currentQuest);
             terminalDialoguePending = true;
         }
@@ -887,7 +1022,7 @@ public class GameManager {
             return null;
         }
 
-        MiniGame bugGame = thomas_Kylian.startBugGame();
+        MiniGame bugGame = prank.startBugGame();
 
         if (bugGame.isFinished()) {
             return null;
@@ -913,7 +1048,7 @@ public class GameManager {
             return null;
         }
 
-        MiniGame bugGame = thomas_Kylian.startBugGame();
+        MiniGame bugGame = prank.startBugGame();
 
         if (!bugGame.isFinished()) {
             bugGame.submit(answer);
@@ -1155,9 +1290,36 @@ public class GameManager {
         Quest currentQuest = questLog.getCurrent();
         if (currentQuest instanceof ActivityLogsQuest) {
             questLog.complete(currentQuest);
+
+            // Après la lecture des logs, la quête suivante commence immédiatement.
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof DiversionQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
 
-        return new LogFile().read();
+        String logs = new LogFile().read();
+        activityLogsRead = true;
+        return logs;
+    }
+
+    /**
+     * Appelle quand le joueur quitte la salle TV.
+     */
+    public void exitTvRoom() {
+        if (activityLogsRead) {
+            meetupUnlocked = true;
+        }
+    }
+
+    /**
+     * Indique si le meetup est débloqué (après la lecture des journaux d'activité).
+     * @return
+     */
+    public boolean isMeetupUnlocked() {
+        return meetupUnlocked;
     }
 
     /** @return les réglages du jeu */

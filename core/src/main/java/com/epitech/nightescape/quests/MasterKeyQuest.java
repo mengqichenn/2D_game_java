@@ -11,6 +11,12 @@ import com.epitech.nightescape.game.GameClock;
 public class MasterKeyQuest extends Quest {
     private final DirectorNpc director;
 
+    /**
+     * Crée la quête ; elle devient disponible quand son prérequis est terminé.
+     *
+     * @param terminalQuest la quête à terminer avant celle-ci
+     * @param director Adrien, le directeur
+     */
     public MasterKeyQuest(TerminalQuest terminalQuest, DirectorNpc director) {
         id = "master_key";
         title = "Obtenir la clé principale";
@@ -26,7 +32,7 @@ public class MasterKeyQuest extends Quest {
 
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "C'est Adrien qui garde toutes les clés."));
-        hints.add(new Hint(HintLevel.PRECISE, "Les clés se trouvent dans le bureau d'Adrien, y compris la clé principale. Il faut trouver un moyen d'entrer dans son bureau."));
+        hints.add(new Hint(HintLevel.PRECISE, "Les clés se trouvent dans le bureau d'Adrien. Profite de son absence pour y entrer et récupérer la clé principale."));
         hints.add(new Hint(HintLevel.ACTION, "Monte au 5ème étage, puis entre dans le bureau d'Adrien pour récupérer la clé principale pendant son absence."));
 
     }
@@ -42,6 +48,11 @@ public class MasterKeyQuest extends Quest {
         return super.isAvailable(player, clock) && !director.isPresent();
     }
 
+    /**
+     * Termine la quête et note qu'Adrien a été visité.
+     *
+     * @param player le joueur
+     */
     @Override
     public void complete(Player player) {
         if (isDone()){

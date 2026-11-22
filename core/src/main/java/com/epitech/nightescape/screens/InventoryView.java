@@ -19,6 +19,15 @@ import com.epitech.nightescape.items.Item;
  */
 public class InventoryView {
 
+    /** Nombre d'objets par colonne dans le panneau. */
+    private static final int ROWS_PER_COLUMN = 6;
+
+    /** Position x de la première colonne. */
+    private static final float COLUMN_X = 590;
+
+    /** Largeur d'une colonne (3 colonnes tiennent dans le cadre). */
+    private static final float COLUMN_WIDTH = 250;
+
     /** Le modèle de la partie (on y lit l'inventaire du joueur). */
     private final GameManager session;
 
@@ -83,10 +92,11 @@ public class InventoryView {
             font.draw(batch, "Ton inventaire est vide.", 620, 660);
             return;
         }
-        float y = 660;
-        for (Item item : items) {
-            font.draw(batch, "- " + item.getName(), 620, y);
-            y -= 50;
+        // Les objets s'écrivent en colonnes de 6 lignes pour rester dans le cadre
+        for (int i = 0; i < items.size(); i++) {
+            float x = COLUMN_X + (i / ROWS_PER_COLUMN) * COLUMN_WIDTH;
+            float y = 660 - (i % ROWS_PER_COLUMN) * 50;
+            font.draw(batch, "- " + items.get(i).getName(), x, y);
         }
     }
 

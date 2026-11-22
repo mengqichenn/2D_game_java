@@ -7,7 +7,8 @@ import com.epitech.nightescape.items.MasterKey;
 
 /**
  * Les chiffres du couloir de l'étage 5 : obstacles et sorties.
- * Sorties : l'escalier vers l'étage 4, la salle TV et la salle Tolkien (porte à badge).
+ * Sorties : l'escalier vers l'étage 4, la salle TV, la salle Tolkien (porte à badge),
+ * le bureau d'Adrien et la salle LAN (openspace MSC, porte à clé).
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor5Layout}, on appelle {@link #create()}.</p>
  */
@@ -46,16 +47,18 @@ public final class Corridor5Layout {
         // escalier -> couloir de l'étage 4, à l'arrivée devant son escalier
         room.addExit(new RoomExit(new Rectangle(690, 500, 195, 60), RoomId.CORRIDOR_4, 770, 440));
         // porte de droite -> salle TV, à l'arrivée devant la porte de la salle
-        // libre pour l'instant : la MasterKey se récupère dans le bureau d'Adrien (pas encore fait) ; à verrouiller ensuite
+        // verrouillée : il faut la MasterKey, récupérée dans le bureau d'Adrien
         room.addExit(new RoomExit(new Rectangle(1750, 400, 170, 160), RoomId.TV_ROOM, 1700, 450, MasterKey.MASTER_KEY_ID));
         // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle (il faut le badge de Bart)
-        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430,
+        room.addExit(new RoomExit(new Rectangle(0, 330, 220, 250), RoomId.TOLKIEN, 1650, 430,
                 VolunteerBadge.VOLUNTEER_BADGE_ID));
         // la porte du bureau d'Adrien 
         room.addExit(new RoomExit(new Rectangle(1025, 450, 190, 110), RoomId.ADRIEN_OFFICE, 1640, 300));
         
         
-        // la double porte MSC n'ont pas encore de sortie        
+        // la double porte OPENSPACE MSC -> salle LAN : il faut aussi la MasterKey ;
+        // le joueur arrive devant la porte de la salle (côté gauche de l'image)
+        room.addExit(new RoomExit(new Rectangle(1450, 450, 300, 110), RoomId.OPENSPACE_MSC, 330, 200, MasterKey.MASTER_KEY_ID));
         return room;
     }
 }

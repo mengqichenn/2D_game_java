@@ -18,12 +18,12 @@ public enum ActionCost {
     SEARCH(5),
     /** Utiliser un objet : 1 minute. */
     USE_ITEM(1),
-    /** Réparer le terminal : 10 minutes. */
-    TERMINAL(10),
-    /** Corriger le bug de Thomas et Kylian : 10 minutes. */
-    CODE_BUG(10),
-    /** Réaliser la diversion : 5 minutes. */
-    DIVERSION(5),
+    /** Réparer le terminal : 15 minutes. */
+    TERMINAL(15),
+    /** Corriger le bug de Thomas et Kylian : 15 minutes. */
+    CODE_BUG(15),
+    /** Réaliser la diversion : 10 minutes. */
+    DIVERSION(10),
     /** Indice supplémentaire de Bart : 5 minutes. */
     HINT(5),
     /** Jouer à Pacman : 5 minutes. */

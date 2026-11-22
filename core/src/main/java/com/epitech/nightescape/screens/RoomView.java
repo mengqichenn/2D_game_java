@@ -9,6 +9,9 @@ import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.GameManager;
 import com.epitech.nightescape.items.MasterKey;
 
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +49,17 @@ public class RoomView {
     /** Le sprite de la MasterKey. */
     private final Texture masterKeySprite;
 
+    /** le bruit depuis la salle TV. */
+    private boolean tvDoorNoiseVisible;
+    private final Texture tvDoorNoise;
+
+    /** L'indicateur lumineux de l'ascenseur vers le sous-sol, dans le couloir 4. */
+    private final Texture basementElevatorHint;
+
+    /** La police de caractères pour les alertes sur la TV. */
+    private final BitmapFont tvAlertFont;
+    private final GlyphLayout tvAlertLayout = new GlyphLayout();
+
     /** L'image de premier plan (bureau PC du hub), ou null si la salle n'en a pas. */
     private final Texture pcOverlay;
 
@@ -76,6 +90,36 @@ public class RoomView {
         for (FrontLayer layer : room.getFrontLayers()) {
             frontTextures.add(new Texture(Gdx.files.internal(layer.getImage())));
         }
+
+        // Alerte de "AIDEZ-MOI" dans la salle TV
+        if ("rooms/tv_room.png".equals(room.getBackground())) {
+            tvAlertFont = new BitmapFont(Gdx.files.internal("fonts/hud.fnt"));
+            tvAlertFont.setColor(Color.RED);
+            tvAlertFont.getData().setScale(0.8f);
+        } else {
+            tvAlertFont = null;
+        }
+
+        // Bruit depuis la salle TV
+        if ("rooms/corridor_5.png".equals(room.getBackground())) {
+            tvDoorNoise = new Texture(Gdx.files.internal("rooms/tv_door_noise.png"));
+        } else {
+            tvDoorNoise = null;
+        }
+
+        // Indicateur vert au-dessus de l'ascenseur gauche du couloir 4.
+        if ("rooms/corridor_4.png".equals(room.getBackground())) {
+            basementElevatorHint = new Texture(Gdx.files.internal("rooms/corridor_4_elevator.png"));
+        } else {
+            basementElevatorHint = null;
+        }
+    }
+
+    /**
+     * @param visible vrai si le bruit depuis la salle TV doit être affiché
+     */
+    public void setTvDoorNoiseVisible(boolean visible) {
+        this.tvDoorNoiseVisible = visible;
     }
 
     /**
@@ -85,13 +129,32 @@ public class RoomView {
      */
     public void render(SpriteBatch batch) {
         background.render(batch);
+
+        // L'ascenseur devient visible dès que l'accès au sous-sol est possible.
+        if (basementElevatorHint != null && session.canEnterBasement()) {
+            batch.draw(basementElevatorHint, 0, 0, 1920, 1080);
+        }
+
+        // l'alerte "AIDEZ-MOI" dessinée sur l'écran de la TV
+        if (tvAlertFont != null) {
+            String message = "AIDEZ-MOI !";
+            tvAlertLayout.setText(tvAlertFont, message);
+
+            float x = 755f - tvAlertLayout.width / 2f;
+            tvAlertFont.draw(batch, message, x, 790f);
+        }
+
         drawCandy(batch);
         drawMasterKey(batch);
         drawNpcsAndPlayer(batch);
         drawDeskOverlay(batch);
         drawFrontLayers(batch);
-        drawCake(batch); 
-        
+        drawCake(batch);
+
+        // bruit depuis la salle TV
+        if (tvDoorNoiseVisible && tvDoorNoise != null) {
+            batch.draw(tvDoorNoise, 1590f, 720f, 340f, 194f);
+        }
     }
 
     /**
@@ -265,6 +328,18 @@ public class RoomView {
     /** Libère les images. */
     public void dispose() {
         background.dispose();
+
+        if (tvAlertFont != null) {
+            tvAlertFont.dispose();
+        }
+
+        if (tvDoorNoise != null) {
+            tvDoorNoise.dispose();
+        }
+        if (basementElevatorHint != null) {
+            basementElevatorHint.dispose();
+        }
+
         for (Texture texture : npcTextures) {
             texture.dispose();
         }

@@ -2,7 +2,13 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Les notes de Pon, trouvées au sous-sol (quête 8).
+ */
 public class PonNotes extends Document{
+    /**
+     * Crée l'objet.
+     */
     public PonNotes() {
         super(
             "notes_of_pon",
@@ -18,6 +24,11 @@ public class PonNotes extends Document{
 
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
     // à décider si on rajouter la méthode pour afficher le contenu du document dans le terminal ou si on laisse juste la méthode read() pour lire le contenu du document

@@ -21,11 +21,23 @@ public class NpcFactory {
     private final DirectorNpc director;
     
 
+    /**
+     * Crée la fabrique de personnages.
+     *
+     * @param clock l'horloge du jeu
+     * @param director Adrien, le directeur
+     */
     public NpcFactory(GameClock clock, DirectorNpc director) {
         this.clock = clock;
         this.director = director;
     }
     
+    /**
+     * Crée le personnage correspondant à l'identifiant donné.
+     *
+     * @param id l'identifiant
+     * @return le personnage créé
+     */
     public Npc createNpc(String id) {
       if(id == null){
         throw new IllegalArgumentException("NPC ID cannot be null");

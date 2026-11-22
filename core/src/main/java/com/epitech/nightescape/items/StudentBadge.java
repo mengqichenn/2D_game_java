@@ -7,15 +7,21 @@ import com.epitech.nightescape.entities.Player;
  */
 public class StudentBadge extends Item {
     
+    /**
+     * Crée l'objet.
+     */
     public StudentBadge() {
         super("student_badge", "Badge de Pon", "Badge d'un étudiant mystèrieusement disparu, il vous donne des informations sur Pon.");
     }
 
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
-        // Affiche les informations sur Pon
-        // System.out.println("BLABLA");
-
+        // Rien à faire : le badge sert seulement d'indice narratif sur Pon.
     }
 
     

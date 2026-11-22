@@ -5,14 +5,29 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.audio.Music;
 
+/**
+ * La vue de l'ordinateur de Hugo au sous-sol.
+ * Elle affiche le bureau, les documents de Pon à lire (quête 8) et joue le message vocal.
+ * Elle dessine seulement : le modèle décide.
+ */
 public class BasementDesktopView {
     private final Texture desktopBackground;   // fond d'écran du bureau de l'ordinateur
     private final Texture documentBackground; // fenêtre pour afficher le contenu des fichiers
     private final BitmapFont titleFont;      // police pour le texte dans la fenêtre pour afficher le titre des fichiers
     private final BitmapFont contentFont;    // police pour le texte dans la fenêtre pour afficher le contenu des fichiers
+
+    /** Largeur de la zone de texte dans la fenêtre du document. */
+    private static final float TEXT_WIDTH = 1230f;
+    /** Hauteur maximale de la zone de texte dans la fenêtre du document. */
+    private static final float TEXT_MAX_HEIGHT = 500f;
+    /** Taille normale du texte du document. */
+    private static final float TEXT_SCALE = 0.45f;
+    /** Taille minimale du texte : en dessous, il serait illisible. */
+    private static final float TEXT_MIN_SCALE = 0.25f;
 
     private boolean visible = false;
     private boolean reading = false;
@@ -21,6 +36,9 @@ public class BasementDesktopView {
 
     private Music voiceMessage;
 
+    /**
+     * Prépare la vue de l'ordinateur de Hugo (images, police et son).
+     */
     public BasementDesktopView() {
         desktopBackground = new Texture(Gdx.files.internal("ui/basement_pc_desktop.png"));
         documentBackground = new Texture(Gdx.files.internal("ui/basement_pc_desktop_files.png"));
@@ -50,7 +68,21 @@ public class BasementDesktopView {
     public void showDocument(String title, String content){
         this.title = title;
         this.content = content;
+        fitContentToWindow();
         reading = true;
+    }
+
+    /**
+     * Réduit la taille du texte jusqu'à ce que le document tienne dans la fenêtre.
+     */
+    private void fitContentToWindow() {
+        float scale = TEXT_SCALE;
+        GlyphLayout layout = new GlyphLayout();
+        do {
+            contentFont.getData().setScale(scale);
+            layout.setText(contentFont, content, Color.WHITE, TEXT_WIDTH, Align.left, true);
+            scale -= 0.02f;
+        } while (layout.height > TEXT_MAX_HEIGHT && scale >= TEXT_MIN_SCALE);
     }
 
     /**
@@ -97,6 +129,11 @@ public class BasementDesktopView {
         }
     }
 
+    /**
+     * Joue le message vocal de Pon.
+     *
+     * @param audioPath le chemin du fichier audio
+     */
     public void playVoiceMessage(String audioPath) {
         stopVoiceMessage(); // Arrête la lecture précédente si elle est en cours
 
@@ -105,6 +142,9 @@ public class BasementDesktopView {
         voiceMessage.play();
     }
 
+    /**
+     * Arrête le message vocal de Pon.
+     */
     public void stopVoiceMessage() {
         if (voiceMessage != null) {
             voiceMessage.stop();
@@ -113,6 +153,9 @@ public class BasementDesktopView {
         }
     }
 
+    /**
+     * Libère les ressources de la vue.
+     */
     public void dispose() {
         desktopBackground.dispose();
         documentBackground.dispose();

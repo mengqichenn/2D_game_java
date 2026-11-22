@@ -2,8 +2,14 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * L'historique du terminal du hub, récompense de la quête 2.
+ */
 public class TerminalHistory extends Document {
 
+    /**
+     * Crée l'objet.
+     */
     public TerminalHistory() {
         super(
             "terminal_history", 
@@ -19,6 +25,11 @@ public class TerminalHistory extends Document {
 
     }
     
+    /**
+     * Le joueur utilise cet objet.
+     *
+     * @param player le joueur
+     */
     @Override
     public void use(Player player) {
         // à décider si on rajouter la méthode pour afficher le contenu du document dans le terminal ou si on laisse juste la méthode read() pour lire le contenu du document

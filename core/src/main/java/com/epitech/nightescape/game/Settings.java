@@ -50,16 +50,36 @@ public class Settings {
         fullscreen = !fullscreen;
     }
     
+    /**
+     * Donne le volume de la musique.
+     *
+     * @return le volume, entre 0 et 1
+     */
     public float getMusicVolume() {
         return musicVolume;
     }
 
+    /**
+     * Donne le volume des effets sonores.
+     *
+     * @return le volume, entre 0 et 1
+     */
     public float getEffectsVolume() {
         return effectsVolume;
     }
+    /**
+     * Dit si le son est coupé.
+     *
+     * @return vrai si le son est coupé
+     */
     public boolean isMuted() {
         return muted;
     }
+    /**
+     * Dit si le plein écran est activé.
+     *
+     * @return vrai si le plein écran est activé
+     */
     public boolean isFullscreen() {
         return fullscreen;
     }

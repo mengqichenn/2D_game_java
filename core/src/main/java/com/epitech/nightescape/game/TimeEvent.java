@@ -9,12 +9,12 @@ package com.epitech.nightescape.game;
  */
 public enum TimeEvent {
 
+    /** Rassemblement des étudiants dans le Meetup à 21h00 (minute 120) : le sous-sol s'ouvre. */
+    GATHERING(120),
     /** Premier rappel à 22h00 (minute 180). */
     REMINDER_1(180),
     /** Deuxième rappel à 22h30 (minute 210) : le joueur doit accélérer. */
     REMINDER_2(210),
-    /** Rassemblement des étudiants dans le Meetup à 23h00 (minute 240). */
-    GATHERING(240),
     /** Limite de temps à minuit (minute 300). */
     DEADLINE(300);
 

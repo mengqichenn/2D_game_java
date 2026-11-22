@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Le journal de quêtes.
+ * Crée les neuf quêtes dans l'ordre, donne la quête en cours
+ * et celles qui sont disponibles.
+ */
 public class QuestLog {
     private List<Quest> quests = new ArrayList<>();
     private Player player;

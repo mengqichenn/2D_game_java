@@ -3,6 +3,7 @@ package com.epitech.nightescape.quests;
 import com.epitech.nightescape.entities.DirectorNpc;
 import com.epitech.nightescape.entities.Player;
 import com.epitech.nightescape.game.GameClock;
+import com.epitech.nightescape.game.TimeEvent;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +26,7 @@ public class BasementAccessQuestTest {
     }
 
     /**
-     * Teste le cas où la quête PascalAccountQuest n'est pas terminée, mais les 23h sont passées
+     * Teste le cas où la quête PascalAccountQuest n'est pas terminée, mais l'heure du rassemblement est passée
      */
     @Test
     void unavailableWhenPascalQuestNotCompleted() {
@@ -35,14 +36,14 @@ public class BasementAccessQuestTest {
         PascalAccountQuest pascalAccountQuest = createPascalAccountQuest();
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
 
-        clock.advance(240); // Avance le temps de 240 minutes (4 heures)
+        clock.advance(TimeEvent.GATHERING.getMinute());
 
         assertFalse(basementAccessQuest.isAvailable(player, clock));
     }
 
 
     /**
-     * Teste le cas où la quête PascalAccountQuest est terminée, mais les 23h ne sont pas passées
+     * Teste le cas où la quête PascalAccountQuest est terminée, mais l'heure du rassemblement n'est pas passée
      */
     @Test
     void unavailableWhenTimeNotElapsed() {
@@ -53,7 +54,7 @@ public class BasementAccessQuestTest {
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
         pascalAccountQuest.complete(player);
 
-        clock.advance(239);
+        clock.advance(TimeEvent.GATHERING.getMinute() - 1);
 
         assertFalse(basementAccessQuest.isAvailable(player, clock));
     }
@@ -61,7 +62,7 @@ public class BasementAccessQuestTest {
 
 
     /**
-     * Teste le cas où la quête PascalAccountQuest est terminée et les 23h sont passées
+     * Teste le cas où la quête PascalAccountQuest est terminée et l'heure du rassemblement est passée
      */
     @Test
     void availableWhenAllAccomplished() {
@@ -72,7 +73,7 @@ public class BasementAccessQuestTest {
         BasementAccessQuest basementAccessQuest = new BasementAccessQuest(pascalAccountQuest, clock);
         pascalAccountQuest.complete(player);
 
-        clock.advance(240);
+        clock.advance(TimeEvent.GATHERING.getMinute());
 
         assertTrue(basementAccessQuest.isAvailable(player, clock));
     }

@@ -6,8 +6,23 @@ import com.epitech.nightescape.game.NpcId;
 
 import java.util.function.BooleanSupplier;  // collision conditionnelle
 
-public class AdrienOfficeLayout {
+/**
+ * Les chiffres du bureau d'Adrien (étage 5) : obstacles, clé principale et sortie.
+ *
+ * <p>Classe utilitaire : on ne crée pas d'objet {@code AdrienOfficeLayout}, on appelle {@link #create(BooleanSupplier)}.</p>
+ */
+public final class AdrienOfficeLayout {
 
+    /** Constructeur privé : pas d'objet {@code AdrienOfficeLayout}. */
+    private AdrienOfficeLayout() {
+    }
+
+    /**
+     * Construit le bureau d'Adrien : fond, obstacles, sorties et clés.
+     *
+     * @param adrienIsHere répond vrai tant qu'Adrien est dans son bureau
+     * @return le bureau d'Adrien
+     */
     public static RoomLayout create(BooleanSupplier adrienIsHere) {
         RoomLayout room = new RoomLayout("rooms/adrien_office.png");
         room.setPlayerScale(1.3f); // la joueuse est 1.3 fois plus grande que dans les autres salles
