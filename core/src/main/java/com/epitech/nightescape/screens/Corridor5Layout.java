@@ -58,7 +58,7 @@ public final class Corridor5Layout {
         
         // la double porte OPENSPACE MSC -> salle LAN : il faut aussi la MasterKey ;
         // le joueur arrive devant la porte de la salle (côté gauche de l'image)
-        room.addExit(new RoomExit(new Rectangle(1450, 450, 330, 110), RoomId.OPENSPACE_MSC, 330, 200, MasterKey.MASTER_KEY_ID));
+        room.addExit(new RoomExit(new Rectangle(1450, 450, 300, 110), RoomId.OPENSPACE_MSC, 330, 200, MasterKey.MASTER_KEY_ID));
         return room;
     }
 }
