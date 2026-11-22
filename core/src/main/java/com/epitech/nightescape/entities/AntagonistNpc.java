@@ -109,6 +109,11 @@ public class AntagonistNpc extends Npc {
         lastLines = dialogue;
     }
 
+    /**
+     * Met à jour à chaque image (rien à faire ici : Hugo ne bouge pas tout seul).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {}
 
