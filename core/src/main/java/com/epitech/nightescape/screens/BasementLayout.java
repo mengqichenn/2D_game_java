@@ -42,9 +42,9 @@ public class BasementLayout {
         new Rectangle(1480, 400, 230, 360)));   // rectangle de dessin
         if (ponFreed) {
             // Pon, libéré : il est sorti de la cellule, devant la vitre
-            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(650, 300, 200, 120),
+            room.addNpc(new NpcSpot(NpcId.PON, new Rectangle(650, 360, 200, 120),
             "characters/npcs/pon.png",
-            new Rectangle(700, 330, 115, 300)));
+            new Rectangle(700, 390, 115, 300)));
         } else {
             // Pon, enfermé dans la cellule vitrée (à gauche)
             // zone placée haut (y = 460) : le joueur, qui reste devant la cellule, est toujours dessiné devant Pon
