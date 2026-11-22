@@ -655,7 +655,7 @@ public class GameController extends InputAdapter{
         } else if (session.isDirectorPresent()) {
             dialogue.show("Adrien", "Eh ! Pas touche à ma clé !");
         } else {
-            dialogue.show("Objet", "Tu ne peux pas récupérer la clef principale.");
+            dialogue.show("Objet", "Tu ne peux pas récupérer la clé principale.");
         }
     }
 
