@@ -86,6 +86,7 @@ core/src/main/java/com/epitech/nightescape/
 ## 📚 Documentation
 
 - Javadoc en français sur les classes et méthodes publiques.
+- [Game Design Document (GDD)](docs/gdd.md) : vision, scénario, quêtes, personnages, monde, interface
 - [Diagramme UML et choix de conception](docs/uml-escape-game.md)
 - [Journal de bord : ce qu'on a gardé, jeté, modifié](docs/journal-garde-jete.md)
 
