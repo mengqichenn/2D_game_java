@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Le post-it de la carte de Tolkien, nécessaire pour débloquer le compte de Pascal (quête 6).
+ */
 public class PasswordNote extends Document {
 
     /**

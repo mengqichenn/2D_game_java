@@ -2,6 +2,10 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Le message vocal de Pon, trouvé au sous-sol.
+ * Le son est le fichier {@code audio/pon_message.mp3}.
+ */
 public class VoiceMessage extends Document {
     private final String audioPath = "audio/pon_message.mp3";  // dans assets/audio/pon_message.mp3   
 

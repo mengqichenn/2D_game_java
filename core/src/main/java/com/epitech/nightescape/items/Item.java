@@ -2,6 +2,10 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Un objet du jeu, avec un identifiant, un nom et une description.
+ * Chaque objet décide ce qui se passe quand le joueur l'utilise (méthode {@code use}).
+ */
 public abstract class Item {
     protected String id;
     protected String name;

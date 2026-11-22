@@ -2,6 +2,9 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * État d'une quête en cours (pattern State).
+ */
 public class InProgress implements QuestState {
 
     /**

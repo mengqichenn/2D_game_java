@@ -2,6 +2,9 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.items.StudentBadge;
 
+/**
+ * Quête 1 : donner le gâteau à Bart pour obtenir le badge de bénévole.
+ */
 public class VolunteerBadgeQuest extends Quest {
 
     /**

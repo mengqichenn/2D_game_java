@@ -2,6 +2,10 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Un bonbon, ramassable dans le hub.
+ * Objet de décor : aucune quête ne l'utilise.
+ */
 public class Candy extends Item{
 
     /**

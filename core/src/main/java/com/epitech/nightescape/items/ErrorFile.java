@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Le fichier d'erreurs trouvé au sous-sol (quête 8).
+ */
 public class ErrorFile extends Document{
 
     /**

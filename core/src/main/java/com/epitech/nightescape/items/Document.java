@@ -1,5 +1,9 @@
 package com.epitech.nightescape.items;
 
+/**
+ * Un objet que le joueur peut lire : il porte un texte.
+ * Classe mère de tous les documents du jeu (journaux, notes, fichiers).
+ */
 public abstract class Document extends Item{
     protected String content;
 

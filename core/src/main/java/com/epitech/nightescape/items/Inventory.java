@@ -4,6 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
 
+/**
+ * L'inventaire du joueur.
+ * Ajoute, retire et cherche des objets par leur identifiant ;
+ * la liste est donnée en lecture seule.
+ */
 public class Inventory {
     private List<Item> items;
 

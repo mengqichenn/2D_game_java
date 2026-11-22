@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Les journaux d'activité lus dans la salle TV (quête 4).
+ */
 public class LogFile extends Document {
 
     /**

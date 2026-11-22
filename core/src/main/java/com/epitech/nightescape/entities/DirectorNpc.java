@@ -2,6 +2,11 @@ package com.epitech.nightescape.entities;
 
 import java.util.List;
 
+/**
+ * Adrien, le directeur, présent dans son bureau au départ.
+ * Il quitte son bureau pour une durée limitée (il écoute l'horloge du jeu),
+ * ce qui laisse le joueur prendre la clé maître.
+ */
 public class DirectorNpc extends Npc{
 
     private int awayFrom = -1;

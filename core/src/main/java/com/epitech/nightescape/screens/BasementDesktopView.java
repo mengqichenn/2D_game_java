@@ -9,6 +9,11 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.audio.Music;
 
+/**
+ * La vue de l'ordinateur de Hugo au sous-sol.
+ * Elle affiche le bureau, les documents de Pon à lire (quête 8) et joue le message vocal.
+ * Elle dessine seulement : le modèle décide.
+ */
 public class BasementDesktopView {
     private final Texture desktopBackground;   // fond d'écran du bureau de l'ordinateur
     private final Texture documentBackground; // fenêtre pour afficher le contenu des fichiers

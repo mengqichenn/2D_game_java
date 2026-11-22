@@ -4,6 +4,11 @@ import java.util.List;
 import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.minigames.FinalDefenseMiniGame;
 
+/**
+ * Hugo, le responsable technique et antagoniste du jeu.
+ * Absent au départ, il arrive au sous-sol, affronte le joueur, puis avoue après
+ * une victoire ou se moque après un échec à la défense finale.
+ */
 public class AntagonistNpc extends Npc {
 
     private List<String> lastLines = List.of();

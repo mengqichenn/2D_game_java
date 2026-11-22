@@ -5,6 +5,10 @@ import com.epitech.nightescape.items.PonNotes;
 import com.epitech.nightescape.items.ProjectCopy;
 import com.epitech.nightescape.items.VoiceMessage;
 
+/**
+ * Quête 8 : fouiller l'espace de travail de Pon au sous-sol.
+ * Elle devient disponible quand le joueur a accès au sous-sol.
+ */
 public class FindPonQuest extends Quest {
 
     /**

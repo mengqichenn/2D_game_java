@@ -6,6 +6,10 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Align;
 
+/**
+ * La vue du terminal de Tara, au hub.
+ * Elle dessine le texte tapé et la réponse du mini-jeu (commandes ls, cat, grep).
+ */
 public class TaraTerminalView {
 
     // Image de fond du terminal

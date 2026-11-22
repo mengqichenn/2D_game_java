@@ -2,6 +2,10 @@ package com.epitech.nightescape.entities;
 
 import java.util.List;
 
+/**
+ * Pon, l'étudiant disparu, enfermé dans sa cellule du sous-sol.
+ * Il est libéré à la victoire de la défense finale, puis il raconte la vérité.
+ */
 public class CaptiveNpc extends Npc {
     
     private List<String> lastLines = List.of();

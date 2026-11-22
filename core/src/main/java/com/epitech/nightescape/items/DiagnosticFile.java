@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Le fichier de diagnostic remis par Thomas et Kylian quand le bug est corrigé (quête 5).
+ */
 public class DiagnosticFile extends Document{
 
     /**
