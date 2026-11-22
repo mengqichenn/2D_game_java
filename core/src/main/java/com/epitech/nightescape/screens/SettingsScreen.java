@@ -185,12 +185,20 @@ public class SettingsScreen implements Screen {
         }
     }
 
-    /** Met la fenêtre en plein écran ou en fenêtre, selon le réglage. */
+    /**
+     * Met la fenêtre en plein écran ou en fenêtre, selon le réglage.
+     * Si le système refuse le changement (certains environnements Linux),
+     * on garde le mode actuel et on remet le réglage à sa valeur d'avant.
+     */
     private void applyFullscreen() {
-        if (settings.isFullscreen()) {
-            Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
-        } else {
-            Gdx.graphics.setWindowedMode((int) WORLD_WIDTH, (int) WORLD_HEIGHT);
+        try {
+            if (settings.isFullscreen()) {
+                Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+            } else {
+                Gdx.graphics.setWindowedMode((int) WORLD_WIDTH, (int) WORLD_HEIGHT);
+            }
+        } catch (RuntimeException e) {
+            settings.toggleFullscreen();
         }
     }
 
