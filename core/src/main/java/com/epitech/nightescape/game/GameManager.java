@@ -815,6 +815,10 @@ public class GameManager {
             hugoConfrontPending = false;    // Toutes les répliques de Hugo ont été lues.
         }
 
+        if (id == NpcId.PASCAL && !pascal.isAccountLocked()) {
+            updateBasementQuest(currentRoom);
+        }
+
         npcLine = 0;
 
         if (id == NpcId.ADRIEN) {
@@ -1281,6 +1285,14 @@ public class GameManager {
         Quest currentQuest = questLog.getCurrent();
         if (currentQuest instanceof ActivityLogsQuest) {
             questLog.complete(currentQuest);
+
+            // Après la lecture des logs, la quête suivante commence immédiatement.
+            for (Quest quest : questLog.getAvailable()) {
+                if (quest instanceof DiversionQuest) {
+                    questLog.start(quest);
+                    break;
+                }
+            }
         }
 
         String logs = new LogFile().read();

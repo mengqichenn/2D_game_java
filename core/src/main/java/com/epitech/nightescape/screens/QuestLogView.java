@@ -54,10 +54,13 @@ public class QuestLogView {
         Quest currentQuest = questLog.getCurrent();
 
         titleFont.setColor(Color.BLACK);
+        titleFont.getData().setScale(0.5f);
         bodyFont.setColor(Color.BLACK);
+        bodyFont.getData().setScale(0.45f);
 
         if (currentQuest != null) {
-            titleFont.draw(batch, currentQuest.getTitle(), 455f, 560f);
+            // Limite le titre à la largeur de la colonne pour qu'il ne chevauche pas les indices.
+            titleFont.draw(batch, currentQuest.getTitle(), 455f, 560f, 500f, Align.left, true);
 
             Hint preciseHint = currentQuest.getHint(HintLevel.PRECISE);
             if (preciseHint != null) {
@@ -70,8 +73,6 @@ public class QuestLogView {
             bodyFont.draw(batch, "Aucun indice pour le moment.", 1050f, 560f);
         }
 
-        bodyFont.getData().setScale(0.45f);
-        titleFont.getData().setScale(0.5f);
     }
 
     public void close(){
