@@ -38,15 +38,16 @@ class RoomFactoryTest {
         return null;
     }
 
-    // Les 10 salles du bâtiment existent.
+    // Les 11 salles du bâtiment existent.
     @Test
-    void buildingHasThe10Rooms() {
+    void buildingHasThe11Rooms() {
         String[] ids = {
             "open_space",
             "corridor5",
             "adrien_office",
             "tv_room",
             "tolkien",
+            "openspace_msc",
             "corridor4",
             "foyer",
             "hub",
@@ -63,7 +64,7 @@ class RoomFactoryTest {
     @Test
     void roomsAreOnTheRightFloors() {
         assertEquals(1, building.getRoomsOfFloor(0).size());
-        assertEquals(4, building.getRoomsOfFloor(5).size());
+        assertEquals(5, building.getRoomsOfFloor(5).size());
         assertEquals(4, building.getRoomsOfFloor(4).size());
         assertEquals(1, building.getRoomsOfFloor(-1).size());
 
@@ -102,6 +103,23 @@ class RoomFactoryTest {
         assertNotNull(door);
         assertTrue(door.isLocked());
         assertEquals("master_key", door.getRequiredItemId());
+
+        Player withKey = new Player();
+        withKey.getInventory().add(new MasterKey());
+
+        assertTrue(door.canPass(withKey));
+        assertFalse(door.canPass(new Player()));
+    }
+
+    // La salle LAN (openspace MSC) demande aussi la MasterKey, dans les deux sens.
+    @Test
+    void openspaceMscDoorNeedsTheMasterKey() {
+        Door door = doorTo("corridor5", "openspace_msc");
+
+        assertNotNull(door);
+        assertTrue(door.isLocked());
+        assertEquals("master_key", door.getRequiredItemId());
+        assertNotNull(doorTo("openspace_msc", "corridor5"));
 
         Player withKey = new Player();
         withKey.getInventory().add(new MasterKey());
