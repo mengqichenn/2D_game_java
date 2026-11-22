@@ -57,6 +57,11 @@ public class DirectorNpc extends Npc{
         }
     }
     
+    /**
+     * Met à jour à chaque image (rien à faire ici : Adrien ne bouge pas tout seul).
+     *
+     * @param delta le temps écoulé depuis l'image précédente, en secondes
+     */
     @Override
     public void update(float delta) {}
 
