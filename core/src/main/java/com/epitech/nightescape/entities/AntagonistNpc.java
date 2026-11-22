@@ -26,10 +26,6 @@ public class AntagonistNpc extends Npc {
         );
     }
 
-    public String reactToPonMention() {
-        return "Pon ? Pon a fait n’importe quoi avec ce projet. Qui t’a parlé de Pon ? Il est... il va bien.";
-    }
-
     public void confront(Player player) {
         lastLines = List.of(
             "Pourquoi ? Regarde son code ! C'est entièrement vibe codé ! Il ne sait même pas ce qui est écrit !",

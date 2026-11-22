@@ -2,6 +2,9 @@ package com.epitech.nightescape.entities;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+
+import com.epitech.nightescape.items.Cake;
+import com.epitech.nightescape.items.Candy;
 import com.epitech.nightescape.items.Item;
 import com.epitech.nightescape.quests.Hint;
 import com.epitech.nightescape.quests.HintLevel;
@@ -12,7 +15,7 @@ import com.epitech.nightescape.game.GameClock;
 class OrganizerNpcTest {
 
     @Test
-    void declineWithoutCandies() {
+    void declineWithoutCake() {
         OrganizerNpc bart = new OrganizerNpc();
         Player player = new Player();
 
@@ -22,13 +25,23 @@ class OrganizerNpcTest {
     }
 
     @Test
-    void giveBadgeWithCandies() {
+    void giveBadgeWithCake() {
         OrganizerNpc bart = new OrganizerNpc();
         Player player = new Player();
 
-        Item badge = bart.trade(new FakeItem(), player);
+        Item badge = bart.trade(new Cake(), player);
 
         assertNotNull(badge);
+    }
+
+    @Test
+    void declineWithWrongItem() {
+        OrganizerNpc bart = new OrganizerNpc();
+        Player player = new Player();
+
+        Item badge = bart.trade(new Candy(), player);
+
+        assertNull(badge);
     }
 
     @Test

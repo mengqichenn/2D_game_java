@@ -11,6 +11,7 @@ import com.epitech.nightescape.quests.Quest;
 /** Bart, foyer, badge hub*/
 public class OrganizerNpc extends Npc {
 
+    private static final String CAKE_ID = "cake";
     private List<String> lastLines = List.of();
 
     public OrganizerNpc() {
@@ -27,6 +28,13 @@ public class OrganizerNpc extends Npc {
             lastLines = List.of("Il me faut un petit quelque chose pour te donner le badge !");
             return null;
         }
+        if (!CAKE_ID.equals(item.getId())) {
+            lastLines = List.of(
+                "Ce n'est pas ça que je veux !"
+            );
+            return null;
+        }
+
         VolunteerBadge badge = new VolunteerBadge();
         player.getInventory().add(badge);
         lastLines = List.of ( 
