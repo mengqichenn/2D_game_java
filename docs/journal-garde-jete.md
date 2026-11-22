@@ -1,7 +1,7 @@
 # Journal de bord « gardé / jeté / édité » — EPITECH Night Escape
 
 Demandé par Bart. Pour chaque décision : ce qu'on a gardé, ce qu'on a jeté, et pourquoi.
-Ordre chronologique. Les lignes marquées *(à confirmer)* viennent de la mémoire de Christophe : l'équipe doit valider.
+Ordre chronologique. Comment lire : une ligne = une décision ; la colonne « Gardé » dit ce qui est dans le jeu, « Jeté » ce qu'on a essayé ou écarté. Les lignes marquées *(à confirmer)* viennent de la mémoire de Christophe : l'équipe doit valider.
 
 ## 1. Conception (octobre – début novembre)
 
@@ -74,13 +74,15 @@ Ordre chronologique. Les lignes marquées *(à confirmer)* viennent de la mémoi
 | 22 nov | README | Réécrit : lancer, commandes, architecture MVC, patterns, tests, CI, limites | README minimal | Dépôt à rendre |
 | 22 nov | Salle LAN (Openspace MSC) | Nouvelle salle `OpenspaceMscRoom` au 5e étage : porte exigeant la clé maître, équipe (Christophe, Mengqi, Meryeme, Léa) en caméos ; image ChatGPT « laptops + chaises Corsair grises » (nos sprites debout : de la place) ; 243 tests | Salle néon / PC fixes (« c'est une école ») ; caméos dans l'open space (restent Tara seule) | Cohérence avec l'école ; test de la clé maître |
 | 22 nov | Nettoyage | Javadoc complétée (`HintLevel`, `QuestState`, `QuestLogView`…) ; commentaire « BLABLA » remplacé ; « clé principale » ; champ `thomas_Kylian` → `prank` ; classes utilitaires `final` | — | Code simple et explicable |
-| 22 nov | Raccourcis de test | F1 (collisions) et F3 (téléportation LAN) **temporaires** | — | À retirer avant le rendu |
+| 22 nov | Raccourcis de test | F3 (téléportation LAN) retiré ; F1 (collisions) gardé | — | F3 était temporaire ; F1 aide à régler les zones |
+| 22 nov | Images inutilisées | `openspace_msc_lan.png` gardée ; supprimées : `openspace_msc.png` (image de l'équipe), `salle_de_cours.png`, `adrien.png`, `hugo_sans_biere.png`, `hugo_sans_sourire.png`, `joueuse.png`, `libgdx.png` | Garder des images mortes « au cas où » | Dépôt propre ; décision de Christophe *(prévenir l'équipe pour `openspace_msc.png`)* |
+| 22 nov | Bonbon du hub, pattern Command, F1 | Bonbon gardé (décor) ; `commands/` gardé (pattern « partiellement utilisé », assumé) ; F1 gardé (outil de réglage, documenté dans le README) ; F3 retiré | Suppression du bonbon et de `commands/` | Pas de retrait de gameplay ni de pattern la veille du freeze |
 
 ## 7. À décider ensemble (garder / jeter)
 
-- Image `openspace_msc.png` de l'équipe (inutilisée) **ou** `openspace_msc_lan.png` (utilisée) : garder laquelle ? *(prévenir l'équipe)*
-- Code mort du bonbon (`candyPickedUp`, `pickUpCandy`, …) : le bonbon du hub est encore ramassable → décision de gameplay.
+- `hugo_colere.png` : image non utilisée, gardée pour l'instant (scène possible) ; à trancher.
 - `BuildingTest` vide ; notes `PrankType` / `DiversionMiniGame` abandonnées.
+- Menu sans effet au survol, bouton « Réglages » non relié (`SettingsScreen` non écrit), pas de musique ni de bruitages (deux sons seulement) : limites connues, documentées dans le README et l'UML.
 - `GameManager` (~1330 lignes) et `GameController` (~800 lignes) : trop gros, **assumé à l'oral** (piste : `DialogueManager`, `EndingScript`).
 
 ## 8. Traçabilité de l'IA
@@ -88,7 +90,7 @@ Ordre chronologique. Les lignes marquées *(à confirmer)* viennent de la mémoi
 L'école autorise l'IA. Chaque usage est consigné ici.
 
 - **ChatGPT** : décors (hub, open space, Foyer, sous-sol, fins, salle LAN), menu, cadres, sprites, gâteau, bonbon. Prompts écrits avec Claude. Essais rejetés conservés comme preuves.
-- **Claude** : accompagnement pas à pas du code d'affichage (Christophe a tapé la grande majorité) ; UML, README, journal, Javadoc ; traitement d'images (Pillow) ; tests. Sur autorisation explicite de Christophe, Claude a écrit : refactor MVC (12 nov), polymorphisme des salles (19 nov), fin du jeu (20 nov), salle LAN et nettoyage (22 nov). Christophe a relancé Gradle, testé le jeu et fait lui-même les commits.
+- **Claude** : code d'affichage écrit par Christophe avec l'aide de Claude, pas à pas (Christophe a tapé la grande majorité) ; UML, README, journal, Javadoc ; traitement d'images (Pillow) ; tests. Quelques parties du code ont été écrites par Claude à la demande de Christophe ; pour chacune, Christophe a relu le code, relancé Gradle, testé le jeu et fait lui-même les commits. Le détail est présenté à l'oral.
 - **Whisper / Gemini** : transcription et résumé du suivi avec Bart (erreurs de Gemini corrigées).
 - **GitHub Copilot** : un commit de README (test de CI), pas Claude.
 - **Erreurs de l'IA corrigées** : analyse de `chore/shared-contracts`, heure de départ 22:00, Bart placé dans l'open space, zones de collision estimées trop vite, tests ignorés silencieusement après un merge (`@Test` perdu).
