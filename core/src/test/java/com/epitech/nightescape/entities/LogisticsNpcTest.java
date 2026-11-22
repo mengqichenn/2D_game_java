@@ -86,4 +86,30 @@ public class LogisticsNpcTest {
         clock.advance(10);
         assertTrue(adrien.isPresent());
     }
+
+    /**
+     * Après l'appel, Tara ne redemande plus « pourquoi faire ? » : elle dit que c'est parti.
+     */
+    @Test
+    public void taraDoesNotAskAgainAfterCallingDirector() {
+        DirectorNpc adrien = new DirectorNpc();
+        GameClock clock = new GameClock();
+        LogisticsNpc tara = new LogisticsNpc(adrien, clock);
+        Player player = new Player();
+
+        clock.addObserver(adrien);
+
+        MiniGame terminal = tara.startTerminal();
+        terminal.start();
+        tara.submitTerminalAnswer("ls");
+        tara.submitTerminalAnswer("cat suivis.csv");
+        tara.submitTerminalAnswer("grep LIV-4521;ARRIVEE;19:10");
+
+        tara.interact(player);   // l'appel part
+        tara.interact(player);   // le joueur lui reparle
+
+        assertFalse(tara.getLastLines().contains("Tu veux que j'appelle Adrien ? Pourquoi faire ?"));
+        assertTrue(tara.getLastLines().contains("J'ai appelé le directeur, il doit déjà être parti."));
+    }
+
 }

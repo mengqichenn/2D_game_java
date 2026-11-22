@@ -84,17 +84,17 @@ public class LogisticsNpc extends Npc {
     /**
      * Tara appelle Adrien pour qu'il quitte son bureau.
      *
-     * @param director Adrien, le directeur
+     * @param targetDirector Adrien, le directeur
      * @param now l'heure actuelle, en minutes depuis 19h00
      * @return vrai si Adrien est parti de son bureau
      */
-    public boolean callDirector(DirectorNpc director, int now) {
-        if (!keysRevealed || directorCalled || director == null) {
+    public boolean callDirector(DirectorNpc targetDirector, int now) {
+        if (!keysRevealed || directorCalled || targetDirector == null) {
             lastLines = List.of("Tu veux que j'appelle Adrien ? Pourquoi faire ?");
             return false;
         }
 
-        director.leaveOffice(now);
+        targetDirector.leaveOffice(now);
         directorCalled = true;
         lastLines = List.of(
             "Attends, j'envoie un message à Adrien pour qu'il aille chercher le colis.",
@@ -110,6 +110,12 @@ public class LogisticsNpc extends Npc {
      */
     @Override
     public void interact(Player player) {
+        if (directorCalled) {
+            lastLines = List.of(
+                "J'ai appelé le directeur, il doit déjà être parti."
+            );
+            return;
+        }
         // Si les clés ont été révélées, Tara demande au joueur d'appeler le directeur pour qu'il quitte son bureau.
         if (keysRevealed) {
             askDirectorToLeave();

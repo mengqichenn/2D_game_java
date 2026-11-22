@@ -38,15 +38,6 @@ public class AntagonistNpc extends Npc {
     }
 
     /**
-     * Donne la réponse de Hugo quand le joueur parle de Pon.
-     *
-     * @return la réponse de Hugo
-     */
-    public String reactToPonMention() {
-        return "Pon ? Pon a fait n’importe quoi avec ce projet. Qui t’a parlé de Pon ? Il est... il va bien.";
-    }
-
-    /**
      * Prépare les répliques de Hugo quand il affronte le joueur avant la défense finale.
      *
      * @param player le joueur
