@@ -27,7 +27,10 @@ public class PonBadgeView {
         visible = false;
     }
 
-    /** @return vrai si le badge est affiché */
+    /**
+     * Indique si le badge de Pon est affiché.
+     * @return vrai si le badge est visible
+     */
     public boolean isVisible() {
         return visible;
     }

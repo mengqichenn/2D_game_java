@@ -3,11 +3,9 @@ package com.epitech.nightescape.screens;
 import com.badlogic.gdx.math.Rectangle;
 import com.epitech.nightescape.game.RoomId;
 
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 
 /**
- * Les chiffres de la salle TV (salle Kernighan & Ritchie, étage 5) : obstacles et sortie.
+ * Les chiffres de la salle TV (salle Kernighan &amp; Ritchie, étage 5) : obstacles et sortie.
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code TvLayout}, on appelle {@link #create()}.</p>
  */

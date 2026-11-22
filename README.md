@@ -22,8 +22,8 @@ Prérequis : **JDK 21**.
 |---|---|
 | `W` `A` `S` `D` (ZQSD sur AZERTY) | Se déplacer |
 | `E` | Interagir / parler / passer à la ligne suivante |
-| `I` | Ouvrir l'inventaire |
-| `J` | Ouvrir le journal de quêtes |
+| `I` | Ouvrir / fermer l'inventaire |
+| `J` | Ouvrir / fermer le journal de quêtes |
 | `Entrée` | Valider |
 | `F2` | Fermer une mini-fenêtre (terminal, mini-jeu…) |
 | `F1` | Afficher / masquer les zones de collision (outil de réglage pour les développeurs) |

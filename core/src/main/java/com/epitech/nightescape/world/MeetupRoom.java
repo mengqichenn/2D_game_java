@@ -29,7 +29,13 @@ public class MeetupRoom extends InteractiveRoom {
         this.gatherAt = gatherAt;
     }
 
-    // Crée la salle de rassemblement avec la porte du sous-sol à prévenir
+    /**
+     * Crée la salle de rassemblement avec la porte du sous-sol à prévenir.
+     * @param id l'identifiant
+     * @param floor l'étage
+     * @param gatherAt l'heure du rassemblement, en minutes depuis 19h00
+     * @param securityDoor la porte de sécurité du sous-sol
+     */
     public MeetupRoom(String id, int floor, int gatherAt,
                       SecurityDoor securityDoor) {
         this(id, floor, gatherAt);

@@ -23,7 +23,14 @@ public class Door {
     // Id de l'objet à avoir pour passer (null si aucun objet n'est demandé)
     private final String requiredItemId;
 
-    /** Crée une porte avec ses informations. */
+    /**
+     * Crée une porte avec sa destination et ses conditions d'accès.
+     * @param id identifiant unique de la porte
+     * @param leadsTo salle vers laquelle mène la porte
+     * @param locked vrai si la porte est initialement verrouillée
+     * @param lockedBySystem vrai si le verrouillage du système bloque le passage
+     * @param requiredItemId identifiant de l'objet requis, ou null si aucun objet n'est requis
+     */
     public Door(String id, Room leadsTo, boolean locked,
                 boolean lockedBySystem, String requiredItemId) {
         this.id = id;
@@ -38,6 +45,8 @@ public class Door {
      * - porte verrouillée par le système : jamais
      * - porte ouverte : toujours
      * - porte fermée : seulement si le joueur a l'objet demandé
+     * @param player joueur qui tente de passer
+     * @return vrai si le joueur peut franchir la porte
      */
     public boolean canPass(Player player) {
         if (lockedBySystem) {
@@ -52,7 +61,11 @@ public class Door {
         return player.getInventory().has(requiredItemId);
     }
 
-    /** Dit si une clé peut ouvrir cette porte. */
+    /**
+     * Dit si la clé peut ouvrir cette porte.
+     * @param key clé à vérifier
+     * @return vrai si la clé ouvre cette porte
+     */
     public boolean canBeUnlockedBy(Key key) {
         return key != null && key.opens(this);
     }
@@ -65,27 +78,42 @@ public class Door {
         locked = false;
     }
 
-    /** Donne l'identifiant de la porte. */
+    /**
+     * Donne l'identifiant de la porte.
+     * @return l'identifiant unique
+     */
     public String getId() {
         return id;
     }
 
-    /** Donne la salle où mène la porte. */
+    /**
+     * Donne la salle où mène la porte.
+     * @return la salle de destination
+     */
     public Room getLeadsTo() {
         return leadsTo;
     }
 
-    /** Dit si la porte est fermée à clé. */
+    /**
+     * Dit si la porte est fermée à clé.
+     * @return vrai si la porte est verrouillée
+     */
     public boolean isLocked() {
         return locked;
     }
 
-    /** Dit si la porte est verrouillée par le système. */
+    /**
+     * Dit si la porte est verrouillée par le système.
+     * @return vrai si le verrouillage système est actif
+     */
     public boolean isLockedBySystem() {
         return lockedBySystem;
     }
 
-    /** Donne l'id de l'objet demandé pour passer. */
+    /**
+     * Donne l'identifiant de l'objet requis pour passer.
+     * @return l'identifiant requis, ou null si aucun objet n'est demandé
+     */
     public String getRequiredItemId() {
         return requiredItemId;
     }

@@ -117,6 +117,5 @@ L'école autorise l'IA. Chaque usage est consigné ici.
 ## 9. À compléter par l'équipe
 
 - Meryeme : choix et rejets sur `GameClock`, `Command`, `Factory`, `Settings`.
-- Mengqi : `State` des quêtes, outil et prompt du fond du menu.
 - Léa : `Composite`, mini-jeux, CI.
 - Tous : captures des essais ratés.
