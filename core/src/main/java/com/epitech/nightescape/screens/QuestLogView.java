@@ -12,14 +12,32 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 
+/**
+ * VUE - le journal de quêtes (touche J) : affiche la quête en cours et son indice.
+ * Elle lit le journal sans jamais le modifier.
+ */
 public class QuestLogView {
+
+    /** Le journal de quêtes du modèle (lecture seule). */
     private QuestLog questLog;
+
+    /** Vrai quand le journal est affiché. */
     private boolean visible = false;
 
+    /** Image de fond du journal. */
     private final Texture background;
+
+    /** Police du titre de la quête. */
     private final BitmapFont titleFont;
+
+    /** Police du texte de l'indice. */
     private final BitmapFont bodyFont;
 
+    /**
+     * Crée la vue du journal.
+     *
+     * @param questLog le journal de quêtes à afficher
+     */
     public QuestLogView(QuestLog questLog) {
         this.questLog = questLog;
         background = new Texture(Gdx.files.internal("ui/quest_log.png"));
@@ -27,18 +45,30 @@ public class QuestLogView {
         bodyFont = new BitmapFont(Gdx.files.internal("fonts/body.fnt"));
     }
 
+    /** Ouvre le journal s'il est fermé, le ferme sinon. */
     public void toggle() {
         visible = !visible;
     }
 
+    /**
+     * Dit si le journal est affiché.
+     *
+     * @return vrai si le journal est ouvert
+     */
     public boolean isVisible() {
         return visible;
     }
 
+    /** Ouvre le journal. */
     public void open() {
         visible = true;
     }
 
+    /**
+     * Dessine le journal (la quête en cours et son indice) s'il est ouvert.
+     *
+     * @param batch le pinceau libGDX
+     */
     public void render(SpriteBatch batch) {
         if (!visible) {
             return;
@@ -75,10 +105,12 @@ public class QuestLogView {
 
     }
 
-    public void close(){
+    /** Ferme le journal. */
+    public void close() {
         visible = false;
     }
 
+    /** Libère l'image et les polices. */
     public void dispose() {
         background.dispose();
         titleFont.dispose();

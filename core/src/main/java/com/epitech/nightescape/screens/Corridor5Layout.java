@@ -7,7 +7,8 @@ import com.epitech.nightescape.items.MasterKey;
 
 /**
  * Les chiffres du couloir de l'étage 5 : obstacles et sorties.
- * Sorties : l'escalier vers l'étage 4, la salle TV et la salle Tolkien (porte à badge).
+ * Sorties : l'escalier vers l'étage 4, la salle TV, la salle Tolkien (porte à badge),
+ * le bureau d'Adrien et la salle LAN (openspace MSC, porte à clé).
  *
  * <p>Classe utilitaire : on ne crée pas d'objet {@code Corridor5Layout}, on appelle {@link #create()}.</p>
  */
@@ -55,7 +56,9 @@ public final class Corridor5Layout {
         room.addExit(new RoomExit(new Rectangle(1025, 450, 190, 110), RoomId.ADRIEN_OFFICE, 1640, 300));
         
         
-        // la double porte MSC n'ont pas encore de sortie        
+        // la double porte OPENSPACE MSC -> salle LAN : il faut aussi la MasterKey ;
+        // le joueur arrive devant la porte de la salle (côté gauche de l'image)
+        room.addExit(new RoomExit(new Rectangle(1450, 450, 300, 110), RoomId.OPENSPACE_MSC, 330, 200, MasterKey.MASTER_KEY_ID));
         return room;
     }
 }

@@ -81,7 +81,7 @@ public final class TvLayout {
         room.setComputerZone(new Rectangle(1190, 20, 280, 80));
 
         // porte de droite -> couloir de l'étage 5, devant la porte de droite
-        room.addExit(new RoomExit(new Rectangle(1800, 360, 120, 220), RoomId.CORRIDOR_5, 1690, 470));
+        room.addExit(new RoomExit(new Rectangle(1800, 360, 120, 220), RoomId.CORRIDOR_5, 1760, 470));
         return room;
     }
 }

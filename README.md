@@ -26,6 +26,7 @@ Prérequis : **JDK 21**.
 | `J` | Ouvrir le journal de quêtes |
 | `Entrée` | Valider |
 | `F2` | Fermer une mini-fenêtre (terminal, mini-jeu…) |
+| `F1` | Afficher / masquer les zones de collision (outil de réglage pour les développeurs) |
 | `Échap` | Quitter |
 
 ## 🧭 Le jeu en bref
@@ -33,6 +34,7 @@ Prérequis : **JDK 21**.
 - **9 quêtes enchaînées** : badge de bénévole → terminal → clé maître → journaux d'activité → diversion → compte de Pascal → accès au sous-sol → retrouver Pon → défense finale.
 - **Une horloge de 300 minutes** (19h → 00h). Le temps n'avance que quand tu agis (`ActionCost`) : entrer dans une salle, parler, fouiller, réparer un terminal…
 - **Des PNJ vivants** : leur position dépend de l'heure (à 21h, l'équipe se rassemble dans la salle de réunion).
+- **Une salle LAN secrète** (« Openspace MSC », 5e étage) : une porte à clé maître, où l'équipe apparaît en caméos.
 - **Des mini-jeux** : terminal à réparer, bug de code à corriger, défense finale.
 - **Des indices** : Bart peut te donner un coup de pouce (au prix de quelques minutes).
 
@@ -91,9 +93,11 @@ Meryeme, Mengqi, Léa et Christophe (affichage libGDX).
 
 ## 🤖 Usage de l'IA
 
-Nous avons utilisé un assistant IA comme aide (explications, relecture, tests). Les choix de conception, le code intégré et leur compréhension restent ceux de l'équipe. Le journal de bord trace ce qui a été gardé ou rejeté.
+Nous avons utilisé des assistants IA : ChatGPT pour générer les décors, sprites et interfaces ; Claude comme aide (explications, relecture, tests, documents). Les choix de conception, le code intégré et leur compréhension restent ceux de l'équipe. Le journal de bord trace ce qui a été gardé ou rejeté.
 
 ## ⚠️ Limites connues
 
-- La salle « Openspace MSC » est un début en cours de réalisation.
-- Une touche de debug (`F1`, affichage des collisions) existe encore côté développeur.
+- `GameManager` (~1330 lignes) et `GameController` (~800 lignes) sont trop gros. Piste : extraire un `DialogueManager` et un `EndingScript`.
+- Le pattern Command (`commands/`) n'est utilisé qu'en partie.
+- Le bonbon du hub est ramassable mais ne sert plus à une quête.
+- Les zones de collision sont réglées à l'œil (touche `F1` pour les vérifier) : un sprite peut parfois chevaucher un meuble.

@@ -11,6 +11,7 @@ import com.epitech.nightescape.world.FoyerRoom;
 import com.epitech.nightescape.world.HubRoom;
 import com.epitech.nightescape.world.MeetupRoom;
 import com.epitech.nightescape.world.OpenSpaceRoom;
+import com.epitech.nightescape.world.OpenspaceMscRoom;
 import com.epitech.nightescape.world.Room;
 import com.epitech.nightescape.world.SecurityDoor;
 import com.epitech.nightescape.world.Stairs;
@@ -39,6 +40,7 @@ public class RoomFactory {
         Room adrienOffice = new AdrienOfficeRoom();
         Room tvRoom = new TvRoom();
         Room tolkien = new TolkienRoom();
+        Room openspaceMsc = new OpenspaceMscRoom();
 
         Room corridor4 = new Corridor4Room();
         Room foyer = new FoyerRoom();
@@ -53,10 +55,10 @@ public class RoomFactory {
         // Meetup prévient la porte du sous-sol à l'heure du rassemblement (21h).
         MeetupRoom meetupRoom = new MeetupRoom("meetup", 4, TimeEvent.GATHERING.getMinute(), securityDoor);
 
-        connectFloor5(corridor5, adrienOffice, tvRoom, tolkien);
+        connectFloor5(corridor5, adrienOffice, tvRoom, tolkien, openspaceMsc);
         connectFloor4(corridor4, foyer, hub, meetupRoom);
 
-        addRooms(building, openSpace, corridor5, adrienOffice, tvRoom, tolkien,
+        addRooms(building, openSpace, corridor5, adrienOffice, tvRoom, tolkien, openspaceMsc,
                 corridor4, foyer, hub, meetupRoom, basement);
 
         // Liaison entre l'étage 5 et l'étage 4 uniquement.
@@ -67,7 +69,7 @@ public class RoomFactory {
 
     /** Relie le couloir de l'étage 5 à ses salles. */
     private static void connectFloor5(Room corridor5, Room adrienOffice,
-                                      Room tvRoom, Room tolkien) {
+                                      Room tvRoom, Room tolkien, Room openspaceMsc) {
         connectRooms(corridor5, adrienOffice,
                 "door_corridor5_adrien", "door_adrien_corridor5",
                 false, null);
@@ -79,6 +81,11 @@ public class RoomFactory {
         connectRooms(corridor5, tolkien,
                 "door_corridor5_tolkien", "door_tolkien_corridor5",
                 true, VolunteerBadge.VOLUNTEER_BADGE_ID);
+
+        // La salle LAN (openspace MSC) s'ouvre aussi avec la clé principale.
+        connectRooms(corridor5, openspaceMsc,
+                "door_corridor5_msc", "door_msc_corridor5",
+                true, MasterKey.MASTER_KEY_ID);
     }
 
     /** Relie le couloir de l'étage 4 à ses salles. */

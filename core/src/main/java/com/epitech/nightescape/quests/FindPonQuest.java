@@ -22,7 +22,7 @@ public class FindPonQuest extends Quest {
 
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "Un poste de travail est encore alimenté dans la zone technique. Plusieurs fichiers portent le nom de Pon."));
-        hints.add(new Hint(HintLevel.PRECISE, "Le journal d'activité mentionne un problème du système. Ça tombe bien, Hugo a oublié de verrouller son PC. On pourrait retrrouver d'autres indices."));
+        hints.add(new Hint(HintLevel.PRECISE, "Le journal d'activité mentionne un problème du système. Ça tombe bien, Hugo a oublié de verrouller son PC. On pourrait retrouver d'autres indices."));
         hints.add(new Hint(HintLevel.ACTION, "Fouille dans les fichiers du poste de Pon et écoute son message vocal."));
 
         // récompense de la quête : fichiers retrouvés au poste de travail de Pon au sous-sol

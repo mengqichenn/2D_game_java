@@ -21,9 +21,7 @@ public class StudentBadge extends Item {
      */
     @Override
     public void use(Player player) {
-        // Affiche les informations sur Pon
-        // System.out.println("BLABLA");
-
+        // Rien à faire : le badge sert seulement d'indice narratif sur Pon.
     }
 
     
