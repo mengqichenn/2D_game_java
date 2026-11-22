@@ -8,6 +8,11 @@ import com.epitech.nightescape.game.GameClock;
 import java.util.List;
 import java.util.ArrayList;
 
+/**
+ * Une quête du jeu (pattern State).
+ * Elle a des prérequis, un état, des indices et des récompenses ;
+ * elle est disponible quand ses prérequis sont terminés.
+ */
 public abstract class Quest {
     protected String id;
     protected String title;

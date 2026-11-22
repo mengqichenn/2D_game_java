@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * Les notes de Pon, trouvées au sous-sol (quête 8).
+ */
 public class PonNotes extends Document{
     /**
      * Crée l'objet.

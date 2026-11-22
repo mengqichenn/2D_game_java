@@ -2,6 +2,9 @@ package com.epitech.nightescape.quests;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * État d'une quête terminée (pattern State). Il ne fait plus rien.
+ */
 public class Completed implements QuestState {
 
     /**

@@ -8,14 +8,18 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.epitech.nightescape.EscapeGame;
 
 /**
  * Le menu principal : une image de fond (titre et boutons dessinés dans l'image)
  * et des zones de clic sur les mots JOUER, RÉGLAGES et QUITTER.
  *
- * <p>JOUER lance l'écran de jeu, QUITTER ferme le jeu. RÉGLAGES n'est pas
- * encore relié (écran {@code SettingsScreen} à faire).</p>
+ * <p>JOUER lance l'écran de jeu, RÉGLAGES ouvre l'écran des réglages et QUITTER
+ * ferme le jeu. Le bouton sous la souris est surligné.</p>
  */
 public class MenuScreen implements Screen {
 
@@ -36,6 +40,15 @@ public class MenuScreen implements Screen {
 
     /** Le pinceau des images. */
     private SpriteBatch batch;
+
+    /** Le pinceau des formes, pour surligner le bouton survolé. */
+    private ShapeRenderer shapes;
+
+    /** Couleur du surlignage du bouton survolé (blanc doré, transparent). */
+    private static final Color HOVER_COLOR = new Color(1f, 0.85f, 0.4f, 0.25f);
+
+    /** Couleur du contour du bouton survolé. */
+    private static final Color HOVER_BORDER = new Color(1f, 0.85f, 0.4f, 1f);
 
     /** L'image du menu (fond, titre et boutons). */
     private Texture background;
@@ -66,6 +79,7 @@ public class MenuScreen implements Screen {
     @Override
     public void show() {
         batch = new SpriteBatch();
+        shapes = new ShapeRenderer();
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
         background = new Texture("menu_background.png");
@@ -73,7 +87,7 @@ public class MenuScreen implements Screen {
     }
 
     /**
-     * Dessine le menu, puis lit le clic.
+     * Dessine le menu, surligne le bouton survolé, puis lit le clic.
      * Le clic est lu après {@code batch.end()} : changer d'écran détruit le batch.
      *
      * @param delta temps écoulé depuis l'image précédente, en secondes
@@ -86,30 +100,75 @@ public class MenuScreen implements Screen {
         batch.begin();
         batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
         batch.end();
-        if (Gdx.input.justTouched()) {
-            mouse.set(Gdx.input.getX(), Gdx.input.getY());
-            viewport.unproject(mouse);
-            handleClick(mouse.x, mouse.y);
+
+        mouse.set(Gdx.input.getX(), Gdx.input.getY());
+        viewport.unproject(mouse);
+        int hovered = buttonAt(mouse.x, mouse.y);
+        if (hovered >= 0) {
+            drawHover(hovered);
+        }
+
+        if (Gdx.input.justTouched() && hovered >= 0) {
+            runAction(hovered);
         }
     }
 
     /**
-     * Cherche le bouton cliqué et lance son action.
+     * Cherche le bouton qui se trouve à une position.
      *
-     * @param x position x du clic (coordonnées du monde)
-     * @param y position y du clic (coordonnées du monde)
+     * @param x position x (coordonnées du monde)
+     * @param y position y (coordonnées du monde)
+     * @return le numéro du bouton (0 = Jouer), ou -1 s'il n'y en a pas
      */
-    private void handleClick(float x, float y) {
+    private int buttonAt(float x, float y) {
         for (int i = 0; i < labels.length; i++) {
             float top = FIRST_BUTTON_Y - i * BUTTON_SPACING;
-            if (x > WORLD_WIDTH / 2 - BUTTON_HALF_WIDTH && x < WORLD_WIDTH / 2 + BUTTON_HALF_WIDTH && y < top + 10 && y > top - 70) {
-                if (labels[i].equals("Quitter")) {
-                    Gdx.app.exit();
-                }
-                if (labels[i].equals("Jouer")) {
-                    game.setScreen(new GameScreen(game));
-                }
+            if (x > WORLD_WIDTH / 2 - BUTTON_HALF_WIDTH && x < WORLD_WIDTH / 2 + BUTTON_HALF_WIDTH
+                    && y < top + 10 && y > top - 70) {
+                return i;
             }
+        }
+        return -1;
+    }
+
+    /**
+     * Dessine un cadre translucide sur le bouton survolé.
+     *
+     * @param index le numéro du bouton
+     */
+    private void drawHover(int index) {
+        float top = FIRST_BUTTON_Y - index * BUTTON_SPACING;
+        float x = WORLD_WIDTH / 2 - BUTTON_HALF_WIDTH;
+        float width = BUTTON_HALF_WIDTH * 2;
+        float y = top - 70;
+        float height = 80;
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(HOVER_COLOR);
+        shapes.rect(x, y, width, height);
+        shapes.end();
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        shapes.setColor(HOVER_BORDER);
+        shapes.rect(x, y, width, height);
+        shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    /**
+     * Lance l'action du bouton cliqué.
+     *
+     * @param index le numéro du bouton
+     */
+    private void runAction(int index) {
+        if (labels[index].equals("Quitter")) {
+            Gdx.app.exit();
+        }
+        if (labels[index].equals("Jouer")) {
+            game.setScreen(new GameScreen(game));
+        }
+        if (labels[index].equals("Réglages") && game instanceof EscapeGame escapeGame) {
+            game.setScreen(new SettingsScreen(game, escapeGame.getSettings()));
         }
     }
 
@@ -140,10 +199,11 @@ public class MenuScreen implements Screen {
         dispose();
     }
 
-    /** Libère le pinceau et l'image du menu. */
+    /** Libère les pinceaux et l'image du menu. */
     @Override
     public void dispose() {
         batch.dispose();
+        shapes.dispose();
         background.dispose();
     }
 }

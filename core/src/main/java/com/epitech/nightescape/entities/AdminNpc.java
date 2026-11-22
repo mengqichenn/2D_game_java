@@ -5,6 +5,11 @@ import com.epitech.nightescape.items.PasswordNote;
 import com.epitech.nightescape.world.SecurityDoor;
 
 
+/**
+ * Pascal, l'administrateur dont le compte est bloqué.
+ * Le joueur le débloque avec le post-it de la carte de Tolkien et le mot MORDOR ;
+ * Pascal lève alors le verrou administratif de la porte du sous-sol.
+ */
 public class AdminNpc extends Npc {
 
     private List<String> lastLines = List.of();

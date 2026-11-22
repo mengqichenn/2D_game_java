@@ -4,6 +4,11 @@ import java.util.List;
 import com.epitech.nightescape.minigames.MiniGame;
 import com.epitech.nightescape.minigames.CodeBugMiniGame;
 
+/**
+ * Thomas et Kylian, les farceurs de la salle Meetup.
+ * Ils donnent le mini-jeu du bug de code ; le réussir déclenche l'easter egg
+ * et leur fait remettre le fichier de diagnostic.
+ */
 public class PrankNpc extends Npc {
     
     private List<String> lastLines = List.of();

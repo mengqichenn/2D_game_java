@@ -144,8 +144,8 @@ classDiagram
     +isTimeUp() boolean
   }
   class ClockObserver { <<interface>> +onTimeChanged(int) }
-  class ActionCost { <<enumeration>> ENTER_ROOM TALK QUEST_TALK SEARCH TERMINAL CODE_BUG HINT WAIT }
-  class TimeEvent { <<enumeration>> REMINDER_1 REMINDER_2 GATHERING DEADLINE }
+  class ActionCost { <<enumeration>> ENTER_ROOM STAIRS TALK QUEST_TALK SEARCH USE_ITEM TERMINAL CODE_BUG DIVERSION HINT PACMAN WAIT FINAL_DEFENSE }
+  class TimeEvent { <<enumeration>> GATHERING REMINDER_1 REMINDER_2 DEADLINE }
   GameClock o-- ClockObserver
   GameClock ..> ActionCost
   ClockObserver <|.. Room
@@ -155,7 +155,7 @@ classDiagram
 
 - La partie dure **300 minutes** (19h → minuit). Le temps n'avance que quand le joueur agit.
 - **Rassemblement à 21h** (`TimeEvent.GATHERING`, minute 120), rappels à 22h et 22h30.
-- Coûts principaux : entrer dans une salle 1, escalier 3, parler 2, quête 5, fouiller 5, terminal 15, bug 15, indice 5, attendre 15.
+- Coûts principaux : entrer dans une salle 1, escalier 3, parler 2, quête 5, fouiller 5, terminal 15, bug 15, diversion 10, indice 5. `WAIT` (15) et `PACMAN` (5) existent dans l'énumération mais aucune action du jeu ne les déclenche.
 - `GameDurationTest` mesure une partie parfaite et vérifie que le joueur n'attend pas trop avant 21h.
 
 ## 6. Patterns utilisés
@@ -192,19 +192,34 @@ Une salle est une **donnée** : ajouter une salle = une classe `*Layout` + un `c
 
 ## 8. Tests
 
-- **243 tests JUnit 5** (`./gradlew test`).
+- **Tests JUnit 5** (`./gradlew test`) : le nombre exact est dans le rapport Gradle.
 - `FullGameWalkthroughTest` joue les 9 quêtes jusqu'à la victoire, plus la défaite et la fin du temps.
 - `RoomPolymorphismTest`, `RoomFactoryTest` (11 salles, portes et clés), `GameManagerTest`, tests de chaque PNJ et quête.
 - CI : GitHub Actions + rapport JaCoCo.
 - Les vues libGDX se vérifient à la main en jeu ; les règles sont dans le modèle pour rester testables.
 
-## 9. Limites connues (assumées)
+## 9. Répartition de l'équipe
+
+| Rôle | Membre | Périmètre |
+|---|---|---|
+| Dev 1 — Monde et temps | Meryeme | Bâtiment et salles, portes, horloge, `GameManager`, rappels, `Settings`, `Command`, fabriques |
+| Dev 2 — Quêtes et objets | Mengqi | Les 9 quêtes (State), indices, `Inventory`, objets et documents |
+| Dev 3 — PNJ, mini-jeux et qualité | Léa | Personnages et dialogues, mini-jeux et épreuves, CI GitHub Actions, JaCoCo |
+| Dev 4 — Affichage libGDX | Christophe | Tout ce qu'on voit et entend : écrans, vues, salles (`*Layout`), contrôleur, fin du jeu |
+
+Chacun écrit les tests JUnit et la Javadoc de son propre code.
+
+## 10. Limites connues (assumées)
+
+À noter : le menu surligne le bouton survolé et ouvre l'écran `SettingsScreen` (volume, son coupé, plein écran). Les réglages sont partagés par `EscapeGame` (`getSettings()`).
+
 
 - `GameManager` (~1330 lignes) et `GameController` (~800 lignes) sont trop gros. Piste de découpage : `DialogueManager` (répliques), `EndingScript` (script de fin).
 - Le pattern Command est en partie inutilisé.
 - Le bonbon du hub est conservé (jeu), du code lié à un ancien usage reste à nettoyer.
 - Les rectangles de collision de la salle LAN sont des estimations, réglées à l'œil avec la touche de debug.
+- **Son :** deux sons seulement (easter egg du Meetup, message vocal de Pon) ; pas de musique de fond ni de bruitages.
 
-## 10. Historique
+## 11. Historique
 
-Le document de conception détaillé (scénario, 23 mises à jour du 3 au 20 nov., décisions jour par jour) est conservé dans le Project de l'équipe ; la trace des choix est dans `docs/journal-garde-jete.md`.
+La trace de chaque choix (gardé, jeté, pourquoi) est dans `docs/journal-garde-jete.md` ; le scénario et les règles du jeu sont dans le Game Design Document.

@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * La copie du projet, trouvée au sous-sol (quête 8).
+ */
 public class ProjectCopy extends Document {
 
     /**

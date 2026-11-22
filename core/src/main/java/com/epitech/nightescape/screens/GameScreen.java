@@ -1,6 +1,8 @@
 package com.epitech.nightescape.screens;
 
+import com.epitech.nightescape.EscapeGame;
 import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.game.Settings;
 import com.epitech.nightescape.game.RoomId;
 import com.epitech.nightescape.game.NpcId;
 import com.epitech.nightescape.items.MasterKey;
@@ -209,15 +211,19 @@ public class GameScreen implements Screen {
     }
 
     /**
-     * Donne le volume de la musique choisi dans les réglages du modèle.
+     * Donne le volume choisi dans l'écran de réglages (réglages partagés du jeu).
      *
      * @return le volume (0 si le son est coupé)
      */
     private float soundVolume() {
-        if (session.getSettings().isMuted()) {
+        Settings settings = session.getSettings();
+        if (game instanceof EscapeGame escapeGame) {
+            settings = escapeGame.getSettings();
+        }
+        if (settings.isMuted()) {
             return 0f;
         }
-        return session.getSettings().getMusicVolume();
+        return settings.getMusicVolume();
     }
 
     /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */

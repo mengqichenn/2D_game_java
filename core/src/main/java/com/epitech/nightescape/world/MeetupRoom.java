@@ -5,6 +5,10 @@ import java.util.List;
 // La salle du rassemblement (Meetup, étage 4).
 // À l'heure du rassemblement (21h), elle prévient la porte du sous-sol
 // que le couloir n'est plus surveillé.
+/**
+ * La salle Meetup : Thomas et Kylian, le PC du bug.
+ * C'est aussi le lieu du rassemblement : à l'heure prévue, le couloir cesse d'être surveillé.
+ */
 public class MeetupRoom extends InteractiveRoom {
 
     // Minute du jeu à laquelle tout le monde se rassemble (120 = 21h)

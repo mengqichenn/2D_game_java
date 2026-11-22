@@ -7,6 +7,10 @@ import java.util.List;
 import java.util.ArrayList;
 
 
+/**
+ * Une clé : elle sait quelles portes elle ouvre.
+ * Classe mère de la clé maître et du badge de bénévole.
+ */
 public abstract class Key extends Item {
     protected List<String> doorIds;
 

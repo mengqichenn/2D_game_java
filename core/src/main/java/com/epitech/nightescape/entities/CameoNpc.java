@@ -2,6 +2,10 @@ package com.epitech.nightescape.entities;
 
 import java.util.List;
 
+/**
+ * Caméo d'un membre de l'équipe (Christophe, Mengqi, Meryeme ou Léa) dans la salle LAN.
+ * Il ne bouge pas et ne sert à aucune quête : c'est un clin d'œil bonus.
+ */
 public class CameoNpc extends Npc {
 
     private List<String> lastLines = List.of();

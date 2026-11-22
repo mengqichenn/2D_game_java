@@ -2,6 +2,9 @@ package com.epitech.nightescape.items;
 
 import com.epitech.nightescape.entities.Player;
 
+/**
+ * L'historique du terminal du hub, récompense de la quête 2.
+ */
 public class TerminalHistory extends Document {
 
     /**

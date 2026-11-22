@@ -1,5 +1,8 @@
 package com.epitech.nightescape.quests;
 
+/**
+ * Un indice d'un niveau donné (vague, précis ou action), avec son texte.
+ */
 public class Hint {
     private HintLevel level;
     private String text;
