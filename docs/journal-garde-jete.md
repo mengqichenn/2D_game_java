@@ -91,6 +91,7 @@ Ordre chronologique. Comment lire : une ligne = une décision ; la colonne « Ga
 L'école autorise l'IA. Chaque usage est consigné ici.
 
 - **ChatGPT** : décors (hub, open space, Foyer, sous-sol, fins, salle LAN), menu, cadres, sprites, gâteau, bonbon. Prompts écrits avec Claude. Essais rejetés conservés comme preuves.
+- **Direction artistique des décors** (fiche ChatGPT) : illustration 2D cartoon, contours noirs épais, couleurs chaudes, vue de face légèrement en hauteur, 1920 × 1080, aucun personnage dans les fonds, touche Halloween. Chaque décor part d'une photo réelle de la salle, puis est itéré dans ChatGPT : disposition réelle, style commun, mobilier, zones de circulation libres pour le joueur. Six salles décrites : hub 3D Printing, Tolkien, bureau du directeur, couloir, Meet Up, salle LAN.
 - **Claude** : code d'affichage écrit par Christophe avec l'aide de Claude, pas à pas (Christophe a tapé la grande majorité) ; UML, README, journal, Javadoc ; traitement d'images (Pillow) ; tests. Quelques parties du code ont été écrites par Claude à la demande de Christophe ; pour chacune, Christophe a relu le code, relancé Gradle, testé le jeu et fait lui-même les commits. Le détail est présenté à l'oral.
 - **Whisper / Gemini** : transcription et résumé du suivi avec Bart (erreurs de Gemini corrigées).
 - **GitHub Copilot** : un commit de README (test de CI), pas Claude.
