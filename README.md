@@ -102,6 +102,6 @@ Nous avons utilisé des assistants IA : ChatGPT pour générer les décors, spri
 
 - `GameManager` (~1330 lignes) et `GameController` (~800 lignes) sont trop gros. Piste : extraire un `DialogueManager` et un `EndingScript`.
 - Le pattern Command (`commands/`) n'est utilisé qu'en partie.
-- Pas de musique de fond ni de bruitages (deux sons seulement : easter egg du Meetup et message vocal de Pon), faute de fichiers audio libres de droits.
+- Pas de musique de fond ni de bruitages (deux sons seulement : easter egg du Meetup et message vocal de Pon), faute de temps (les réglages de volume sont prêts pour les ajouter).
 - Le bonbon du hub est ramassable mais ne sert plus à une quête.
 - Les zones de collision sont réglées à l'œil (touche `F1` pour les vérifier) : un sprite peut parfois chevaucher un meuble.
