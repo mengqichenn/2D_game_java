@@ -24,7 +24,7 @@ public class PascalAccountQuest extends Quest{
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "Aide Pascal à récupérer son mot de passe"));
         hints.add(new Hint(HintLevel.PRECISE,"Fouille dans la salle Tolkien pour trouver une note de récupération de mot de passe laissée par Pascal."));
-        hints.add(new Hint(HintLevel.ACTION, "Récupère la note de récupération de mot de passe dans la salle Tolkien et saisit le mot clé pour déverrouiller le compte de Pascal."));
+        hints.add(new Hint(HintLevel.ACTION, "Récupère la note de récupération de mot de passe dans la salle Tolkien et saisis le mot clé pour déverrouiller le compte de Pascal."));
 
         // récompense de la quête : le mot de passe pour débloquer le compte de Pascal
         rewards.add(new PasswordNote());

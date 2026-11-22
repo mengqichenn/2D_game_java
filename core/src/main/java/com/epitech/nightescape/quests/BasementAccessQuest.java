@@ -27,7 +27,7 @@ public class BasementAccessQuest extends Quest {
 
         // indices de la quête
         hints.add(new Hint(HintLevel.VAGUE, "Tout le monde se rassemble à 21h au MeetUp pour un débriefing."));
-        hints.add(new Hint(HintLevel.PRECISE, "Profite du moment de rassemblement à 21hpour accéder au sous-sol de l'école avec tes clés."));
+        hints.add(new Hint(HintLevel.PRECISE, "Profite du moment de rassemblement à 21h pour accéder au sous-sol de l'école avec tes clés."));
         hints.add(new Hint(HintLevel.ACTION, "Après 21h, ouvre la porte du sous-sol avec tes clés."));
 
 
