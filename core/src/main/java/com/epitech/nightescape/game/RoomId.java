@@ -15,6 +15,7 @@ public enum RoomId {
     TOLKIEN("tolkien"),
     MEETUP("meetup"),
     ADRIEN_OFFICE("adrien_office"),
+    OPENSPACE_MSC("openspace_msc"),
     BASEMENT("basement");
 
     private final String roomId;

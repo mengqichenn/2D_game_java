@@ -49,7 +49,7 @@ public final class Corridor5Layout {
         // verrouillée : il faut la MasterKey, récupérée dans le bureau d'Adrien
         room.addExit(new RoomExit(new Rectangle(1750, 400, 170, 160), RoomId.TV_ROOM, 1700, 450, MasterKey.MASTER_KEY_ID));
         // porte de gauche -> salle Tolkien, à l'arrivée devant la porte de la salle (il faut le badge de Bart)
-        room.addExit(new RoomExit(new Rectangle(0, 380, 130, 180), RoomId.TOLKIEN, 1650, 430,
+        room.addExit(new RoomExit(new Rectangle(0, 330, 220, 250), RoomId.TOLKIEN, 1650, 430,
                 VolunteerBadge.VOLUNTEER_BADGE_ID));
         // la porte du bureau d'Adrien 
         room.addExit(new RoomExit(new Rectangle(1025, 450, 190, 110), RoomId.ADRIEN_OFFICE, 1640, 300));
