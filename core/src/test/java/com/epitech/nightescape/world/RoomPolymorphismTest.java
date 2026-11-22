@@ -20,6 +20,7 @@ class RoomPolymorphismTest {
         assertTrue(building.getRoom("adrien_office") instanceof AdrienOfficeRoom);
         assertTrue(building.getRoom("tv_room") instanceof TvRoom);
         assertTrue(building.getRoom("tolkien") instanceof TolkienRoom);
+        assertTrue(building.getRoom("openspace_msc") instanceof OpenspaceMscRoom);
         assertTrue(building.getRoom("corridor4") instanceof Corridor4Room);
         assertTrue(building.getRoom("foyer") instanceof FoyerRoom);
         assertTrue(building.getRoom("hub") instanceof HubRoom);
@@ -49,7 +50,7 @@ class RoomPolymorphismTest {
 
     @Test
     void roomsWhereThePlayerCanActAreInteractiveRooms() {
-        String[] ids = {"tolkien", "adrien_office", "tv_room", "open_space", "foyer", "hub", "meetup"};
+        String[] ids = {"tolkien", "adrien_office", "tv_room", "open_space", "foyer", "hub", "meetup", "openspace_msc"};
         for (String id : ids) {
             Room room = building.getRoom(id);
             assertTrue(room instanceof InteractiveRoom, id);
@@ -71,7 +72,7 @@ class RoomPolymorphismTest {
         assertTrue(building.getRoom("adrien_office").allows(InteractionType.TAKE_MASTER_KEY));
 
         String[] others = {
-            "open_space", "corridor5", "tv_room", "tolkien",
+            "open_space", "corridor5", "tv_room", "tolkien", "openspace_msc",
             "corridor4", "foyer", "hub", "meetup", "basement"
         };
         for (String id : others) {

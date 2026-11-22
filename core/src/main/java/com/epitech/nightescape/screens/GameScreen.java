@@ -228,6 +228,10 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             showDebug = !showDebug;
         }
+        // RACCOURCI TEMPORAIRE (test) : F3 téléporte dans la salle LAN. À retirer avant le rendu.
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F3)) {
+            changeRoom(new RoomExit(new Rectangle(0, 0, 0, 0), RoomId.OPENSPACE_MSC, 330, 200));
+        }
     }
 
     /**
@@ -292,6 +296,8 @@ public class GameScreen implements Screen {
                 return TolkienLayout.create();
             case MEETUP:
                 return MeetupLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+            case OPENSPACE_MSC:
+                return OpenspaceMscLayout.create();
             case ADRIEN_OFFICE:
                 return AdrienOfficeLayout.create(
                     () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)

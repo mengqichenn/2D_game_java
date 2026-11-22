@@ -585,11 +585,11 @@ class GameManagerTest {
     // Tests des personnages Cameo
 
     @Test
-    void cameoCharactersArePresentInTheOpenSpace() {
-    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    void cameoCharactersArePresentInTheLanRoom() {
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPENSPACE_MSC));
     }
 
     @Test
@@ -598,10 +598,13 @@ class GameManagerTest {
     assertFalse(session.isNpcIn(NpcId.MENGQI, RoomId.FOYER));
     assertFalse(session.isNpcIn(NpcId.MERYEME, RoomId.MEETUP));
     assertFalse(session.isNpcIn(NpcId.LEA, RoomId.BASEMENT));
+    assertFalse(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
     }
 
     @Test
     void cameoCharactersCanBeTalkedTo() {
+    session.enterRoom(RoomId.OPENSPACE_MSC);
+
     assertNotNull(session.talkTo(NpcId.CHRISTOPHE));
     assertNotNull(session.talkTo(NpcId.MENGQI));
     assertNotNull(session.talkTo(NpcId.MERYEME));
@@ -620,10 +623,10 @@ class GameManagerTest {
     void cameoCharactersArePresentAgainAfterRestart() {
     session.restart();
 
-    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPEN_SPACE));
-    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPEN_SPACE));
+    assertTrue(session.isNpcIn(NpcId.CHRISTOPHE, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.MENGQI, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.MERYEME, RoomId.OPENSPACE_MSC));
+    assertTrue(session.isNpcIn(NpcId.LEA, RoomId.OPENSPACE_MSC));
     }
 
 

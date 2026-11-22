@@ -49,7 +49,7 @@ public class GameManager {
     private OrganizerNpc bart;
     private AdminNpc pascal;
     /** Thomas et Kylian (un seul PNJ partagé), au meetup. */
-    private PrankNpc thomas_Kylian;
+    private PrankNpc prank;
     private AntagonistNpc hugo;
     private CaptiveNpc pon;
     private CameoNpc christophe;
@@ -160,7 +160,7 @@ public class GameManager {
 
         tara = (LogisticsNpc) npcFactory.createNpc("tara");
         bart = (OrganizerNpc) npcFactory.createNpc("bart");
-        thomas_Kylian = (PrankNpc) npcFactory.createNpc("thomas_kylian");
+        prank = (PrankNpc) npcFactory.createNpc("thomas_kylian");
         pascal = new AdminNpc();
         hugo = (AntagonistNpc) npcFactory.createNpc("hugo");
         pon = (CaptiveNpc) npcFactory.createNpc("pon");
@@ -178,10 +178,15 @@ public class GameManager {
         Room openSpace = building.getRoom("open_space");
         if (openSpace != null) {
             openSpace.addNpc(tara);
-            openSpace.addNpc(christophe);
-            openSpace.addNpc(mengqi);
-            openSpace.addNpc(meryeme);
-            openSpace.addNpc(lea);
+        }
+
+        // les quatre membres de l'équipe sont dans la salle LAN (openspace MSC)
+        Room openspaceMsc = building.getRoom("openspace_msc");
+        if (openspaceMsc != null) {
+            openspaceMsc.addNpc(christophe);
+            openspaceMsc.addNpc(mengqi);
+            openspaceMsc.addNpc(meryeme);
+            openspaceMsc.addNpc(lea);
         }
 
         Room foyer = building.getRoom("foyer");
@@ -196,7 +201,7 @@ public class GameManager {
 
         Room meetup = building.getRoom("meetup");
         if (meetup != null) {
-            meetup.addNpc(thomas_Kylian);
+            meetup.addNpc(prank);
         }
 
         Room basement = building.getRoom("basement");
@@ -219,9 +224,9 @@ public class GameManager {
         npcs.put(NpcId.MERYEME, meryeme);
         npcs.put(NpcId.LEA, lea);   
         // Thomas et Kylian sont un seul PNJ : trois identifiants, un même objet
-        npcs.put(NpcId.THOMAS, thomas_Kylian);
-        npcs.put(NpcId.KYLIAN, thomas_Kylian);
-        npcs.put(NpcId.THOMAS_KYLIAN, thomas_Kylian);
+        npcs.put(NpcId.THOMAS, prank);
+        npcs.put(NpcId.KYLIAN, prank);
+        npcs.put(NpcId.THOMAS_KYLIAN, prank);
 
         // Initialisation du joueur
         player = new Player();
@@ -518,7 +523,7 @@ public class GameManager {
             case MENGQI:
             case MERYEME:
             case LEA:
-                return room == RoomId.OPEN_SPACE;
+                return room == RoomId.OPENSPACE_MSC;
 
             default:
                 return false;
@@ -1017,7 +1022,7 @@ public class GameManager {
             return null;
         }
 
-        MiniGame bugGame = thomas_Kylian.startBugGame();
+        MiniGame bugGame = prank.startBugGame();
 
         if (bugGame.isFinished()) {
             return null;
@@ -1043,7 +1048,7 @@ public class GameManager {
             return null;
         }
 
-        MiniGame bugGame = thomas_Kylian.startBugGame();
+        MiniGame bugGame = prank.startBugGame();
 
         if (!bugGame.isFinished()) {
             bugGame.submit(answer);
