@@ -76,13 +76,14 @@ Ordre chronologique. Comment lire : une ligne = une décision ; la colonne « Ga
 | 22 nov | Nettoyage | Javadoc complétée (`HintLevel`, `QuestState`, `QuestLogView`…) ; commentaire « BLABLA » remplacé ; « clé principale » ; champ `thomas_Kylian` → `prank` ; classes utilitaires `final` | — | Code simple et explicable |
 | 22 nov | Raccourcis de test | F3 (téléportation LAN) retiré ; F1 (collisions) gardé | — | F3 était temporaire ; F1 aide à régler les zones |
 | 22 nov | Images inutilisées | `openspace_msc_lan.png` gardée ; supprimées : `openspace_msc.png` (image de l'équipe), `salle_de_cours.png`, `adrien.png`, `hugo_sans_biere.png`, `hugo_sans_sourire.png`, `joueuse.png`, `libgdx.png` | Garder des images mortes « au cas où » | Dépôt propre ; décision de Christophe *(prévenir l'équipe pour `openspace_msc.png`)* |
+| 22 nov | Menu et réglages | Surlignage du bouton survolé ; écran `SettingsScreen` (volume, son coupé, plein écran) ; `Settings` partagé via `EscapeGame` | Musique de fond et bruitages | Pas de fichiers audio libres de droits, risque avant le freeze : repoussé |
 | 22 nov | Bonbon du hub, pattern Command, F1 | Bonbon gardé (décor) ; `commands/` gardé (pattern « partiellement utilisé », assumé) ; F1 gardé (outil de réglage, documenté dans le README) ; F3 retiré | Suppression du bonbon et de `commands/` | Pas de retrait de gameplay ni de pattern la veille du freeze |
 
 ## 7. À décider ensemble (garder / jeter)
 
 - `hugo_colere.png` : image non utilisée, gardée pour l'instant (scène possible) ; à trancher.
 - `BuildingTest` vide ; notes `PrankType` / `DiversionMiniGame` abandonnées.
-- Menu sans effet au survol, bouton « Réglages » non relié (`SettingsScreen` non écrit), pas de musique ni de bruitages (deux sons seulement) : limites connues, documentées dans le README et l'UML.
+- Pas de musique de fond ni de bruitages (deux sons seulement) : limite connue, documentée dans le README et l'UML.
 - `GameManager` (~1330 lignes) et `GameController` (~800 lignes) : trop gros, **assumé à l'oral** (piste : `DialogueManager`, `EndingScript`).
 
 ## 8. Traçabilité de l'IA

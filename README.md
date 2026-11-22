@@ -27,7 +27,9 @@ Prérequis : **JDK 21**.
 | `Entrée` | Valider |
 | `F2` | Fermer une mini-fenêtre (terminal, mini-jeu…) |
 | `F1` | Afficher / masquer les zones de collision (outil de réglage pour les développeurs) |
-| `Échap` | Quitter |
+| `Échap` | Quitter (dans les Réglages : retour au menu) |
+| Souris | Menu : cliquer sur Jouer, Réglages ou Quitter (le bouton survolé est surligné) |
+| `↑` `↓` `←` `→` `Entrée` | Écran Réglages : choisir une ligne, régler le volume, activer son coupé / plein écran |
 
 ## 🧭 Le jeu en bref
 
@@ -99,5 +101,6 @@ Nous avons utilisé des assistants IA : ChatGPT pour générer les décors, spri
 
 - `GameManager` (~1330 lignes) et `GameController` (~800 lignes) sont trop gros. Piste : extraire un `DialogueManager` et un `EndingScript`.
 - Le pattern Command (`commands/`) n'est utilisé qu'en partie.
+- Pas de musique de fond ni de bruitages (deux sons seulement : easter egg du Meetup et message vocal de Pon), faute de fichiers audio libres de droits.
 - Le bonbon du hub est ramassable mais ne sert plus à une quête.
 - Les zones de collision sont réglées à l'œil (touche `F1` pour les vérifier) : un sprite peut parfois chevaucher un meuble.
