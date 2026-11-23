@@ -27,7 +27,8 @@ Prérequis : **JDK 21**.
 | `Entrée` | Valider |
 | `Échap` ou `F2` | Fermer une fenêtre (terminal, mini-jeu, carte de Tolkien, journal) |
 | `F1` | Afficher / masquer les zones de collision (outil de réglage pour les développeurs) |
-| `Échap` | Dans les Réglages : retour au menu. Il ne ferme plus le jeu : on quitte en fermant la fenêtre |
+| `F10` | Quitter le jeu |
+| `Échap` | Dans les Réglages : retour au menu (en jeu, Échap ne quitte plus) |
 | Souris | Menu : cliquer sur Jouer, Réglages ou Quitter (le bouton survolé est surligné) |
 | `↑` `↓` `←` `→` `Entrée` | Écran Réglages : choisir une ligne, régler le volume, activer son coupé / plein écran |
 
