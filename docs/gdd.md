@@ -176,7 +176,7 @@ Le jeu suit le modèle MVC : le modèle décide, le contrôleur lit le clavier, 
 - **Factory :** `NpcFactory`, `RoomFactory`.
 - **Composition :** `GameManager` possède joueur, bâtiment, horloge et journal de quêtes.
 
-**Qualité :** 243 tests JUnit 5 (`./gradlew test`), dont un test qui joue les 9 quêtes de bout en bout ; Javadoc en français ; intégration continue GitHub Actions avec couverture JaCoCo. Le diagramme UML complet est dans `docs/uml-escape-game.md`.
+**Qualité :** 254 tests JUnit 5 (`./gradlew test`), dont un test qui joue les 9 quêtes de bout en bout ; Javadoc en français ; intégration continue GitHub Actions avec couverture JaCoCo. Le diagramme UML complet est dans `docs/uml-escape-game.md`.
 
 ## 11. Équipe, IA et limites connues
 
