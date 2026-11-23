@@ -1,5 +1,12 @@
 package com.epitech.nightescape.screens;
 
+import com.epitech.nightescape.EscapeGame;
+import com.epitech.nightescape.game.GameManager;
+import com.epitech.nightescape.game.Settings;
+import com.epitech.nightescape.game.RoomId;
+import com.epitech.nightescape.game.NpcId;
+import com.epitech.nightescape.items.MasterKey;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
@@ -9,9 +16,8 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.epitech.nightescape.game.GameManager;
-import com.epitech.nightescape.game.RoomId;
-import com.epitech.nightescape.game.NpcId;
+import com.badlogic.gdx.Game;
+import com.epitech.nightescape.game.GameStatus;
 
 /**
  * L'écran de jeu : il assemble le modèle, la vue et le contrôleur,
@@ -74,6 +80,9 @@ public class GameScreen implements Screen {
     /** La vue du badge de PON. */
     private PonBadgeView ponBadgeView;
 
+    /** Vrai pendant le retour dans le couloir du 5ème étage après la récupération de la clé. */
+    private boolean showTvDoorNoise = false;
+
     /** Vue de l'easter egg : affiche Hugo à la fin de la quête de Thomas et Kylian. */
     private EasterEggView easterEggView;
 
@@ -82,6 +91,9 @@ public class GameScreen implements Screen {
 
     /** Le panneau de l'inventaire (touche I). */
     private InventoryView inventoryView;
+
+    /** La vue du journal de quêtes (touche J). */
+    private QuestLogView questLogView;
 
     /** Le jeu de terminal de Tara dans le hub. */
     private TaraTerminalView terminalView;
@@ -94,11 +106,34 @@ public class GameScreen implements Screen {
 
     /** La vue de l'ordinateur dans la salle TV. */
     private TvRoomComputerView tvRoomComputerView;
+
+    /** La vue de l'ordinateur dans le sous-sol. */
+    private BasementDesktopView basementDesktopView;
+
     /** La carte agrandie de la salle Tolkien. */
     private MapZoomView mapView;
 
     /** Vrai quand les contours de collision sont affichés (touche F1). */
     private boolean showDebug = false;
+
+    /** Vrai quand la salle a été reconstruite avec Pon hors de sa cellule. */
+    private boolean ponShownFree = false;
+
+    /** Nombre de rappels (22h00, 22h30) déjà affichés à l'écran. */
+    private int remindersShown = 0;
+
+    /** Vrai quand la salle a été reconstruite avec Hugo présent. */
+    private boolean hugoShownPresent = false;
+
+    /** Le jeu, pour changer d'écran à la fin de la partie. */
+    private final Game game;
+
+    /**
+     * @param game le jeu, utilisé pour afficher l'écran de fin
+     */
+    public GameScreen(Game game) {
+        this.game = game;
+    }
 
     /** Prépare la partie : modèle, salle de départ, joueur, contrôleur et vue. */
     @Override
@@ -115,16 +150,17 @@ public class GameScreen implements Screen {
         dialogue = new DialogueBox();
         hud = new HudClock();
         inventoryView = new InventoryView(session);
+        questLogView = new QuestLogView(session.getQuestLog());
         ponBadgeView = new PonBadgeView();
         easterEggView = new EasterEggView();
         meetupSound = new MeetupSound();
         terminalView = new TaraTerminalView();
         codeBugView = new CodeBugView();
         finalDefenseView = new FinalDefenseView();
-        mapView = new MapZoomView();
         tvRoomComputerView = new TvRoomComputerView();
+        basementDesktopView = new BasementDesktopView();
         mapView = new MapZoomView();
-        controller = new GameController(session, room, player, dialogue, hud, inventoryView, ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, mapView, finalDefenseView);
+        controller = new GameController(session, room, player, dialogue, hud, inventoryView, questLogView,ponBadgeView, easterEggView, terminalView, codeBugView, tvRoomComputerView, basementDesktopView, mapView, finalDefenseView);
         Gdx.input.setInputProcessor(controller);    // ajoute les événements clavier au GameController controller
         roomView = new RoomView(session, room, player);
     }
@@ -138,7 +174,24 @@ public class GameScreen implements Screen {
     public void render(float delta) {
         handleGlobalKeys();
         session.update(delta);          // le modèle vérifie si la partie est finie
+        showNewReminders();
+        hud.update(delta);
+        // l'écran de fin s'ouvre seulement quand les répliques de fin sont lues
+        if (session.getStatus() != GameStatus.RUNNING && controller.isEndingDone()) {
+            game.setScreen(new EndScreen(game, session.getStatus() == GameStatus.VICTORY));
+            return;
+        }
         controller.update(delta);
+        // Pon vient d'être libéré : on redessine le sous-sol avec Pon hors de la cellule
+        if (session.isPonFreed() && !ponShownFree) {
+            ponShownFree = true;
+            rebuildCurrentRoom();
+        }
+        // Hugo vient d'arriver au sous-sol : on redessine la salle avec son corps qui bloque le passage
+        if (session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT) && !hugoShownPresent) {
+            hugoShownPresent = true;
+            rebuildCurrentRoom();
+        }
         // le hihi démarre avec l'easter egg de Hugo, puis à chaque retour dans le Meetup
         meetupSound.update(session.getCurrentRoom() == RoomId.MEETUP && easterEggView.isVisible(), soundVolume());
         RoomExit exit = controller.takePendingExit();
@@ -148,29 +201,38 @@ public class GameScreen implements Screen {
         draw();
     }
 
+    /** Affiche sous l'horloge les rappels de 22h00 et 22h30 produits par le modèle. */
+    private void showNewReminders() {
+        java.util.List<String> reminders = session.getReminderNotifier().getNotifications();
+        while (remindersShown < reminders.size()) {
+            hud.showNotice(reminders.get(remindersShown));
+            remindersShown++;
+        }
+    }
+
     /**
-     * Donne le volume de la musique choisi dans les réglages du modèle.
+     * Donne le volume choisi dans l'écran de réglages (réglages partagés du jeu).
      *
      * @return le volume (0 si le son est coupé)
      */
     private float soundVolume() {
-        if (session.getSettings().isMuted()) {
+        Settings settings = session.getSettings();
+        if (game instanceof EscapeGame escapeGame) {
+            settings = escapeGame.getSettings();
+        }
+        if (settings.isMuted()) {
             return 0f;
         }
-        return session.getSettings().getMusicVolume();
+        return settings.getMusicVolume();
     }
 
-    /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */
+    /** Touches qui ne concernent pas le jeu : quitter (F10) et debug (F1). */
     private void handleGlobalKeys() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F10)) {
             Gdx.app.exit();
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             showDebug = !showDebug;
-        }
-        // TEMPORAIRE (test Pon) : F5 = aller au sous-sol. À SUPPRIMER avant le commit.
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F5)) {
-            changeRoom(new RoomExit(new Rectangle(0, 0, 0, 0), RoomId.BASEMENT, 800, 300));
         }
     }
 
@@ -180,13 +242,38 @@ public class GameScreen implements Screen {
      * @param exit la sortie choisie par le joueur
      */
     private void changeRoom(RoomExit exit) {
+        RoomId previousRoom = session.getCurrentRoom();
+        boolean hasMasterKey = session.getPlayer().getInventory().has(MasterKey.MASTER_KEY_ID);
+
+        if (previousRoom == RoomId.TV_ROOM && exit.getTargetRoom() == RoomId.CORRIDOR_5) {
+            session.exitTvRoom();
+        }
+
         session.enterRoom(exit.getTargetRoom());
+
+        // affichage de bruit sur la porte de salle TV
+        showTvDoorNoise = previousRoom == RoomId.ADRIEN_OFFICE 
+            && exit.getTargetRoom() == RoomId.CORRIDOR_5 
+            && hasMasterKey;
+
         RoomLayout room = buildRoom(exit.getTargetRoom());
         player.placeIn(room.getCollisions(), exit.getSpawnX(), exit.getSpawnY());
         controller.setRoom(room);
         roomView.dispose();
         roomView = new RoomView(session, room, player);
+        roomView.setTvDoorNoiseVisible(showTvDoorNoise);
         hud.setTime(session.getClock().getTimeLabel());
+    }
+
+    /** Reconstruit la salle actuelle sans bouger le joueur (ex. : Pon libéré). */
+    private void rebuildCurrentRoom() {
+        RoomLayout room = buildRoom(session.getCurrentRoom());
+        Rectangle bounds = player.getBounds();
+        player.placeIn(room.getCollisions(), bounds.x, bounds.y);
+        controller.setRoom(room);
+        roomView.dispose();
+        roomView = new RoomView(session, room, player);
+        roomView.setTvDoorNoiseVisible(showTvDoorNoise);
     }
 
     /**
@@ -210,13 +297,15 @@ public class GameScreen implements Screen {
             case TOLKIEN:
                 return TolkienLayout.create();
             case MEETUP:
-                return MeetupLayout.create();
+                return MeetupLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.MEETUP));
+            case OPENSPACE_MSC:
+                return OpenspaceMscLayout.create();
             case ADRIEN_OFFICE:
                 return AdrienOfficeLayout.create(
                     () -> session.isNpcIn(NpcId.ADRIEN, RoomId.ADRIEN_OFFICE)
                 );
             case BASEMENT:
-                return BasementLayout.create();
+                return BasementLayout.create(session.isPonFreed(), session.isNpcIn(NpcId.HUGO, RoomId.BASEMENT));
             case OPEN_SPACE:
             default:
                 return OpenSpaceLayout.create(() -> session.isNpcIn(NpcId.TARA, RoomId.OPEN_SPACE));
@@ -233,6 +322,7 @@ public class GameScreen implements Screen {
         mapView.render(batch);
         dialogue.render(batch);
         inventoryView.render(batch);
+        questLogView.render(batch);
         ponBadgeView.render(batch);
         // Hugo est sur la télé du Meetup : on ne le dessine que dans cette salle.
         if (session.getCurrentRoom() == RoomId.MEETUP) {
@@ -242,6 +332,7 @@ public class GameScreen implements Screen {
         codeBugView.render(batch);
         finalDefenseView.render(batch);
         tvRoomComputerView.render(batch);
+        basementDesktopView.render(batch);
         hud.render(batch);
         batch.end();
         if (showDebug) {
@@ -299,6 +390,7 @@ public class GameScreen implements Screen {
         dialogue.dispose();
         hud.dispose();
         inventoryView.dispose();
+        questLogView.dispose();
         ponBadgeView.dispose();
         easterEggView.dispose();
         meetupSound.dispose();
@@ -306,6 +398,7 @@ public class GameScreen implements Screen {
         codeBugView.dispose();
         finalDefenseView.dispose();
         tvRoomComputerView.dispose();
+        basementDesktopView.dispose();
         mapView.dispose();
     }
 }
