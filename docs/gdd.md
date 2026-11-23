@@ -134,7 +134,7 @@ Tout se joue au clavier ; l'interface reste sobre : l'horloge en haut, une boît
 | Entrée | Envoyer une réponse (terminal, bug, défense finale) |
 | F2 | Fermer une fenêtre de mini-jeu |
 | F1 | Afficher les contours de collision (outil de développement) |
-| Échap | Quitter |
+| Échap | Retour au menu depuis les Réglages (plus de fermeture en jeu) |
 
 - **HUD :** horloge `HudClock` (heure de la nuit) et messages de rappel de 6 secondes.
 - **Dialogues :** `DialogueBox`, une réplique par appui sur E.

@@ -25,9 +25,10 @@ Prérequis : **JDK 21**.
 | `I` | Ouvrir / fermer l'inventaire |
 | `J` | Ouvrir / fermer le journal de quêtes |
 | `Entrée` | Valider |
-| `F2` | Fermer une mini-fenêtre (terminal, mini-jeu…) |
+| `Échap` ou `F2` | Fermer une fenêtre (terminal, mini-jeu, carte de Tolkien, journal) |
 | `F1` | Afficher / masquer les zones de collision (outil de réglage pour les développeurs) |
-| `Échap` | Quitter (dans les Réglages : retour au menu) |
+| `F10` | Quitter le jeu |
+| `Échap` | Dans les Réglages : retour au menu (en jeu, Échap ne quitte plus) |
 | Souris | Menu : cliquer sur Jouer, Réglages ou Quitter (le bouton survolé est surligné) |
 | `↑` `↓` `←` `→` `Entrée` | Écran Réglages : choisir une ligne, régler le volume, activer son coupé / plein écran |
 
