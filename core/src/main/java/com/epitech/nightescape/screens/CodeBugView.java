@@ -126,7 +126,7 @@ public class CodeBugView {
         font.draw(batch, output, TEXT_X, 800, TEXT_WIDTH, Align.left, true);
         font.draw(batch, "> " + input + "_", TEXT_X, 470);
         font.setColor(Color.YELLOW);
-        font.draw(batch, "Entrée : envoyer | F2 : fermer", TEXT_X, 405);
+        font.draw(batch, "Entrée : envoyer | Échap : fermer", TEXT_X, 405);
     }
 
     /** Libère l'image de fond et la police. */

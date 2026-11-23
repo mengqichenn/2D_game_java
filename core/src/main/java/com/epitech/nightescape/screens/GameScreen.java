@@ -226,11 +226,8 @@ public class GameScreen implements Screen {
         return settings.getMusicVolume();
     }
 
-    /** Touches qui ne concernent pas le jeu : quitter (Échap) et debug (F1). */
+    /** Touches qui ne concernent pas le jeu : debug (F1). */
     private void handleGlobalKeys() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            Gdx.app.exit();
-        }
         if (Gdx.input.isKeyJustPressed(Input.Keys.F1)) {
             showDebug = !showDebug;
         }

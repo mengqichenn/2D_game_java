@@ -128,7 +128,7 @@ public class FinalDefenseView {
         font.getData().setScale(1f);      // taille normale pour la suite
         font.draw(batch, "> " + input + "_", TEXT_X, 390);
         font.setColor(Color.YELLOW);
-        font.draw(batch, "Entrée : envoyer | F2 : fermer", TEXT_X, 345);
+        font.draw(batch, "Entrée : envoyer | Échap : fermer", TEXT_X, 345);
     }
 
     /** Libère l'image de fond et la police. */

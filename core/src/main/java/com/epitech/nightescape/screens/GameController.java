@@ -217,7 +217,7 @@ public class GameController extends InputAdapter{
 
         // Badge de Pon : F2 le ferme, réplique de Bart sur Tara devient visible.
         if (ponBadgeView.isVisible()){
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 ponBadgeView.close();
                 dialogue.show(session.getNpcName(NpcId.BART), bartLineAfterPonBadge);
                 bartPostBadgeLineVisible = true;
@@ -227,7 +227,7 @@ public class GameController extends InputAdapter{
 
         // Mini-jeu du bug : le joueur ne bouge pas, F2 le referme, Entrée envoie la réponse.
         if (codeBugView.isVisible()) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 codeBugView.close();
                 return;
             }
@@ -253,7 +253,7 @@ public class GameController extends InputAdapter{
 
 
         if (basementDesktopView.isVisible()) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 basementDesktopView.close();
                 // Hugo vient d'arriver : il parle tout de suite au joueur
                 if (session.hasHugoConfrontPending()) {
@@ -280,7 +280,7 @@ public class GameController extends InputAdapter{
         }
         // Défense finale : le joueur ne bouge pas, F2 la referme, Entrée envoie la réponse.
         if (finalDefenseView.isVisible()) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 finalDefenseView.close();
                 return;
             }
@@ -301,7 +301,7 @@ public class GameController extends InputAdapter{
         }
 
         if (tvRoomComputerView.isVisible()) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 tvRoomComputerView.close();
                 return;
             }
@@ -320,7 +320,7 @@ public class GameController extends InputAdapter{
         if (terminalView.isVisible()) {
 
             // terminal ouvert : le joueur ne bouge pas, F2 le referme
-            if (Gdx.input.isKeyJustPressed(Input.Keys.F2)) {
+            if (closeKeyPressed()) {
                 terminalView.close();
 
                 if (session.hasterminalDialoguePending()) {
@@ -345,8 +345,8 @@ public class GameController extends InputAdapter{
         }
 
         if (mapView.isVisible()) {
-            // carte ouverte : le joueur ne bouge pas, E la referme
-            if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
+            // carte ouverte : le joueur ne bouge pas, E ou Échap la referme
+            if (Gdx.input.isKeyJustPressed(Input.Keys.E) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 mapView.close();
                 dialogue.hide();
             }
@@ -354,7 +354,7 @@ public class GameController extends InputAdapter{
         }
 
         if (questLogView.isVisible()) {
-            if (Gdx.input.isKeyJustPressed(Input.Keys.J)) {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.J) || Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 questLogView.close();
             }
             return;
@@ -423,6 +423,16 @@ public class GameController extends InputAdapter{
         dialogue.show(session.getNpcName(NpcId.PASCAL), "Alors, tu as trouvé ? Mot : " + typedWord + "_");
     }
    
+    /**
+     * Indique si le joueur vient d'appuyer sur une touche pour fermer une fenêtre
+     * (terminal, mini-jeu, badge, ordinateur) : Échap ou F2.
+     *
+     * @return vrai si Échap ou F2 vient d'être pressée
+     */
+    private boolean closeKeyPressed() {
+        return Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Input.Keys.F2);
+    }
+
     /**
      * Le joueur appuie sur E : il agit selon la zone où il se trouve.
      * Une sortie passe avant tout le reste.

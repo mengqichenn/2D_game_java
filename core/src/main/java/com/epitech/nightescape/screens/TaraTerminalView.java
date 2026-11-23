@@ -123,7 +123,7 @@ public class TaraTerminalView {
         commandFont.draw(batch, output,470, 800, 860, Align.left, true);
 
         font.setColor(Color.YELLOW);
-        font.draw(batch, "Entrée : envoyer | F2 : fermer", 470, 490);
+        font.draw(batch, "Entrée : envoyer | Échap : fermer", 470, 490);
     }
 
     /**
