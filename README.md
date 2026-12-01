@@ -1,6 +1,7 @@
 # 🌙 EPITECH Night Escape — The Last Commit
 
-[![CI](https://github.com/EpitechMscProPromo2029/T-JAV-501-MPL-5-1-2d_game-2/actions/workflows/ci.yml/badge.svg)](https://github.com/EpitechMscProPromo2029/T-JAV-501-MPL-5-1-2d_game-2/actions/workflows/ci.yml)
+[![CI](https://github.com/mengqichenn/2D_game_java/actions/workflows/ci.yml/badge.svg)](https://github.com/mengqichenn/2D_game_java/actions/workflows/ci.yml)
+
 
 Jeu d'évasion (escape game) en 2D, en **Java 21 + libGDX**, dont l'action se passe dans les locaux d'Epitech Montpellier.
 Il est 19h : tu as jusqu'à minuit pour mener l'enquête, réunir les indices et défendre ton projet **avant la deadline**.
